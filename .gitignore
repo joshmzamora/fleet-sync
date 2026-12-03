@@ -1,12 +1,3 @@
-node_modules/
-dist/
 .DS_Store
-*.local
-*.tsbuildinfo
-playwright-report/
-test-results/
+node_modules/
 .screenshots/
-.local-data/
-*.sqlite
-*.sqlite-shm
-*.sqlite-wal
