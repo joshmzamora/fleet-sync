@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createFleetServer } from '../server/app.mjs'
 
-test('the authenticated local server serves only built FleetSync and campus-map assets', async () => {
+test('the authenticated local server serves only built FleetSync assets', async () => {
   const root = await mkdtemp(join(tmpdir(), 'fleetsync-built-static-'))
   const distDir = join(root, 'dist')
   const api = createFleetServer({ dbPath: join(root, 'data', 'shared.sqlite'), distDir, port: 0 })
@@ -14,7 +14,7 @@ test('the authenticated local server serves only built FleetSync and campus-map 
     await writeFile(join(distDir, 'index.html'), '<!doctype html><title>FleetSync local server</title>')
     await writeFile(join(distDir, 'assets', 'app.js'), 'console.log("FleetSync")')
     const { origin } = await api.listen()
-    for (const path of ['/', '/campus-map', '/campus-map/']) {
+    for (const path of ['/']) {
       const res = await fetch(origin + path)
       assert.equal(res.status, 200, path + ' did not serve the app')
       assert.match(await res.text(), /FleetSync local server/)

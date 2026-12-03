@@ -91,7 +91,7 @@ async function serveBuiltApp(req, res, pathname, distDir) {
   let name
   try { name = decodeURIComponent(pathname) }
   catch { throw reject(400, 'Invalid file path.') }
-  const index = name === '/' || name === '/campus-map' || name === '/campus-map/'
+  const index = name === '/' || name === '/index.html'
   const target = resolve(distDir, index ? 'index.html' : '.' + name)
   const relativePath = relative(distDir, target)
   if (relativePath === '..' || relativePath.startsWith('..' + sep) ||

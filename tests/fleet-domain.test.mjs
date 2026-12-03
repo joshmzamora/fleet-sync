@@ -2,13 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   createDemoFleet, currentPeriod, fleetMetrics, getExceptions, submitMonthlyReport,
-  reviewMonthlyReport, addVehicle, addMaintenanceTicket, updateMaintenanceTicket,
+  reviewMonthlyReport, addVehicle, addMaintenanceTicket, updateMaintenanceHandoff,
   buildReviewCsv, saveFleetState, loadFleetState, FLEET_STORAGE_KEY,
   reportDueDate, fiscalQuarterForPeriod, fiscalQuarterMonths, quarterDueDate, quarterWindowStartDate,
   quarterReadiness, buildQuarterReviewCsv, updateDepartmentProfile, recordReportFollowUp,
   getDepartmentScorecard, monthlyTrends, getOdometerWarnings, updateVehicleRecord, setVehicleStatus,
   recordExportPreparation, getReportHistory, getTicketHistory, getOpenFollowUps, updateReportFollowUp,
-  getReportQualityIssues, requiresMonthlyReport, reopenApprovedReportForCorrection,
+  getReportQualityIssues, requiresMonthlyReport, reopenApprovedReportForCorrection, migrateFleetState,
 } from '../src/fleet/domain.ts'
 
 function driverInput(vehicleId, period = currentPeriod(), overrides = {}) {
@@ -70,7 +70,7 @@ test('returned report can be corrected, and unsafe reports create linked mainten
   assert.equal(corrected.reports.find(r => r.id === pending.id).revision, 2)
   assert.equal(corrected.reports.find(r => r.id === pending.id).status, 'Pending')
   const linked = corrected.tickets.filter(t => t.sourceReportId === pending.id)
-  assert.ok(linked.some(t => t.severity === 'High' && t.status === 'Open'))
+  assert.ok(linked.some(t => t.severity === 'High' && t.status === 'Needs handoff'))
   assert.ok(getExceptions(corrected, pending.period).some(ex => ex.type === 'Safety alert' && ex.vehicleId === pending.vehicleId))
 })
 
@@ -92,21 +92,46 @@ test('invalid reporting values and duplicate unit identifiers are rejected', () 
   }), /already assigned/)
 })
 
-test('ticket changes retain audit history and review export excludes unapproved and nonlicensed vehicles', () => {
+test('maintenance handoffs link to an external system and retain the external reference history', () => {
   const base = createDemoFleet()
   const extra = addMaintenanceTicket(base, {
     vehicleId: 'v002', title: 'Replace worn windshield wipers', description: 'Driver observed poor clearing.',
     severity: 'Low',
   })
   const ticket = extra.tickets[0]
-  assert.throws(() => updateMaintenanceTicket(extra, ticket.id, 'Scheduled', 'Garage team'), /Assign a responsible technician/)
-  const scheduled = updateMaintenanceTicket(extra, ticket.id, 'Scheduled', 'Garage team', { assignee: 'Demo repair technician', scheduledFor: '2027-01-07' })
-  assert.equal(scheduled.tickets.find(t => t.id === ticket.id).status, 'Scheduled')
-  assert.throws(() => updateMaintenanceTicket(extra, ticket.id, 'Scheduled', 'Garage team', { scheduledFor: '2026-02-30' }), /valid service date/)
-  assert.throws(() => updateMaintenanceTicket(scheduled, ticket.id, 'Resolved', 'Garage team'), /Describe the repair/)
-  const final = updateMaintenanceTicket(scheduled, ticket.id, 'Resolved', 'Garage team', { resolutionNote: 'Replaced worn wiper blades and checked operation.', actualCost: 29.95 })
-  assert.ok(final.audit.some(e => e.action === 'Maintenance resolved'))
-  assert.equal(final.tickets.find(t => t.id === ticket.id).actualCost, 29.95)
+  assert.equal(ticket.status, 'Needs handoff')
+  assert.throws(() => updateMaintenanceHandoff(extra, ticket.id, 'Linked to system', 'Garage team'), /External work-order ID/)
+  const linked = updateMaintenanceHandoff(extra, ticket.id, 'Linked to system', 'Garage team', {
+    maintenanceSystem: 'TMA Systems', externalWorkOrderId: 'TMA-20418', handoffNote: 'Driver reported intermittent vibration.',
+  })
+  assert.equal(linked.tickets.find(t => t.id === ticket.id).status, 'Linked to system')
+  assert.equal(linked.tickets.find(t => t.id === ticket.id).externalWorkOrderId, 'TMA-20418')
+  assert.throws(() => updateMaintenanceHandoff(linked, ticket.id, 'Closed in system', 'Garage team'), /External closure confirmation/)
+  const final = updateMaintenanceHandoff(linked, ticket.id, 'Closed in system', 'Garage team', { closureNote: 'Confirmed closed in TMA after repair.' })
+  assert.equal(final.tickets.find(t => t.id === ticket.id).status, 'Closed in system')
+  assert.ok(final.audit.some(e => e.action === 'External work order marked closed'))
+  assert.equal(getTicketHistory(final, ticket.id)[0].snapshot.externalWorkOrderId, 'TMA-20418')
+  assert.throws(() => updateMaintenanceHandoff(final, ticket.id, 'Linked to system', 'Garage team', { externalWorkOrderId: 'TMA-99999' }), /already confirmed closed/)
+})
+
+test('legacy maintenance statuses migrate without pretending local resolution happened in TMA', () => {
+  const current = createDemoFleet()
+  const legacy = {
+    ...current,
+    tickets: current.tickets.map((ticket, index) => ({ ...ticket, status: index === 0 ? 'Open' : index === 1 ? 'Scheduled' : 'Resolved', maintenanceSystem: undefined, externalWorkOrderId: undefined, closureNote: undefined })),
+    ticketHistory: current.tickets.map((ticket, index) => ({
+      id: 'legacy-' + ticket.id, ticketId: ticket.id, at: ticket.updatedAt, actor: 'Legacy demo', action: 'Legacy update',
+      snapshot: { ...ticket, status: index === 2 ? 'Resolved' : 'Scheduled', maintenanceSystem: undefined, externalWorkOrderId: undefined, closureNote: undefined },
+    })),
+  }
+  const migrated = migrateFleetState(legacy)
+  assert.deepEqual(migrated.tickets.map(ticket => ticket.status), ['Needs handoff', 'Needs handoff', 'Needs handoff'])
+  assert.match(migrated.tickets[2].handoffNote, /external work-order reference before closing/i)
+  assert.ok(migrated.ticketHistory.every(entry => entry.snapshot.status !== 'Open' && entry.snapshot.status !== 'Scheduled' && entry.snapshot.status !== 'Resolved'))
+})
+
+test('review export excludes unapproved and nonlicensed vehicles', () => {
+  const base = createDemoFleet()
   const csv = buildReviewCsv(base, currentPeriod())
   assert.ok(csv.count > 0)
   assert.ok(!csv.csv.includes('CART-'), 'Nonlicensed carts must be omitted from licensed fleet export')
@@ -242,10 +267,12 @@ test('unsafe reports place vehicles on audited service hold until explicitly rel
   }))
   assert.equal(state.vehicles.find(v => v.id === 'v006').status, 'In maintenance')
   assert.ok(getExceptions(state, '2026-11').some(e => e.vehicleId === 'v006' && e.type === 'Service hold'))
-  assert.throws(() => setVehicleStatus(state, 'v006', 'Active', 'Demo Admin', 'Ready again'), /Resolve high-priority/)
+  assert.throws(() => setVehicleStatus(state, 'v006', 'Active', 'Demo Admin', 'Ready again'), /Confirm the high-priority maintenance handoff/)
   const safetyTicket = state.tickets.find(t => t.vehicleId === 'v006' && t.sourceReportId === state.reports.find(r => r.vehicleId === 'v006' && r.period === '2026-11').id)
   assert.ok(safetyTicket)
-  state = updateMaintenanceTicket(state, safetyTicket.id, 'Resolved', 'Demo Garage', { assignee: 'Demo garage technician', resolutionNote: 'Brake warning inspected, wiring repaired and road test passed.', actualCost: 128.60 })
+  state = updateMaintenanceHandoff(state, safetyTicket.id, 'Linked to system', 'Demo Garage', { maintenanceSystem: 'AssetWorks/AiM', externalWorkOrderId: 'AW-20541' })
+  state = updateMaintenanceHandoff(state, safetyTicket.id, 'Closed in system', 'Demo Garage', { closureNote: 'AssetWorks/AiM work order checked and confirmed closed.' })
+  assert.equal(state.vehicles.find(v => v.id === 'v006').status, 'In maintenance', 'External closure silently released vehicle hold')
   state = setVehicleStatus(state, 'v006', 'Active', 'Demo Fleet Admin', 'Verified repaired after inspection')
   assert.equal(state.vehicles.find(v => v.id === 'v006').status, 'Active')
   assert.ok(state.audit.some(e => e.action === 'Vehicle status changed'))
@@ -350,24 +377,21 @@ test('an approved report closes its outstanding local follow-up tasks only after
   assert.throws(() => recordReportFollowUp(state, 'v006', '2026-11', 'Demo Admin', 'Request another missing report.'), /already approved/)
 })
 
-test('maintenance status snapshots retain assignment, scheduled date, closure and reopened high-priority hold', () => {
+test('maintenance handoff snapshots retain the external reference and require a separate safety release', () => {
   let state = createDemoFleet('2026-11')
   state = submitMonthlyReport(state, driverInput('v006', '2026-11', { startOdometer: 111900, endOdometer: 111911, condition: 'Unsafe', notes: 'Brake warning and reduced braking response.' }))
   const ticket = state.tickets.find(t => t.sourceReportId === state.reports.find(r => r.vehicleId === 'v006' && r.period === '2026-11').id)
   assert.ok(ticket)
-  assert.throws(() => updateMaintenanceTicket(state, ticket.id, 'Scheduled', 'Demo Garage', { scheduledFor: '2026-12-10' }), /Assign a responsible technician/)
-  state = updateMaintenanceTicket(state, ticket.id, 'Scheduled', 'Demo Garage', { assignee: 'Demo technician', scheduledFor: '2026-12-10' })
-  state = updateMaintenanceTicket(state, ticket.id, 'Resolved', 'Demo Garage', { resolutionNote: 'Replaced defective brake sensor and verified brakes.', actualCost: 203.5 })
+  assert.throws(() => updateMaintenanceHandoff(state, ticket.id, 'Linked to system', 'Demo Garage'), /External work-order ID/)
+  state = updateMaintenanceHandoff(state, ticket.id, 'Linked to system', 'Demo Garage', { maintenanceSystem: 'TMA Systems', externalWorkOrderId: 'TMA-30125' })
+  state = updateMaintenanceHandoff(state, ticket.id, 'Closed in system', 'Demo Garage', { closureNote: 'TMA work order checked and confirmed closed.' })
   const closed = getTicketHistory(state, ticket.id)
-  assert.deepEqual(closed.map(entry => entry.action), ['Resolved', 'Scheduled', 'Driver condition report'])
-  assert.equal(closed[1].snapshot.assignee, 'Demo technician')
-  assert.equal(closed[0].snapshot.resolvedAt !== undefined, true)
-  assert.throws(() => updateMaintenanceTicket(state, ticket.id, 'Open', 'Demo Garage'), /Reason for reopening/)
+  assert.deepEqual(closed.map(entry => entry.action), ['External work order marked closed', 'Linked to external maintenance system', 'Driver condition report'])
+  assert.equal(closed[1].snapshot.externalWorkOrderId, 'TMA-30125')
+  assert.equal(closed[0].snapshot.closedAt !== undefined, true)
   state = setVehicleStatus(state, 'v006', 'Active', 'Demo Admin', 'Inspected repair and cleared for service')
-  state = updateMaintenanceTicket(state, ticket.id, 'Open', 'Demo Garage', { reopenReason: 'Brake warning returned on next check.' })
-  assert.equal(state.vehicles.find(v => v.id === 'v006').status, 'In maintenance', 'Reopened high-priority defect did not reapply hold')
-  assert.match(getTicketHistory(state, ticket.id)[0].action, /Reopened/)
-  assert.throws(() => setVehicleStatus(state, 'v006', 'Active', 'Demo Admin', 'Release again'), /Resolve high-priority/)
+  assert.equal(state.vehicles.find(v => v.id === 'v006').status, 'Active')
+  assert.throws(() => updateMaintenanceHandoff(state, ticket.id, 'Linked to system', 'Demo Garage', { externalWorkOrderId: 'TMA-30126' }), /already confirmed closed/)
 })
 
 test('vehicle directory changes cannot rewrite already submitted department and asset attribution', () => {
@@ -431,24 +455,25 @@ test('quarterly reviewer can request an amendment without erasing previous appro
 })
 
 test('new assets are not retroactively overdue and retired assets keep their historical reporting obligation', () => {
-  let state = createDemoFleet('2026-11')
+  const period = '2026-11'
+  let state = createDemoFleet(period)
   state = addVehicle(state, {
     unit: 'DEMO-2026-NEW', department: 'Facilities', year: 2026, make: 'Ford', model: 'Ranger',
     kind: 'Pickup', plate: 'DEMO-2026-TAG', licensed: true, odometer: 10,
     custodian: 'Demo new custodian',
-  })
+  }, 'Fleet Admin', period)
   const newcomer = state.vehicles.find(vehicle => vehicle.unit === 'DEMO-2026-NEW')
-  assert.equal(newcomer.reportingStartPeriod, currentPeriod())
+  assert.equal(newcomer.reportingStartPeriod, period)
   assert.equal(requiresMonthlyReport(newcomer, '2026-09'), false)
-  assert.equal(requiresMonthlyReport(newcomer, '2026-11'), true)
+  assert.equal(requiresMonthlyReport(newcomer, period), true)
   assert.equal(getExceptions(state, '2026-09').some(issue => issue.vehicleId === newcomer.id), false)
   let quarter = quarterReadiness(state, 2027, 1)
   const row = quarter.vehicles.find(item => item.vehicle.id === newcomer.id)
   assert.equal(row.expectedMonths, 1)
   assert.deepEqual([row.monthlyStatus['2026-09'], row.monthlyStatus['2026-10'], row.monthlyStatus['2026-11']], ['Not required', 'Not required', 'Missing'])
-  state = setVehicleStatus(state, 'v006', 'Retired', 'Demo Admin', 'Removed from university vehicle pool after review.')
+  state = setVehicleStatus(state, 'v006', 'Retired', 'Demo Admin', 'Removed from university vehicle pool after review.', period)
   const retired = state.vehicles.find(vehicle => vehicle.id === 'v006')
-  assert.equal(retired.retiredAfterPeriod, currentPeriod())
+  assert.equal(retired.retiredAfterPeriod, period)
   assert.equal(requiresMonthlyReport(retired, '2026-10'), true)
   assert.equal(requiresMonthlyReport(retired, '2026-12'), false)
   assert.throws(() => setVehicleStatus(state, 'v006', 'Active', 'Demo Admin', 'Try to reactivate'), /cannot be reactivated/)

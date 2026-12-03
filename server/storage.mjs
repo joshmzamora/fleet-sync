@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path'
 import { randomUUID, randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import {
-  createDemoFleet, migrateFleetState,
+  createDemoFleet, migrateFleetState, TICKET_STATUSES,
 } from '../src/fleet/domain.ts'
 
 const SCHEMA = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8')
@@ -65,7 +65,7 @@ export class FleetStore {
     state.reportHistory = table('report_history')
     state.ticketHistory = table('ticket_history')
     state.audit = table('audit_events')
-    return { revision: this.revision(), state }
+    return { revision: this.revision(), state: migrateFleetState(state) }
   }
 
   /** Save whole small workspace inside a transaction; normalized foreign-key columns
@@ -231,10 +231,14 @@ export function validateImportedFleet(raw) {
   for (const ticket of raw.tickets) {
     if (!str(ticket.title, 100) || !str(ticket.description, 1200) ||
         !['Low', 'Medium', 'High'].includes(ticket.severity) ||
-        !['Open', 'Scheduled', 'Resolved'].includes(ticket.status) ||
+        ![...TICKET_STATUSES, 'Open', 'Scheduled', 'Resolved'].includes(ticket.status) ||
         !str(ticket.createdAt, 80) || !str(ticket.updatedAt, 80) ||
+        (ticket.maintenanceSystem && !['AssetWorks/AiM', 'TMA Systems', 'Other'].includes(ticket.maintenanceSystem)) ||
+        (ticket.externalWorkOrderId !== undefined && !str(ticket.externalWorkOrderId, 80)) ||
+        (ticket.status === 'Linked to system' && !str(ticket.externalWorkOrderId, 80)) ||
+        (ticket.status === 'Closed in system' && (!str(ticket.externalWorkOrderId, 80) || !str(ticket.closureNote, 400))) ||
         (ticket.sourceReportId && !reports.has(ticket.sourceReportId))) {
-      throw new Error('Invalid work-order data in import: ' + ticket.id)
+      throw new Error('Invalid maintenance handoff data in import: ' + ticket.id)
     }
   }
   for (const followUp of raw.followUps) {

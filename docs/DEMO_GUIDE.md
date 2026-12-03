@@ -1,13 +1,13 @@
 # FleetSync Operations: End-to-end demonstration
 
-This guide uses fictional records. FleetSync has two distinct workspaces: **browser Demo** (localStorage and simulated role switching) and **Shared records** (a local SQLite server, signed-in development users and server-enforced roles). Neither connects to UT Dallas, TxFS or a maintenance provider.
+This guide uses fictional records. FleetSync has two distinct workspaces: **browser Demo** (localStorage and simulated role switching) and **Shared records** (a local SQLite server, signed-in development users and server-enforced roles). Neither connects to UT Dallas, TMA Systems, AssetWorks/AiM or TxFS.
 
 ## Start the demo
 
 1. Install dependencies with `npm install` and start Vite with `npm run dev` for the browser Demo.
 2. Visit the local address shown by Vite (normally `http://localhost:5173/`).
 3. Choose **Reset demo data** in the sidebar if you want a predictable starting workspace. This replaces changes already made in this browser and requires confirmation.
-4. In Demo, select **Fleet Admin → Exceptions**. Review compact counts, report exception rows, the department scorecard and the work-order queue. Switch to a previous reporting month to see late or returned records. All sample people, units and costs are fictional.
+4. In Demo, select **Fleet Admin → Exceptions**. Review compact counts, report exception rows, the department scorecard and the maintenance handoff queue. Switch to a previous reporting month to see late or returned records. All sample people, units and costs are fictional.
 
 ## Set up real local shared sessions
 
@@ -30,8 +30,8 @@ Use separate browser profiles or isolated Playwright contexts, signing in as the
 1. **Facilities driver:** start at the driver reporting screen, select **UTD-0220**, enter the current month, record a short trip and a clear unsafe condition note. Submit. The report is now Pending in the shared database and the unit is on a service hold. No other user's browser Demo data changes.
 2. **Facilities supervisor:** open the department review queue, return the new report with a reason. The driver's screen can load the returned record and resubmit a corrected revision. Only the assigned department supervisor (or an authorized administrator) can review it. A person cannot review a submission they authored.
 3. **Housing supervisor:** verify the Facilities report and vehicle are absent from that account's department-scoped state. Attempted cross-department API review is rejected with HTTP 403.
-4. **Maintenance technician:** open the work-order queue and inspect the high-priority issue created from the unsafe report. Assign a technician and service date, save Scheduled, then document resolution. Work-order activity preserves the status changes. Finishing the repair **does not automatically release** the unit from its service hold.
-5. **Fleet administrator:** inspect all departments, outstanding tasks and the review-only quarterly worksheet. After high-priority repair closure, document a separate administrative release. Export the CSV as an internal reconciliation aid only.
+4. **Maintenance coordinator:** open the condition handoff queue and inspect the high-priority issue created from the unsafe report. Copy the report evidence, choose TMA Systems or AssetWorks/AiM, and record a fictional external work-order ID. Mark it closed only after confirming closure in that system. FleetSync keeps the reference and handoff history; the maintenance system keeps the repair record. External closure **does not automatically release** the unit from its service hold.
+5. **Fleet administrator:** inspect all departments, outstanding tasks and the review-only quarterly worksheet. After high-priority external work-order closure, document a separate administrative release. Export the CSV as an internal reconciliation aid only.
 
 Open the same shared account in another browser context, then refresh after a change. The database keeps the mutation and audit record across browser sessions. A stale tab submitting a command with an older workspace revision receives a conflict and must refresh; it cannot overwrite the newer server state.
 
@@ -53,9 +53,10 @@ From an administrator or department supervisor account, find an overdue missing 
 3. Enter starting odometer **111900**, ending odometer **111915**, fuel purchased **4** gallons, fuel cost **15.50**, operator **Demo Driver**, and condition **Unsafe**. Add the note **“Brake warning illuminated on the return trip. Needs inspection.”** Submit.
 4. Switch to **Supervisor → Monthly reports**. Find UTD-0220, enter a specific return reason and select **Return for correction**. Switch to Driver, correct the reading or note, and resubmit. Switch to Supervisor and approve.
 5. Under **Monthly reports → All reports**, open the unit's **History**. The ledger contains the original submitted mileage, returned review, corrected submission and final approval. The earlier values remain available even after correction.
-6. Switch to **Maintenance → Work orders**. Find the automatically created high-priority issue, assign a fictional technician and choose a date before scheduling. Resolve it with a meaningful repair note and optional actual cost. Expand **Activity** to inspect its saved service transitions.
-7. Switch to **Fleet Admin → Vehicle directory**. Select UTD-0220. The service hold remains until a user records an explicit return-to-service reason after high-priority issues are resolved. Reopening high-priority work applies the hold again.
-8. Open **Quarterly review** to inspect the audit log. It traces local submissions, reviews, task outcomes, maintenance changes, service releases and review-only CSV preparation.
+6. Switch to **Maintenance handoffs**. Find the automatically created high-priority issue and select **Copy handoff details**. The copied text includes vehicle identity, department, source report, odometer, fuel and driver notes so the coordinator can create a complete request in the existing maintenance system.
+7. Open the handoff editor, select **TMA Systems** or **AssetWorks/AiM**, enter a fictional work-order ID and save the reference. After checking the external system, choose **Closed in system** and record how closure was confirmed. Expand **Activity** to inspect the saved handoff transitions.
+8. Switch to **Fleet Admin → Vehicle directory**. Select UTD-0220. The service hold remains until a user records an explicit return-to-service decision after external closure. The external work-order reference does not release the vehicle automatically.
+9. Open **Quarterly review** to inspect the source-system map and audit log. It explains how vehicle master data, maintenance history, monthly use and TxFS records must be reconciled. The current prototype has no live source imports or certified TxFS batch mapping.
 
 ## Demonstrate fiscal-quarter reporting preparation
 
@@ -63,15 +64,11 @@ From an administrator or department supervisor account, find an overdue missing 
 2. Review all three monthly-status cells for each licensed unit. A pending, returned or missing report remains incomplete. Newly added or retired vehicles show **Not required** for months outside their reporting period.
 3. Switch to the **Data checks** filter. The fictional sample includes a September approved record with missing reviewer evidence for **UTD-0477**. Expand the finding, inspect the approved record and its snapshot history, and use **Request correction** with a reason. This returns it to correction without overwriting its prior approval snapshot. Driver resubmission and a new supervisor approval restore readiness.
 4. Export the **quarterly review CSV** to inspect every applicable monthly status, approved-only usage totals and data-quality findings. The **monthly review CSV** is a separate approved-record worksheet; both retain historical department and vehicle labels where known.
-5. Point out the **review-only staging** notice. Neither export is a validated TxFS batching layout, and neither is transmitted to a government system.
+5. Point out the **review-only staging** notice and the source-system map. The 2025 Texas State Fleet Management Plan lists 51 required TxFS data elements; the prototype does not yet collect or import all of them. Neither export is a validated TxFS batching layout, and neither is transmitted to a government system.
 
 ## Demonstrate historical integrity
 
 Add a new fictional vehicle from **Vehicle directory** and switch the month back. It is not counted as missing before the month it entered the demo fleet. Reassign an existing vehicle to another department and examine a previously approved monthly CSV: the original submitted department and plate remain in that historical record. Retiring a vehicle preserves earlier reporting expectations; retired assets cannot be reactivated using this prototype.
-
-## Open the independent campus-map project
-
-Choose **Campus map** in FleetSync navigation or open `/campus-map` directly. This is the unchanged UT Dallas campus map class project with searchable buildings, categories, layers, room lookup, tours and directions. Navigate between the two apps without changing the campus-map data.
 
 ## Verification
 
@@ -83,7 +80,6 @@ npm run test:browser:fleet
 npm run test:shared
 npm run test:browser:shared
 npm run test:browser:built
-npm run test:browser
 ```
 
 Build before the browser smoke tests. The Demo tests use a production Vite preview and isolated headless Chrome. The Shared HTTP and browser suites create **temporary SQLite databases** and provision disposable accounts. They check actual server roles, department read/write scope, identity-backed approvals, stale revision conflicts, import rejection, safe service holds, explicit follow-up outcomes and separate browser contexts. They do not access the normal `.local-data` fleet or any real fleet records. Headless Chrome is required for browser tests; set `PLAYWRIGHT_CHANNEL=chromium` if you have installed Playwright's Chromium instead.

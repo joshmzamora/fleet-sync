@@ -6,7 +6,7 @@ import { chromium } from 'playwright'
 import { createFleetServer } from '../server/app.mjs'
 
 // Use after npm run build. Verifies a single locally hosted production
-// FleetSync instance can serve its UI, authenticate, and preserve /campus-map.
+// FleetSync instance can serve its UI and authenticate.
 const folder = await mkdtemp(join(tmpdir(), 'fleetsync-built-browser-'))
 const app = createFleetServer({ dbPath: join(folder, 'fleet.sqlite'), port: 0 })
 let browser
@@ -32,12 +32,9 @@ try {
   await page.getByRole('heading', { name: 'My monthly report' }).waitFor()
   assert.equal(await page.locator('#fleet-role').count(), 0, 'Shared role must not be spoofable')
   assert.equal(await page.locator('.fleet-nav__item').filter({ hasText: 'Quarterly review' }).count(), 0)
-  const directCampus = await page.goto(origin + '/campus-map', { waitUntil: 'domcontentloaded' })
-  assert.equal(directCampus.status(), 200)
-  await page.locator('.leaflet-container').waitFor()
   assert.deepEqual(errors, [], 'Built local server page emitted JavaScript errors')
   await page.close()
-  console.log('Production built-server smoke passed: one local server, authenticated driver workspace and preserved campus map.')
+  console.log('Production built-server smoke passed: one local server and authenticated driver workspace.')
 } finally {
   await browser?.close()
   await app.close()

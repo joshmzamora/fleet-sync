@@ -2,7 +2,7 @@ import {
   submitMonthlyReport, reviewMonthlyReport, reopenApprovedReportForCorrection,
   addVehicle, updateVehicleRecord, setVehicleStatus, updateDepartmentProfile,
   recordReportFollowUp, updateReportFollowUp,
-  addMaintenanceTicket, updateMaintenanceTicket, recordExportPreparation,
+  addMaintenanceTicket, updateMaintenanceHandoff, recordExportPreparation,
 } from '../src/fleet/domain.ts'
 
 export class AccessError extends Error {
@@ -127,19 +127,19 @@ export function applyAction(state, user, type, payload) {
       scope(user, task.departmentAtCreation ?? vehicleFor(state, task.vehicleId).department)
       return updateReportFollowUp(state, task.id, p.status, actor, object(p.options ?? {}, 'Follow-up options'))
     }
-    case 'add-ticket': {
+    case 'create-maintenance-handoff': {
       allowed(user, 'Maintenance', 'Fleet Admin')
-      const input = object(p.input, 'Maintenance')
+      const input = object(p.input, 'Maintenance handoff')
       vehicleFor(state, input.vehicleId)
       return addMaintenanceTicket(state, {
         vehicleId: input.vehicleId, title: input.title,
-        description: input.description, severity: input.severity, assignee: input.assignee,
+        description: input.description, severity: input.severity,
       }, actor)
     }
-    case 'update-ticket': {
+    case 'update-maintenance-handoff': {
       allowed(user, 'Maintenance', 'Fleet Admin')
-      if (!state.tickets.some(ticket => ticket.id === p.ticketId)) throw new Error('Maintenance issue not found.')
-      return updateMaintenanceTicket(state, p.ticketId, p.status, actor, object(p.details ?? {}, 'Maintenance details'))
+      if (!state.tickets.some(ticket => ticket.id === p.ticketId)) throw new Error('Maintenance handoff not found.')
+      return updateMaintenanceHandoff(state, p.ticketId, p.status, actor, object(p.details ?? {}, 'Maintenance handoff details'))
     }
     case 'record-export': {
       allowed(user, 'Fleet Admin')

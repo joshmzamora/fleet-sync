@@ -1,6 +1,7 @@
 import type {
   DepartmentProfile,
   FleetState,
+  MaintenanceHandoffUpdate,
   ReportInput,
   Role,
   TicketInput,
@@ -28,8 +29,8 @@ export type SharedCommand =
   | { type: 'update-department'; payload: { name: string; input: Pick<DepartmentProfile, 'coordinator' | 'contact' | 'monthlyDueDay' | 'notes'> } }
   | { type: 'create-follow-up'; payload: { vehicleId: string; period: string; note: string; dueOn: string; owner: string } }
   | { type: 'update-follow-up'; payload: { id: string; status: 'Open' | 'Closed'; options: { dueOn?: string; owner?: string; outcome?: string } } }
-  | { type: 'add-ticket'; payload: { input: TicketInput } }
-  | { type: 'update-ticket'; payload: { ticketId: string; status: TicketStatus; details: { assignee?: string; scheduledFor?: string; resolutionNote?: string; actualCost?: number; reopenReason?: string } } }
+  | { type: 'create-maintenance-handoff'; payload: { input: TicketInput } }
+  | { type: 'update-maintenance-handoff'; payload: { ticketId: string; status: TicketStatus; details: MaintenanceHandoffUpdate } }
   | { type: 'record-export'; payload: { scope: 'Monthly' | 'Quarterly'; label: string; recordCount: number } }
 
 export class SharedApiError extends Error {

@@ -236,23 +236,23 @@ test('department roles, stale optimistic writes, and safety holds are enforced b
   const prematureRelease = await command(api, admin, prematureReleaseVersion, 'vehicle-status', {
     vehicleId: 'v006', status: 'Active', note: 'Trying to release before completing safety-critical work.',
   })
-  assert.ok(prematureRelease.status >= 400, 'Server released a held vehicle before high-priority repair closure')
+  assert.ok(prematureRelease.status >= 400, 'Server released a held vehicle before high-priority external maintenance closure')
 
   const technicianView = await currentState(api, maintenance)
-  const scheduled = await command(api, maintenance, technicianView.revision, 'update-ticket', {
-    ticketId: unsafeTicket.id, status: 'Scheduled',
-    details: { assignee: 'Morgan Technician', scheduledFor: futureDate(7) },
+  const linked = await command(api, maintenance, technicianView.revision, 'update-maintenance-handoff', {
+    ticketId: unsafeTicket.id, status: 'Linked to system',
+    details: { maintenanceSystem: 'TMA Systems', externalWorkOrderId: 'TMA-88421', handoffNote: 'Brake warning reported by driver.' },
   })
-  assert.equal(scheduled.status, 200, 'Maintenance scheduler failed: ' + JSON.stringify(scheduled.body))
-  assert.equal((await currentState(api, admin)).state.vehicles.find(vehicle => vehicle.id === 'v006').status, 'In maintenance', 'Scheduling released a held unit')
-  const repair = await command(api, maintenance, (await currentState(api, maintenance)).revision, 'update-ticket', {
-    ticketId: unsafeTicket.id, status: 'Resolved',
-    details: { assignee: 'Morgan Technician', resolutionNote: 'Repaired brake circuit, road-tested and confirmed normal operation.', actualCost: 68.25 },
+  assert.equal(linked.status, 200, 'Maintenance could not record the external work-order reference: ' + JSON.stringify(linked.body))
+  assert.equal((await currentState(api, admin)).state.vehicles.find(vehicle => vehicle.id === 'v006').status, 'In maintenance', 'Linking an external work order released a held unit')
+  const repair = await command(api, maintenance, (await currentState(api, maintenance)).revision, 'update-maintenance-handoff', {
+    ticketId: unsafeTicket.id, status: 'Closed in system',
+    details: { closureNote: 'TMA work order checked and confirmed closed after repair.' },
   })
-  assert.equal(repair.status, 200, 'Maintenance closure failed: ' + JSON.stringify(repair.body))
+  assert.equal(repair.status, 200, 'Maintenance could not record external closure: ' + JSON.stringify(repair.body))
   const afterRepair = await currentState(api, admin)
-  assert.equal(afterRepair.state.vehicles.find(vehicle => vehicle.id === 'v006').status, 'In maintenance', 'Closing high-priority work silently released vehicle hold')
-  assert.ok(afterRepair.state.ticketHistory.some(entry => entry.ticketId === unsafeTicket.id && entry.snapshot.status === 'Resolved'), 'Durable service closure history missing')
+  assert.equal(afterRepair.state.vehicles.find(vehicle => vehicle.id === 'v006').status, 'In maintenance', 'External closure silently released vehicle hold')
+  assert.ok(afterRepair.state.ticketHistory.some(entry => entry.ticketId === unsafeTicket.id && entry.snapshot.status === 'Closed in system'), 'Durable external closure history missing')
   const release = await command(api, admin, afterRepair.revision, 'vehicle-status', {
     vehicleId: 'v006', status: 'Active', note: 'Garage completion verified. Administrative release recorded after safety review.',
   })

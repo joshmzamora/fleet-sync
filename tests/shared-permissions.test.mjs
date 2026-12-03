@@ -66,7 +66,7 @@ test('the original department can finish a pending submission and its tasks afte
   assert.equal(state.followUps.find(f => f.id === task.id).status, 'Closed', 'Approval should close original department follow-up')
 })
 
-test('shared technician reads work orders without receiving unrelated monthly reports or follow-up notes', () => {
+test('shared maintenance user reads condition handoffs without receiving unrelated monthly reports or follow-up notes', () => {
   let state = createDemoFleet()
   state = applyAction(state, admin, 'create-follow-up', {
     vehicleId: 'v006', period: currentPeriod(),
@@ -80,7 +80,7 @@ test('shared technician reads work orders without receiving unrelated monthly re
   assert.ok(maintenanceView.reports.every(report => linked.has(report.id)))
   assert.ok(maintenanceView.reports.length < state.reports.length)
   assert.throws(() => applyAction(state, technician, 'review-report', { reportId: state.reports[0].id, decision: 'Approved' }), AccessError)
-  assert.throws(() => applyAction(state, driver, 'add-ticket', { input: {
+  assert.throws(() => applyAction(state, driver, 'create-maintenance-handoff', { input: {
     vehicleId: 'v006', title: 'Unauthorized issue', description: 'Driver action not permitted.', severity: 'Low',
   } }), AccessError)
 })
