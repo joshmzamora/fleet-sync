@@ -947,9 +947,9 @@ const dvIcon={
  screen:'<rect x="-12" y="-9" width="24" height="16" rx="2" fill="none" stroke="#1d6ff2" stroke-width="2"/><path d="M-6 -1l4 -3 3 3 5 -4" fill="none" stroke="#d92d20" stroke-width="2" stroke-linecap="round"/><path d="M-5 12h10M0 7v5" stroke="#1d6ff2" stroke-width="2"/>'
 };
 const VIS={
- flow:()=>{const N=[['truck','Truck 17'],['reader','Reader'],['cell','Cell signal'],['screen',"Dave's screen"]];let g='';
+ flow:()=>{const N=[['truck','Truck 17'],['reader','Reader'],['cell','Campus Wi-Fi'],['screen',"Dave's screen"]];let g='';
    N.forEach(([ic,l],i)=>{const x=40+i*107;g+=`<g transform="translate(${x} 34)"><circle r="24" fill="#fff" stroke="#b2ddff" stroke-width="1.5"/>${dvIcon[ic]}</g><text x="${x}" y="80" text-anchor="middle" font-size="12.5" fill="#344054" font-weight="600">${l}</text>`;if(i<3)g+=`<line class="dv-flow" x1="${x+28}" y1="34" x2="${x+79}" y2="34" stroke="#1d6ff2" stroke-width="2.2"/><path d="M${x+79} 29l6 5-6 5" fill="#1d6ff2"/>`});
-   return `<svg viewBox="0 0 400 90">${g}</svg><div class="dv-cap">Every trip, every 30 seconds. Nobody has to press anything.</div>`},
+   return `<svg viewBox="0 0 400 90">${g}</svg><div class="dv-cap">Logs every trip, then uploads over campus Wi-Fi. Nobody has to press anything.</div>`},
  before:()=>{const f=TR17().find(x=>x.M.peak>215);return `<svg viewBox="0 0 400 96">
    <text x="0" y="33" font-size="12.5" font-weight="600" fill="#475467">Waiting on</text><text x="0" y="48" font-size="12.5" font-weight="600" fill="#475467">the driver</text>
    <line x1="112" y1="38" x2="388" y2="38" stroke="#d0d5dd" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round"/><circle cx="114" cy="38" r="6" fill="#f79009"/><circle cx="386" cy="38" r="7" fill="#d92d20"/>
@@ -1049,7 +1049,7 @@ function makeReader(T,renderer){
     x.fillStyle='#1baf7a';x.beginPath();x.arc(66,-60,20,0,7);x.fill();x.restore();
     x.fillStyle='#ffffff';x.font='600 104px "IBM Plex Sans", Arial, sans-serif';x.textAlign='center';x.fillText('FleetSync',512,680);
     x.fillStyle='#7f93a6';x.font='500 46px "IBM Plex Sans", Arial, sans-serif';x.fillText('R E A D E R',512,760);
-    x.fillStyle='#4b5866';x.font='500 26px "IBM Plex Mono", monospace';x.fillText('OBD-R1  ·  12 V  ·  LTE-M / GNSS',512,930)});
+    x.fillStyle='#4b5866';x.font='500 26px "IBM Plex Mono", monospace';x.fillText('OBD-R1  ·  12 V  ·  Wi-Fi / GNSS',512,930)});
   const pg=new T.ShapeGeometry(rr(4.0,3.6,0.7),24);pg.rotateX(-Math.PI/2);
   const uv=pg.attributes.uv,pos=pg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i)/4.0+0.5,-pos.getZ(i)/3.6+0.5);
   const panel=new T.Mesh(pg,new T.MeshPhysicalMaterial({map:topTex,roughness:0.35,metalness:0,clearcoat:0.7,clearcoatRoughness:0.2}));panel.position.y=0.995;lid.add(panel);
@@ -1100,17 +1100,16 @@ function makeReader(T,renderer){
   const tvsM=mark(['24A'],0.36,0.43,44);add(new T.BoxGeometry(0.36,0.1,0.43),[M.chip,M.chip,tvsM,M.chip,M.chip,M.chip],-1.5,TOP+0.05,0.85);box(-1.5,0.85-0.17,0.36,0.03,0.101,new T.MeshStandardMaterial({color:0xd9dde1,roughness:0.6}));pad(-1.5,0.6,0.22,0.12);pad(-1.5,1.1,0.22,0.12);silk.push(['line',-1.72,0.66,-1.28,0.66]);outline(-1.5,0.85,0.36,0.55);label('D1',-1.79,0.85,0.065,-90);
   pass(-1.5,1.27,'1206','r',1,'F1');
   // radios
-  const ltM=mark(['LTE-M / NB-IoT','IMEI 351874','REV 03'],1.3,1.05,22);ltM.color=new T.Color(0xc9ced3);ltM.metalness=0.9;ltM.roughness=0.36;
-  const lteTex=tex(512,414,(k,W,H)=>{const gr=k.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#cfd4d8');gr.addColorStop(.5,'#b8bec4');gr.addColorStop(1,'#d3d8dc');k.fillStyle=gr;k.fillRect(0,0,W,H);for(let i=0;i<H;i+=3){k.fillStyle=`rgba(255,255,255,${(i%9?0.03:0.07)})`;k.fillRect(0,i,W,1)}k.fillStyle='#3a4046';k.font='600 40px "IBM Plex Mono", monospace';k.textAlign='center';k.fillText('LTE-M / NB-IoT',W/2,H/2-30);k.font='500 28px "IBM Plex Mono", monospace';k.fillText('IMEI 351874·····',W/2,H/2+18);k.fillText('REV 03  2425',W/2,H/2+58);k.fillStyle='#2b3035';k.beginPath();k.arc(36,36,10,0,7);k.fill()});
-  const canTop=new T.MeshStandardMaterial({map:lteTex,metalness:0.85,roughness:0.38});
-  add(new T.BoxGeometry(1.3,0.2,1.05),[M.can,M.can,canTop,M.can,M.can,M.can],-1.05,TOP+0.1,-0.9);pad(-1.05,-0.9,1.36,1.11);label('U5',-1.05,-0.29,0.075);
+  const wfBoard=tex(512,728,(k,W,H)=>{k.fillStyle='#151a21';k.fillRect(0,0,W,H);const ah=Math.round(H*0.35/1.35);k.strokeStyle='#c9a24f';k.lineWidth=9;k.lineJoin='miter';k.beginPath();let x=60,y=ah-30;k.moveTo(x,H-40);k.lineTo(x,y);for(let i=0;i<6;i++){k.lineTo(x,30);x+=34;k.lineTo(x,30);k.lineTo(x,ah-60);x+=34;k.lineTo(x,ah-60)}k.lineTo(x,30);k.stroke();k.fillStyle='#e8e8e2';k.font='600 30px "IBM Plex Mono", monospace';k.fillText('ANT',W-110,ah-30);k.fillStyle='#c9a24f';for(let i=0;i<10;i++){k.fillRect(0,ah+40+i*48,14,22);k.fillRect(W-14,ah+40+i*48,14,22)}});
+  add(new T.BoxGeometry(0.95,0.03,1.35),[M.chip,M.chip,new T.MeshStandardMaterial({map:wfBoard,roughness:0.45}),M.chip,M.chip,M.chip],-1.1,TOP+0.015,-0.95);
+  const wfTex=tex(512,554,(k,W,H)=>{const gr=k.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#cfd4d8');gr.addColorStop(.5,'#b8bec4');gr.addColorStop(1,'#d3d8dc');k.fillStyle=gr;k.fillRect(0,0,W,H);for(let i=0;i<H;i+=3){k.fillStyle=`rgba(255,255,255,${(i%9?0.03:0.07)})`;k.fillRect(0,i,W,1)}k.fillStyle='#3a4046';k.textAlign='center';k.font='600 46px "IBM Plex Mono", monospace';k.fillText('Wi-Fi / BLE',W/2,H/2-36);k.font='500 30px "IBM Plex Mono", monospace';k.fillText('2.4 GHz  802.11 b/g/n',W/2,H/2+14);k.fillText('MOD-W1  2425',W/2,H/2+56);k.fillStyle='#2b3035';k.beginPath();k.arc(36,36,10,0,7);k.fill()});
+  add(new T.BoxGeometry(0.85,0.12,0.92),[M.can,M.can,new T.MeshStandardMaterial({map:wfTex,metalness:0.85,roughness:0.38}),M.can,M.can,M.can],-1.1,TOP+0.03+0.06,-0.78);
+  for(let i=0;i<10;i++){const z=-1.21+i*0.092;[-1,1].forEach(sd=>{box(-1.1+sd*0.47,z,0.03,0.045,0.032,goldM);pad(-1.1+sd*0.475,z,0.07,0.05)})}
+  keep.push([-1.575,-1.75,0.95,0.43]);label('U5',-1.1,-0.2,0.075);
   const gnTex=tex(256,227,(k,W,H)=>{k.fillStyle='#c4c9ce';k.fillRect(0,0,W,H);k.fillStyle='#3a4046';k.font='600 34px "IBM Plex Mono", monospace';k.textAlign='center';k.fillText('GNSS',W/2,H/2);k.font='500 22px "IBM Plex Mono", monospace';k.fillText('L1  72-CH',W/2,H/2+34)});
   add(new T.BoxGeometry(0.62,0.15,0.55),[M.can,M.can,new T.MeshStandardMaterial({map:gnTex,metalness:0.85,roughness:0.38}),M.can,M.can,M.can],1.35,TOP+0.075,-0.15);pad(1.35,-0.15,0.68,0.61);label('U2',1.35,0.2,0.07);
   const patchTop=tex(256,256,(k,W,H)=>{k.fillStyle='#c9b088';k.fillRect(0,0,W,H);k.fillStyle='#d7dbdf';k.fillRect(36,36,184,184);k.fillStyle='#c0c5ca';k.beginPath();k.arc(128,150,12,0,7);k.fill();k.fillStyle='#a5abb1';k.beginPath();k.arc(128,150,6,0,7);k.fill()});
   add(new T.BoxGeometry(0.9,0.17,0.9),[M.cer,M.cer,new T.MeshStandardMaterial({map:patchTop,roughness:0.5,metalness:0.2}),M.cer,M.cer,M.cer],1.3,TOP+0.085,-1.1);outline(1.3,-1.1,0.9,0.9);label('ANT2',1.3,-0.53,0.065);
-  chipBox(-0.12,-1.12,0.2,0.24,0.07,['eSIM']);pad(-0.12,-1.12,0.26,0.3);label('U8',-0.12,-0.93,0.055);
-  add(new T.CylinderGeometry(0.055,0.055,0.06,24),new T.MeshStandardMaterial({color:0xd9b25a,metalness:1,roughness:0.3}),-0.22,TOP+0.06,-1.5);box(-0.22,-1.5,0.13,0.13,0.03,M.lead);label('J3',-0.22,-1.33,0.055);
-  box(0.38,-1.6,0.42,0.13,0.08,new T.MeshStandardMaterial({color:0xe8e4da,roughness:0.6}));box(0.18,-1.6,0.03,0.13,0.082,goldM);box(0.58,-1.6,0.03,0.13,0.082,goldM);pad(0.18,-1.6,0.06,0.16);pad(0.58,-1.6,0.06,0.16);label('ANT1',0.38,-1.43,0.055);keep.push([0.1,-1.72,0.68,0.3]);
   // crystal, LED, USB-C
   box(-0.1,-0.78,0.27,0.21,0.08,M.can);pad(-0.21,-0.78,0.07,0.17);pad(0.01,-0.78,0.07,0.17);label('Y1',-0.1,-0.95,0.055);
   box(1.5,1.25,0.13,0.07,0.04,new T.MeshStandardMaterial({color:0xf3f6f2,roughness:0.2,emissive:0x2fcf8a,emissiveIntensity:0.9}));pad(1.44,1.25,0.04,0.07);pad(1.56,1.25,0.04,0.07);label('D2',1.5,1.12,0.05);
@@ -1119,7 +1118,7 @@ function makeReader(T,renderer){
   [[-0.36,-0.35,'0402','c',1],[-0.36,0.15,'0402','c',1],[0.86,-0.35,'0402','c',1],[0.86,0.05,'0402','c',1],[0.62,-0.72,'0402','c',1],[0.0,0.52,'0402','c',0],
    [-0.32,-0.72,'0402','c',1],[0.1,-0.72,'0402','c',1],[-0.35,0.6,'0402','c',0],[-0.8,1.0,'0603','r',1],[0.45,1.33,'0402','c',0],
    [-1.82,0.6,'1210','c',1],[-0.72,0.45,'1210','c',1],[-1.3,0.12,'0402','r',0],[-1.3,0.22,'0402','r',0],[1.0,0.75,'0402','c',1],[1.5,0.75,'0402','c',1],
-   [1.3,1.25,'0402','r',0],[1.55,0.55,'0402','r',1],[1.55,0.1,'0402','r',1],[-0.42,-0.2,'0603','c',1],[1.0,-0.6,'0402','c',0],[1.7,-0.55,'0402','r',0],[0.03,-1.6,'0402','c',0],[-0.12,-0.88,'0402','c',0],
+   [1.3,1.25,'0402','r',0],[1.55,0.55,'0402','r',1],[1.55,0.1,'0402','r',1],[-0.42,-0.2,'0603','c',1],[1.0,-0.6,'0402','c',0],[1.7,-0.55,'0402','r',0],[-0.42,-0.42,'0402','c',1],
    [-0.9,1.25,'0402','r',0],[-0.62,1.25,'0402','c',0],[0.95,1.05,'0402','r',1],[0.12,0.72,'0402','r',0]].forEach(p=>pass(...p));
   // J1 through-hole pads with solder fillets, mounting holes with screws
   const jp=n=>n<=8?[1.05-(n-1)*0.3,1.45]:[1.05-(n-9)*0.3,1.63];
@@ -1135,29 +1134,28 @@ function makeReader(T,renderer){
   // 12 V input: J1 pin 16 → fuse → TVS → buck, input cap
   tr([jp(16),[-1.25,1.43],[-1.5,1.43],[-1.5,1.38]],0.06);tr([[-1.5,1.16],[-1.5,1.12]],0.06);tr([[-1.5,0.6],[-1.5,0.56],[-1.55,0.51]],0.05);tr([[-1.5,0.73],[-1.82,0.73],[-1.82,0.71]],0.04);tr([[-1.25,1.05],[-1.25,1.2],[-1.32,1.27],[-1.4,1.27]],0.03);
   tr([[-1.47,0.42],[-1.3,0.42]],0.05);tr([[-0.86,0.45],[-0.72,0.45]],0.04);
-  tr([[-0.72,0.33],[-0.45,0.33],[-0.3,0.18],[-0.27,0.18]],0.035);tr([[-0.6,0.33],[-0.6,-0.2],[-0.62,-0.36]],0.035);tr([[-0.6,0.15],[-0.6,0.15]],0.03);tr([[-1.3,0.17],[-1.3,0.3],[-1.47,0.3],[-1.55,0.35]],0.012);
+  tr([[-0.72,0.33],[-0.45,0.33],[-0.3,0.18],[-0.27,0.18]],0.035);tr([[-0.55,0.33],[-0.55,-0.1],[-0.66,-0.21]],0.035);tr([[-0.6,0.15],[-0.6,0.15]],0.03);tr([[-1.3,0.17],[-1.3,0.3],[-1.47,0.3],[-1.55,0.35]],0.012);
   // CAN diff pair J1 pins 6/14 → transceiver
   tr([jp(6),[-0.45,1.3],[-0.404,1.254],[-0.404,1.2]],0.014);tr([jp(14),[-0.6,1.63],[-0.6,1.36],[-0.512,1.272],[-0.512,1.2]],0.014);
   [4,5].forEach(n=>{const[x,z]=jp(n);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>tr([[x+a*0.07,z+b*0.07],[x+a*0.11,z+b*0.11]],0.018))});
   tr([[1.62,1.0],[1.62,1.1],[1.1,1.1],[0.95,1.2],[-0.3,1.2]],0.012);
-  // transceiver ↔ MCU, MCU ↔ flash, IMU, GNSS, LTE, SWD, USB, LED, crystal
+  // transceiver ↔ MCU, MCU ↔ flash, IMU, GNSS, Wi-Fi, SWD, USB, LED, crystal
   tr(T45([-0.297,0.69],[-0.03,0.43],'z'));tr(T45([-0.189,0.69],[0.01,0.5],'z').concat([[0.01,0.43]]));
   for(let i=0;i<4;i++){const xm=0.33+i*0.085,xf=0.288+i*0.108;tr([[xm,0.36],[xm,0.5],[xf,0.5+Math.abs(xf-xm)],[xf,0.69]])}
   for(let i=0;i<4;i++){const zs=0.05+i*0.0424,xt=0.92+(3-i)*0.035,zb=0.63+i*0.045;tr([[0.71,zs],[xt,zs],[xt,zb-(1.13-xt)],[1.13,zb]])}
   [-0.32,-0.24].forEach(z=>tr([[0.71,z],[1.04,z]]));tr([[0.71,-0.16],[0.95,-0.16],[1.04,-0.07]]);
-  [[-0.45,-0.6],[-0.37,-0.68],[-0.29,-0.76]].forEach(([zs,ze],i)=>tr([[-0.21,zs+0.0],[-0.28,zs],[-0.4,zs-0.12]]));
+  [-0.45,-0.37,-0.29].forEach(zs=>tr([[-0.21,zs],[-0.3,zs],[-0.42,zs-0.12],[-0.62,zs-0.12]]));
   [0.21,0.3,0.39].forEach(x=>tr([[x,-0.56],[x,-0.9]]));
   tr([[0.64,0.36],[0.64,0.47],[0.66,0.49],[0.84,0.49]],0.014);tr([[0.69,0.36],[0.69,0.42],[0.75,0.53],[0.84,0.53]],0.014);vias.push([0.84,0.49],[0.84,0.53],[1.06,0.49],[1.06,0.53]);tr([[1.06,0.49],[1.58,0.49],[1.6,0.47],[1.7,0.47]],0.014);tr([[1.06,0.53],[1.58,0.53],[1.6,0.51],[1.7,0.51]],0.014);
   tr([[0.74,0.3],[0.79,0.3],[0.79,1.05],[0.95,1.21],[0.95,1.25],[1.25,1.25]]);
   tr([[-0.21,-0.68],[-0.21,-0.62],[-0.1,-0.51]]);tr([[0.01,-0.68],[0.01,-0.56]]);
-  // eSIM ↔ modem, RF to u.FL and chip antenna, GNSS patch feed
-  [-1.06,-1.12,-1.18].forEach(z=>tr([[-0.24,z],[-0.4,z]]));
-  const rf=[[[-0.4,-1.35],[-0.3,-1.35],[-0.22,-1.43]],[[-0.16,-1.5],[-0.06,-1.6],[0.15,-1.6]],[[1.3,-0.65],[1.3,-0.43]]];rf.forEach(p=>tr(p,0.024));
+  // GNSS patch feed (RF with via fence)
+  const rf=[[[1.3,-0.65],[1.3,-0.43]]];rf.forEach(p=>tr(p,0.024));
   rf.forEach(p=>{for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;for(let s=0.03;s<L;s+=0.055)[-1,1].forEach(k=>vias.push([a[0]+(b[0]-a[0])*s/L+nx*0.055*k,a[1]+(b[1]-a[1])*s/L+nz*0.055*k]))}});
   // fanout vias near the big parts, and stitching around the edge
   const rv=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647})();
   for(let i=0;i<22;i++){const side=i%4,o=(rv()-0.5)*0.6,x=0.25+(side===0?-0.5:side===1?0.5:o),z=-0.1+(side===2?-0.5:side===3?0.5:o);if(Math.abs(x-0.25)>0.45&&Math.abs(z+0.1)>0.45)continue;const ex=x+(side===0?-0.07:side===1?0.07:0),ez=z+(side===2?-0.07:side===3?0.07:0);if(side===3&&x>0.28&&x<0.72)continue;tr([[x,z],[ex,ez]],0.01);vias.push([ex,ez])}
-  for(let x=-1.82;x<=1.82;x+=0.11){[[x,-1.68]].forEach(p=>{if(!(p[0]>0.05&&p[0]<0.75))vias.push(p)})}
+  for(let x=-1.82;x<=1.82;x+=0.11){[[x,-1.68]].forEach(p=>{if(!(p[0]>-1.62&&p[0]<-0.58))vias.push(p)})}
   for(let z=-1.4;z<=1.3;z+=0.11){vias.push([-1.87,z]);if(z<0.1||z>0.6)vias.push([1.87,z])}
   [[-1.2,0.82],[-1.75,1.05],[-0.75,0.7],[0.6,-0.95],[1.75,-0.95],[-0.25,-0.3],[1.75,0.85]].forEach(p=>vias.push(p));
   // silkscreen board marking
@@ -1183,12 +1181,12 @@ function makeReader(T,renderer){
     vias.forEach(([x,z])=>{const[a,b]=PX(x,z);k.fillStyle='#b8954a';k.beginPath();k.arc(a,b,0.022*S,0,7);k.fill();k.fillStyle='#14170f';k.beginPath();k.arc(a,b,0.011*S,0,7);k.fill()});
     k.strokeStyle=silkC;k.fillStyle=silkC;k.lineWidth=0.012*S;
     silk.forEach(s=>{if(s[0]==='rect'){const[a,b]=PX(s[1]-s[3]/2,s[2]-s[4]/2);k.strokeRect(a,b,s[3]*S,s[4]*S)}else if(s[0]==='dot'){const[a,b]=PX(s[1],s[2]);k.beginPath();k.arc(a,b,0.02*S,0,7);k.fill()}else if(s[0]==='circ'){const[a,b]=PX(s[1],s[2]);k.beginPath();k.arc(a,b,s[3]*S,0,7);k.stroke()}else if(s[0]==='line'){const[a,b]=PX(s[1],s[2]),[c,d]=PX(s[3],s[4]);k.beginPath();k.moveTo(a,b);k.lineTo(c,d);k.stroke()}});
-    {const[a,b]=PX(0.1,-1.72);k.setLineDash([0.02*S,0.02*S]);k.strokeRect(a,b,0.68*S,0.3*S);k.setLineDash([])}
+    {const[a,b]=PX(-1.6,-1.74);k.setLineDash([0.02*S,0.02*S]);k.strokeRect(a,b,1.0*S,0.44*S);k.setLineDash([])}
     texts.forEach(([t,x,z,sz,rot])=>{const[a,b]=PX(x,z);k.save();k.translate(a,b);k.rotate(rot*Math.PI/180);k.font=`600 ${sz*S}px "IBM Plex Mono", monospace`;k.textAlign='center';k.textBaseline='middle';k.fillText(t,0,0);k.restore()});
   });
   const fr4=new T.MeshStandardMaterial({color:0x3d5a3a,roughness:0.7}),bot=new T.MeshStandardMaterial({color:0x0f4631,roughness:0.6});
   const board=new T.Mesh(new T.BoxGeometry(BW,BT,BD),[fr4,fr4,new T.MeshStandardMaterial({map:boardTex,roughness:0.42,metalness:0.08}),bot,fr4,fr4]);board.position.y=BY;pcb.add(board);
-  const A={can:[-0.35,0.52,0.95],mcu:[0.25,0.52,-0.1],lte:[-1.05,0.62,-0.9],gps:[1.3,0.6,-1.1],imu:[1.25,0.49,0.7],mem:[0.45,0.52,0.95],pwr:[-1.08,0.68,0.45],obd:[0,-0.18,3.4]};
+  const A={can:[-0.35,0.52,0.95],mcu:[0.25,0.52,-0.1],wifi:[-1.1,0.56,-0.78],gps:[1.3,0.6,-1.1],imu:[1.25,0.49,0.7],mem:[0.45,0.52,0.95],pwr:[-1.08,0.68,0.45],obd:[0,-0.18,3.4]};
   g.add(pcb);g.add(lid);
   g.userData={lid,pcb,anchors:A};
   return g;
@@ -1213,7 +1211,7 @@ function readerStage(T,renderer,opts){
 (function(){
   const THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const HOLD=14500;
-  const PARTS=[['lte','LTE-M modem','Uploads every trip over cellular. No Wi-Fi needed.','l'],['mcu','Cortex-M4 microcontroller','Polls 15 OBD signals and spots patterns on the device.','l'],['pwr','12 V input protection + buck','Fused and TVS-clamped. Sleeps under 1 mA when parked.','l'],['can','CAN transceiver','Reads standard OBD-II PIDs at 500 kbit/s.','l'],['gps','GNSS receiver + patch antenna','Knows where the truck stopped, and for how long.','r'],['imu','6-axis IMU','Accelerometer + gyro: idling, hard braking, potholes.','r'],['mem','128 Mbit flash','Buffers about a week of trips if coverage drops.','r'],['obd','OBD-II connector (J1962)','Pins 6 and 14 carry CAN. Pin 16 is always-on 12 V.','r']];
+  const PARTS=[['wifi','Wi-Fi module','Uploads trips over campus Wi-Fi whenever the truck is in range.','l'],['mcu','Cortex-M4 microcontroller','Polls 15 OBD signals and spots patterns on the device.','l'],['pwr','12 V input protection + buck','Fused and TVS-clamped. Sleeps under 1 mA when parked.','l'],['can','CAN transceiver','Reads standard OBD-II PIDs at 500 kbit/s.','l'],['gps','GNSS receiver + patch antenna','Knows where the truck stopped, and for how long.','r'],['imu','6-axis IMU','Accelerometer + gyro: idling, hard braking, potholes.','r'],['mem','128 Mbit flash','Holds trips until the truck is back in Wi-Fi range.','r'],['obd','OBD-II connector (J1962)','Pins 6 and 14 carry CAN. Pin 16 is always-on 12 V.','r']];
   const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','FleetSync Reader');
   el.innerHTML='<canvas id="ri-c" aria-hidden="true"></canvas><svg id="ri-l" aria-hidden="true"></svg>'+PARTS.map(p=>'<div class="ri-cl"><b>'+p[1]+'</b><span>'+p[2]+'</span></div>').join('')+
     '<div class="ri-foot"><span><b>FleetSync Reader</b> · concept hardware</span><button class="ri-skip" type="button">Continue <kbd>Space</kbd></button></div><div class="ri-bar"><i></i></div>';
