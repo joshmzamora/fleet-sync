@@ -10,7 +10,8 @@ This repository holds the pitch-day demo: a single static page (`index.html`) bu
 
 Open `index.html` in a browser, or serve the folder with any static host. There is no build step.
 
-- The app opens directly to the fleet overview, with no sidebar or presentation overlay.
+- On first loading the site, the 3D **FleetSync Reader** hardware concept plays over the fleet overview. Click or press **Space**/**Esc** to skip it, or press **R** to replay it at any time outside the guided demo.
+- Press **G** to launch the five-step, two-minute guided Truck 17 walkthrough. It requires creating a work order in step 4 and keeps the resulting queue entry visible on **Finish**. The shortcuts have no header buttons.
 - Open **Truck 17** from the exception list to show its recent temperature alerts, reported repairs, and full service history.
 - Select **View diagnostics** to inspect its telemetry, campus trip map, and suggested maintenance actions. The map supports wheel zoom and drag panning.
 - Choose **In stock** or **Needs to be ordered** under part availability. Creating a work order updates the fleet queue in the current browser session.
