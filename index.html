@@ -279,16 +279,11 @@ select{font:inherit;font-size:14.5px;border:1px solid #d0d5dd;border-radius:8px;
 @keyframes ripulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(3.4)}}
 .ri-cl{position:absolute;left:0;top:0;width:min(340px,26vw);opacity:0;transition:opacity .5s}
 .ri-cl.on{opacity:1}
-.ri-cl b{display:block;font-size:clamp(17px,1.35vw,24px);font-weight:600;letter-spacing:-.2px}
-.ri-cl span{display:block;font-size:clamp(14px,1.05vw,17px);color:#a9bccd;margin-top:4px;line-height:1.4}
-.ri-foot{position:absolute;left:6vw;right:6vw;bottom:calc(5vh + 14px);display:flex;justify-content:space-between;align-items:center;color:#8fa6bb;font-size:14px}
+.ri-cl b{display:block;font-size:clamp(18px,1.45vw,28px);font-weight:600;letter-spacing:-.2px}
+.ri-foot{position:absolute;left:6vw;right:6vw;bottom:5vh;display:flex;justify-content:space-between;align-items:center;color:#8fa6bb;font-size:14px}
 .ri-foot b{color:#d3e2ef;font-weight:600}
 .ri-skip{background:none;border:0;color:#8fa6bb;font-size:15px}
 .ri-skip kbd{font:600 12px var(--mono);border:1px solid #46657f;border-radius:5px;padding:1px 7px;margin-left:6px}
-.ri-bar{position:absolute;left:6vw;right:6vw;bottom:5vh;height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}
-.ri-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2a78d6,#1baf7a)}
-#intro.gl .ri-bar i{animation:ribar 14.5s linear forwards}
-@keyframes ribar{to{width:100%}}
 @media (prefers-reduced-motion:reduce){#ri-l circle.pulse{animation:none}}
 @media (max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.c8,.c7,.c6,.c5,.c4{grid-column:span 12}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mappanel{position:static;width:auto;margin:16px}}
 </style>
@@ -421,6 +416,21 @@ const ISS={
 };
 ISS.cartnone={target:{key:'sag',label:'Voltage sag under load',u:' V',thr:3,dir:1,d:1,alerts:[2.5,3,3.5]},feats:['soc0','spd','dur','hp','stop','hour'],hyps:[],rec:{sigs:['pack','soc','speed'],dur:1,th:1},part:'Battery set',who:'Garage (in-house)',pd:2};
 /* ---------- fleet ---------- */
+/* Rolling sample-data clock (UT Dallas local time) */
+const DEMO_ZONE='America/Chicago';
+const DEMO_NOW=new Date();
+const centralParts=(d)=>Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:DEMO_ZONE,year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(d).filter(p=>p.type!=='literal').map(p=>[p.type,+p.value]));
+const cp=centralParts(DEMO_NOW);
+const TODAY=new Date(cp.year,cp.month-1,cp.day,12);
+const dayFrom=(offset,base=TODAY)=>{const d=new Date(base);d.setDate(d.getDate()+offset);return d};
+const SYNC_TIME=new Date(DEMO_NOW.getTime()-120000);
+const syncLabel=d=>d.toLocaleTimeString('en-US',{timeZone:DEMO_ZONE,hour:'numeric',minute:'2-digit'});
+const shortDate=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const fullDate=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const lastSeen=v=>{const d=new Date(SYNC_TIME.getTime()-(v.seed%37)*60000),p=centralParts(d);return (p.day!==cp.day||p.month!==cp.month||p.year!==cp.year?'Yesterday · ':'')+syncLabel(d)};
+const TRIP_END=dayFrom(cp.hour>=17?0:-1);
+const WD=(()=>{const a=[],d=dayFrom((8-TODAY.getDay())%7||7);while(a.length<10){if(d.getDay()%6)a.push(new Date(d));d.setDate(d.getDate()+1)}return a})();
+const demoWeekday=i=>WD[i].toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const JOBSD={
  Plumbing:{0:'Pipe repair, north',1:'Water heater, south',3:'Boiler room',4:'Leak call',5:'Backflow test',6:'Install, library',8:'Leak call'},
  HVAC:{0:'Chiller service',2:'Rooftop unit',3:'Air handler',5:'Filter changes',6:'Thermostat repair',8:'Chiller service'},
@@ -440,9 +450,9 @@ const FLEET=[
  {id:'Cart 87',yr:2019,mk:'Club Car',md:'Carryall',dept:'Housing',kind:'cart',miles:2610,hrs:810,days:5.0,hpd:3.9,svc:['40 days ago','Battery watering'],hist:[['Oct 2026','Battery watering','service']],home:'east',sites:['res','plaza','rec'],status:'watch',issue:'cartbat',sev:.6,seed:87,backup:'Cart 203'},
  {id:'Van 6',yr:2018,mk:'Ford',md:'Transit 250',dept:'Electrical',kind:'van',miles:73220,hrs:2890,days:5.0,hpd:3.6,svc:['29 days ago','Oil change'],hist:[['Apr 2026','Brake pads','problem'],['Oct 2026','Oil change','service']],home:'garage',sites:['lib','plant','north'],status:'mon',issue:'catalyst',seed:6,backup:'Van 3',mon:{on:true,total:7,done:3,sigs:['o2u','o2d','stft','ltft','load'],th:1}},
  {id:'Van 9',yr:2017,mk:'Ford',md:'Transit Connect',dept:'Mail Operations',kind:'van',miles:66940,hrs:2480,days:5.2,hpd:4.4,svc:['33 days ago','Oil change'],hist:[['Jun 2026','Wiper motor','problem']],home:'mail',sites:['res','lib','east'],status:'mon',issue:'lean',seed:9,backup:'Van 11',mon:{on:true,total:5,done:2,sigs:['ltft','stft','maf','load'],th:1}},
- {id:'Van 14',yr:2018,mk:'Ford',md:'Transit 250',dept:'Housing',kind:'van',miles:80060,hrs:3050,days:4.4,hpd:3.0,svc:['4,820 mi ago','Oil change'],hist:[['Mar 2026','Oil change','service']],home:'east',sites:['res','plaza','rec'],status:'sched',issue:'service',seed:14,backup:'Van 3',sched:{day:'Thu',what:'Oil service, due at 5,000 miles'}},
- {id:'Truck 31',yr:2020,mk:'Chevrolet',md:'Silverado 1500',dept:'Grounds',kind:'truck',miles:42110,hrs:1520,days:4.9,hpd:3.3,svc:['4,690 mi ago','Oil change'],hist:[['Jan 2026','Tires rotated','service']],home:'lot',sites:['field','rec','south'],status:'sched',issue:'service',seed:31,backup:'Truck 35',sched:{day:'Fri',what:'Oil service, due at 5,000 miles'}},
- {id:'Truck 44',yr:2018,mk:'Ford',md:'F-150',dept:'Grounds',kind:'truck',miles:58640,hrs:2150,days:4.7,hpd:3.6,svc:['26 days ago','Oil change'],hist:[['Jun 2026','Wiper motor','problem']],home:'lot',sites:['field','rec','south'],status:'ord',issue:'battery',sev:.95,seed:44,backup:'Truck 35',ord:{name:'Battery',who:'Garage (in-house)',pd:2,arrive:new Date(2026,10,25),arrived:false,wo:'WO-1162'}},
+ {id:'Van 14',yr:2018,mk:'Ford',md:'Transit 250',dept:'Housing',kind:'van',miles:80060,hrs:3050,days:4.4,hpd:3.0,svc:['4,820 mi ago','Oil change'],hist:[['Mar 2026','Oil change','service']],home:'east',sites:['res','plaza','rec'],status:'sched',issue:'service',seed:14,backup:'Van 3',sched:{day:demoWeekday(3),what:'Oil service, due at 5,000 miles'}},
+ {id:'Truck 31',yr:2020,mk:'Chevrolet',md:'Silverado 1500',dept:'Grounds',kind:'truck',miles:42110,hrs:1520,days:4.9,hpd:3.3,svc:['4,690 mi ago','Oil change'],hist:[['Jan 2026','Tires rotated','service']],home:'lot',sites:['field','rec','south'],status:'sched',issue:'service',seed:31,backup:'Truck 35',sched:{day:demoWeekday(4),what:'Oil service, due at 5,000 miles'}},
+ {id:'Truck 44',yr:2018,mk:'Ford',md:'F-150',dept:'Grounds',kind:'truck',miles:58640,hrs:2150,days:4.7,hpd:3.6,svc:['26 days ago','Oil change'],hist:[['Jun 2026','Wiper motor','problem']],home:'lot',sites:['field','rec','south'],status:'ord',issue:'battery',sev:.95,seed:44,backup:'Truck 35',ord:{name:'Battery',who:'Garage (in-house)',pd:2,arrive:dayFrom(1),arrived:false,wo:'WO-1162'}},
  {id:'Truck 5',yr:2015,mk:'Ford',md:'F-150',dept:'Plumbing',kind:'truck',miles:118420,hrs:4210,days:3.9,hpd:2.6,svc:['19 days ago','Oil change'],hist:[['Dec 2025','Starter replaced','problem']],home:'yard',sites:['south','plaza','lib'],status:'ok',issue:'none',seed:5,backup:'Truck 12'},
  {id:'Truck 12',yr:2019,mk:'Ram',md:'2500',dept:'Facilities Trades',kind:'truck',miles:49300,hrs:1760,days:4.2,hpd:3.0,svc:['27 days ago','Oil change'],hist:[],home:'yard',sites:['north','plaza','mail'],status:'ok',issue:'none',seed:12,backup:'Truck 5'},
  {id:'Truck 28',yr:2021,mk:'Ford',md:'F-150',dept:'HVAC',kind:'truck',miles:31200,hrs:1180,days:4.6,hpd:3.5,svc:['35 days ago','Oil change'],hist:[],home:'yard',sites:['plant','lib','res'],status:'ok',issue:'none',seed:28,backup:'Truck 23'},
@@ -480,7 +490,7 @@ function genTrips(v){
   const r=rng(v.seed*131+5),N=16,out=[],cart=v.kind==='cart',sev=v.sev||1,iss=v.issue;
   const longIdx=iss==='overheat'?[4,9,13]:[];
   for(let i=0;i<N;i++){
-    const daysAgo=Math.round(14-i*14/(N-1)),dt=new Date(2026,10,24-daysAgo);
+    const daysAgo=Math.round(14-i*14/(N-1)),dt=dayFrom(-daysAgo,TRIP_END);
     let site=v.sites[Math.floor(r()*v.sites.length)];if(iss==='overheat'&&longIdx.includes(i))site=v.sites[1];
     const rt=route(v.home,site),rb=route(site,v.home),len=routeLen(rt);
     const d1=Math.round((3+len/350+r()*1.5)*2)/2,d2=Math.round((3+len/350+r()*1.5)*2)/2;
@@ -764,13 +774,13 @@ function csvCopy(name,rows){const txt=rows.map(r=>r.map(c=>{c=String(c);return/[
   DL.save({filename:file,data:txt}).then(()=>toast('Exported '+file+' ('+n+' rows).'),e=>{const c=e&&e.code;if(c==='declined')toast('Export cancelled.');else if(c==='rate_limited')toast('A save is already waiting. Try again in a moment.');else clip('Saving files is not available here, so '+file+' was copied to the clipboard.')})}
 let DL=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{DL=d},()=>{})}catch(e){}
 function csvSummary(v){const cart=v.kind==='cart',t=genTrips(v);const h=cart?['trip','date','start_time','length_min','stopped_min','stopped_at','distance_mi','avg_speed_mph','hours_parked','charge_at_start_pct','voltage_sag_v','lowest_pack_v']:['trip','date','start_time','length_min','stopped_min','stopped_at','distance_mi','avg_speed_mph','avg_load_pct','hours_parked','coolant_at_start_f','peak_coolant_f','misfires','lowest_cranking_v','avg_long_term_fuel_trim_pct','after_catalyst_o2_swing_v'];
-  return[h].concat(t.map(x=>{const M=x.M,b=[M.tn,M.date+' 2026',fmtClock(M.start),f1(M.dur,1),f1(M.stop,1),PL[x.site][2],f1(M.dist,1),f1(M.spd,1)];return cart?b.concat([f1(M.hp,1),f1(M.soc0,0),f1(M.sag,2),f1(M.pmin,2)]):b.concat([f1(M.load,1),f1(M.hp,1),f1(M.cs,0),f1(M.peak,0),M.mis,f1(M.crank,2),f1(M.ltftAvg,2),f1(M.dsw,3)])}))}
+  return[h].concat(t.map(x=>{const M=x.M,b=[M.tn,fullDate(M.dt),fmtClock(M.start),f1(M.dur,1),f1(M.stop,1),PL[x.site][2],f1(M.dist,1),f1(M.spd,1)];return cart?b.concat([f1(M.hp,1),f1(M.soc0,0),f1(M.sag,2),f1(M.pmin,2)]):b.concat([f1(M.load,1),f1(M.hp,1),f1(M.cs,0),f1(M.peak,0),M.mis,f1(M.crank,2),f1(M.ltftAvg,2),f1(M.dsw,3)])}))}
 function csvTrip(v,i,all){const keys=v.kind==='cart'?CART_SIGS:VEH_SIGS,h=['trip','date','clock_time','minutes_into_trip','nearest_place'].concat(keys);
-  const rows=[h];(all?genTrips(v):[genTrips(v)[i]]).forEach(tr=>tr.T.forEach((t,k)=>rows.push([tr.M.tn,tr.M.date+' 2026',fmtClock(tr.M.start+t),f1(t,1),nearName(tr.px[k],tr.py[k])].concat(keys.map(q=>f1(tr.S[q][k],SIGS[q].d+(SIGS[q].d<2?1:0)))))));return rows}
+  const rows=[h];(all?genTrips(v):[genTrips(v)[i]]).forEach(tr=>tr.T.forEach((t,k)=>rows.push([tr.M.tn,fullDate(tr.M.dt),fmtClock(tr.M.start+t),f1(t,1),nearName(tr.px[k],tr.py[k])].concat(keys.map(q=>f1(tr.S[q][k],SIGS[q].d+(SIGS[q].d<2?1:0)))))));return rows}
 
 /* ---------- helpers ---------- */
-const TODAY=new Date(2026,10,24);
-const WD=(()=>{const a=[],d=new Date(2026,10,30);while(a.length<10){if(d.getDay()%6)a.push(new Date(d));d.setDate(d.getDate()+1)}return a})();
+
+
 const wdn=i=>WD[i].toLocaleDateString('en-US',{weekday:'short'}),wdd=i=>WD[i].toLocaleDateString('en-US',{month:'short',day:'numeric'}),wdl=i=>wdn(i)+' '+wdd(i);
 const fdate=d=>d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const spill=s=>`<span class="spill ${s}">${STAT_NAME[s]}</span>`;
@@ -795,12 +805,12 @@ function viewFleet(){
   const c=stCounts(),f=st.filter;
   const tiles=[['attn','Needs attention','Act today'],['watch','Watch','Trending the wrong way'],['mon','Monitoring','Collecting more data'],['ord','Part on order','Waiting on the part'],['sched','Scheduled','In the garage queue'],['ok','Healthy','Nothing to do']].map(([k,l,s])=>`<button class="stile ${k}" data-filter="${k}" aria-pressed="${f===k}"><span class="l">${l}</span><span class="n">${c[k]}</span><span class="s">${s}</span></button>`).join('');
   const rows=FLEET.filter(v=>f?v.status===f:v.status!=='ok').sort((a,b)=>STAT_ORDER[a.status]-STAT_ORDER[b.status]||a.id.localeCompare(b.id,undefined,{numeric:true}));
-  const tbl=rows.map(v=>`<tr class="vrow" data-open="${v.id}"><td><span class="unit">${v.id}</span></td><td>${modelOf(v)}</td><td>${v.dept}</td><td>${spill(v.status)}</td><td class="issue">${v.status==='ok'?'No open issues':esc(v.title)}</td><td class="seen">${PL[v.home][2]}<small>${fmtClock(472-v.seed%37)}</small></td></tr>`).join('')||`<tr><td colspan="6" style="color:var(--muted)">No vehicles in this group.</td></tr>`;
+  const tbl=rows.map(v=>`<tr class="vrow" data-open="${v.id}"><td><span class="unit">${v.id}</span></td><td>${modelOf(v)}</td><td>${v.dept}</td><td>${spill(v.status)}</td><td class="issue">${v.status==='ok'?'No open issues':esc(v.title)}</td><td class="seen">${PL[v.home][2]}<small>${lastSeen(v)}</small></td></tr>`).join('')||`<tr><td colspan="6" style="color:var(--muted)">No vehicles in this group.</td></tr>`;
   const mon=FLEET.filter(v=>v.status==='mon'&&v.mon),ords=FLEET.filter(v=>v.status==='ord'&&v.ord),sch=FLEET.filter(v=>v.status==='sched'&&v.sched);
-  const monH=mon.length?mon.map(v=>`<div class="qitem" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.title}</span></b><span class="spill mon">Day ${v.mon.done} of ${v.mon.total}</span><div class="progress"><i style="width:${v.mon.done/v.mon.total*100}%"></i></div><small>Alert ${v.cfg.target.dir>0?'above':'below'} ${v.mon.thv!=null?v.mon.thv:v.cfg.target.alerts[1]}${v.cfg.target.u} · back ${new Date(TODAY.getTime()+(v.mon.total-v.mon.done)*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join(''):'<p class="sub">Nothing is being monitored.</p>';
+  const monH=mon.length?mon.map(v=>`<div class="qitem" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.title}</span></b><span class="spill mon">Day ${v.mon.done} of ${v.mon.total}</span><div class="progress"><i style="width:${v.mon.done/v.mon.total*100}%"></i></div><small>Alert ${v.cfg.target.dir>0?'above':'below'} ${v.mon.thv!=null?v.mon.thv:v.cfg.target.alerts[1]}${v.cfg.target.u} · back ${dayFrom(v.mon.total-v.mon.done).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join(''):'<p class="sub">Nothing is being monitored.</p>';
   const ordH=ords.length?ords.map(v=>`<div class="qitem" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill ord">${v.ord.arrived?'Arrived':'Due '+fdate(v.ord.arrive)}</span><small>${v.ord.wo?v.ord.wo+' · ':''}${esc(v.ord.name)}${v.ord.arrived?' · ready to schedule':''}</small></div>`).join(''):'<p class="sub">No parts on order.</p>';
   const schH=sch.length?sch.map(v=>`<div class="qitem" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill sched">${v.sched.day}</span><small>${esc(v.sched.what)}</small></div>`).join(''):'<p class="sub">Nothing is scheduled.</p>';
-  return `<div class="ph"><div><h1>Fleet overview</h1><p>100 licensed vehicles · 220 carts · one garage</p></div><div class="phr"><span class="chip"><i></i>Last sync 7:52 AM</span><span class="chip">Tue, Nov 24</span></div></div>
+  return `<div class="ph"><div><h1>Fleet overview</h1><p>100 licensed vehicles · 220 carts · one garage</p></div><div class="phr"><span class="chip"><i></i>Last sync ${syncLabel(SYNC_TIME)}</span><span class="chip">${fdate(TODAY)}</span></div></div>
   <div class="kpis">${tiles}</div>
   <div class="grid"><div class="c8 card tablecard"><div class="chead"><div><h2>${f?STAT_NAME[f]+' vehicles':'Vehicles that need a look'}</h2><div class="sub">${rows.length} vehicle${rows.length===1?'':'s'} · sorted by urgency</div></div>${f?'<button class="btn" data-filter="'+f+'">Clear filter</button>':''}</div><table><thead><tr><th>Vehicle</th><th>Model</th><th>Department</th><th>Status</th><th>Issue</th><th>Last seen</th></tr></thead><tbody>${tbl}</tbody></table></div>
   <div class="c4" style="display:flex;flex-direction:column;gap:20px"><div class="card" id="c-mon"><div class="chead"><h2>Being monitored</h2></div>${monH}</div><div class="card" id="c-ord"><div class="chead"><h2>Parts on order</h2></div>${ordH}</div><div class="card"><div class="chead"><h2>Scheduled for the garage</h2></div>${schH}</div></div></div>`}
@@ -838,8 +848,8 @@ function svcList(v){if(v._svc)return v._svc;const cart=v.kind==='cart',r=rng(v.s
     add(60+v.seed*11%60,'Battery load test','Garage',v.issue==='battery'?'Marginal, recheck in 60 days':'Passed');
     if(v.kind==='truck')add(300+v.seed*5%150,'Coolant flush and pressure test','Contractor',v.id==='Truck 17'?'No leaks found':'');add(200+v.seed*3%90,'Wiper blades replaced','Garage')}
   out.sort((a,b)=>a.d-b.d);v._svc=out;return out}
-function serviceTable(v){return `<table><thead><tr><th>Date</th><th>Service</th><th>${v.kind==='cart'?'Hours':'Odometer'}</th><th>Done by</th><th>Tech</th><th>Notes</th></tr></thead><tbody>`+svcList(v).map(e=>`<tr><td style="white-space:nowrap">${new Date(TODAY.getTime()-e.d*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td><td>${esc(e.what)}</td><td style="white-space:nowrap">${e.m}</td><td>${e.who}</td><td style="white-space:nowrap">${e.tech}</td><td style="color:var(--ink2)">${esc(e.note)}</td></tr>`).join('')+'</tbody></table>'}
-function nextDue(v){if(v.kind==='cart'){const left=30-(parseInt(v.svc[0])||0);return 'Battery watering · '+(left<=0?'overdue':new Date(TODAY.getTime()+left*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}const l=svcList(v).find(e=>/Oil/.test(e.what));const due=l?96-l.d:30;return 'Oil change · '+(due<=0?'overdue':'in '+due+' days')}
+function serviceTable(v){return `<table><thead><tr><th>Date</th><th>Service</th><th>${v.kind==='cart'?'Hours':'Odometer'}</th><th>Done by</th><th>Tech</th><th>Notes</th></tr></thead><tbody>`+svcList(v).map(e=>`<tr><td style="white-space:nowrap">${dayFrom(-e.d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td><td>${esc(e.what)}</td><td style="white-space:nowrap">${e.m}</td><td>${e.who}</td><td style="white-space:nowrap">${e.tech}</td><td style="color:var(--ink2)">${esc(e.note)}</td></tr>`).join('')+'</tbody></table>'}
+function nextDue(v){if(v.kind==='cart'){const left=30-(parseInt(v.svc[0])||0);return 'Battery watering · '+(left<=0?'overdue':dayFrom(left).toLocaleDateString('en-US',{month:'short',day:'numeric'}))}const l=svcList(v).find(e=>/Oil/.test(e.what));const due=l?96-l.d:30;return 'Oil change · '+(due<=0?'overdue':'in '+due+' days')}
 /* ---------- diagnostics ---------- */
 function viewDiag(){
   const v=VBY[st.vid],cart=v.kind==='cart',cfg=v.cfg,T=cfg.target,d=st.d,trips=genTrips(v),tr=trips[d.trip];
@@ -866,7 +876,7 @@ function viewDiag(){
   const corr=cl.slice(0,3).map((q,i)=>{const a=Math.abs(q.r);return`<button class="feat" data-feat="${i}" aria-pressed="${i===d.feat}"><span>${FEATS[q.k][0]}</span><span class="bar"><i style="width:${a*100}%"></i></span><b>${a>=.75?'Strong':a>=.5?'Moderate':'Weak'}</b></button>`}).join('');
   const why=`<div class="grid" id="sec-why" style="margin-top:20px"><div class="c4 card"><div class="chead"><h2>What it could be</h2></div>${hy}</div><div class="c8 card"><div class="chead"><h2>What it points to</h2></div><div class="grid" style="gap:16px"><div class="c5">${corr}<div class="callout ${ar>=.75?'yes':'no'}"><b>${ar>=.75?'Strong match':ar>=.5?'Moderate match':'No strong pattern'}</b>${ins}</div></div><div class="c7">${scatterChart(v,c)}</div></div></div></div>`;
   let mon='';const sg=SIGLIST(v);
-  if(v.status==='mon'&&v.mon){const m=v.mon,end=new Date(TODAY.getTime()+(m.total-m.done)*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  if(v.status==='mon'&&v.mon){const m=v.mon,end=dayFrom(m.total-m.done).toLocaleDateString('en-US',{month:'short',day:'numeric'});
     mon=`<div class="card" id="sec-mon" style="margin-top:20px"><div class="chead"><div><h2>Monitoring is on</h2><div class="sub">Back ${end}</div></div><span class="spill mon">Day ${m.done} of ${m.total}</span></div><div class="progress" style="height:10px;margin-bottom:14px"><i style="width:${m.done/m.total*100}%"></i></div><div class="kv" style="flex-direction:row;margin-bottom:14px"><div style="flex:1"><span>Signals being watched</span><b style="font-size:15px">${m.sigs.map(k=>SIGS[k].n).join(', ')}</b></div><div style="flex:1"><span>Alert if</span><b style="font-size:15px">${T.label} goes ${T.dir>0?'above':'below'} ${m.thv!=null?m.thv:T.alerts[1]}${T.u}</b></div></div><div class="acts"><button class="btn primary" data-go="schedule">I have what I need: schedule the fix</button><button class="btn" data-stopmon>Stop monitoring</button></div></div>`}
   else if(v.status==='ord'&&v.ord){const o=v.ord;mon=`<div class="card" id="sec-mon" style="margin-top:20px"><div class="chead"><div><h2>${o.arrived?'Part has arrived':'Part on order'}</h2><div class="sub">${o.wo?o.wo+' · ':''}${esc(o.name)} · ${o.who} · ${o.arrived?'ready to schedule':'due '+fdate(o.arrive)}</div></div><span class="spill ord">${o.arrived?'Arrived':'On order'}</span></div><div class="acts">${o.arrived?'<button class="btn primary" data-go="schedule">Pick the repair day</button>':'<button class="btn primary" data-arrived>Part arrived: pick the repair day</button>'}<button class="btn" data-go="fleet">Back to fleet overview</button></div></div>`}
   else if(v.status==='sched'&&v.sched){mon=`<div class="card" id="sec-mon" style="margin-top:20px"><div class="chead"><div><h2>Scheduled for ${v.sched.day}</h2><div class="sub">${esc(v.sched.what)}</div></div><span class="spill sched">Scheduled</span></div><div class="acts"><button class="btn" data-go="schedule">Change the day</button><button class="btn" data-go="fleet">Back to fleet overview</button></div></div>`}
@@ -875,7 +885,7 @@ function viewDiag(){
     <div class="mrow"><label>Signals to watch</label><div class="tgs">${(m.more?sg:sg.filter(k=>cfg.rec.sigs.includes(k)||m.sigs.has(k))).map(k=>`<button class="tg2" style="--c:${SIGS[k].c}" data-msig="${k}" aria-pressed="${m.sigs.has(k)}"><i></i>${SIGS[k].n}</button>`).join('')}<button class="tg2" style="--c:#98a2b3" data-mmore>${m.more?'Fewer':'More signals'}</button></div></div>
     <div class="mrow"><label>For how long</label><div class="seg">${[3,7,14].map(n=>`<button data-mdur="${n}" aria-pressed="${m.dur===n}">${n} days</button>`).join('')}</div></div>
     <div class="mrow"><label>Alert if ${T.label.toLowerCase()} goes ${T.dir>0?'above':'below'}</label><div class="seg">${T.alerts.map((a,i)=>`<button data-mth="${i}" aria-pressed="${m.th===i}">${f1(a,T.d)}${T.u}</button>`).join('')}</div></div>
-    <div class="acts" style="align-items:center"><button class="btn primary" data-startmon ${m.sigs.size?'':'disabled'}>Start monitoring</button><span class="sub">Back ${new Date(TODAY.getTime()+m.dur*864e5).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div></div>
+    <div class="acts" style="align-items:center"><button class="btn primary" data-startmon ${m.sigs.size?'':'disabled'}>Start monitoring</button><span class="sub">Back ${dayFrom(m.dur).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div></div>
     <div class="c5 opt b"><h2>I know the fix</h2><div class="mrow"><label>Work to do</label><div class="tgs">${FIXES[v.issue].map((f,n)=>`<button class="tg2" style="--c:#1d6ff2" data-fx="${n}" aria-pressed="${fx.idx===n}"><i></i>${f[0]}${n===0?' <em>· suggested</em>':''}</button>`).join('')}<button class="tg2" style="--c:#1d6ff2" data-fx="other" aria-pressed="${fx.idx==='other'}"><i></i>Something else</button></div>${fx.idx==='other'?`<input data-fxother value="${esc(fx.other)}" placeholder="Describe the work" style="margin-top:8px;width:100%;font:inherit;padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px">`:''}</div>
     <div class="mrow"><label>Who does it</label><div class="seg">${['Garage (in-house)','Contractor'].map(w=>`<button data-fxwho="${w}" aria-pressed="${fx.who===w}">${w}</button>`).join('')}</div></div>
     <div class="mrow"><label>Part availability</label><div class="seg"><button data-fxpd="0" aria-pressed="${fx.pd===0}">In stock</button><button data-fxpd="order" aria-pressed="${fx.pd>0}">Needs to be ordered</button></div></div>
@@ -889,7 +899,7 @@ function schedPlan(v){const jobs=JOBSD[v.dept]||{},free=[],busy=[];for(let i=0;i
 function viewSchedule(){
   const v=VBY[st.vid],p=schedPlan(v),fx=v.ord?{name:v.ord.name,who:v.ord.who,pd:v.ord.pd}:fixOf(v),arrived=!!(v.ord&&v.ord.arrived),gated=fx.pd>0&&!arrived;
   const head=`<div class="ph"><div><h1>Schedule repair · ${v.id}</h1><p>${modelOf(v)} · ${v.dept}</p></div><button class="btn" data-open="${v.id}">Back to vehicle</button></div>`;
-  if(gated){const ordered=v.status==='ord'&&v.ord,ad=fdate(v.ord?v.ord.arrive:new Date(TODAY.getTime()+fx.pd*864e5));
+  if(gated){const ordered=v.status==='ord'&&v.ord,ad=fdate(v.ord?v.ord.arrive:dayFrom(fx.pd));
     return head+`<div class="grid"><div class="c8 card">${ordered?`<h2 style="font-size:19px">Has the part arrived?</h2><p class="sub" style="margin:6px 0 16px">${esc(fx.name)} · due ${ad}</p><div class="acts"><button class="btn primary" data-arrived>Yes, it is here. Pick the repair day</button><button class="btn" data-open="${v.id}">Not yet</button></div>`:`<h2 style="font-size:19px">This part has to be ordered first</h2><div class="kv" style="flex-direction:row;margin:14px 0"><div style="flex:1"><span>Work</span><b>${esc(fx.name)}</b></div><div style="flex:1"><span>Who does it</span><b>${fx.who}</b></div></div><div class="acts"><button class="btn primary" data-order>Order the part, due ${ad}</button><button class="btn" data-open="${v.id}">Not yet</button></div>`}</div><div class="c4 card"><div class="chead"><h2>The repair</h2></div><div class="kv"><div><span>Part lead time</span><b>${fx.pd?'Needs ordering, about '+fx.pd+' day'+(fx.pd>1?'s':''):'In stock'}</b></div><div><span>Backup vehicle</span><b>${v.backup}</b></div></div></div></div>`}
   if(st.sw==null||st.swv!==v.id){st.sw=p.best;st.swv=v.id}
   const grid=`<div class="days">${WD.map((_,i)=>{const j=p.jobs[i];return`<div class="day ${j?'busy':'free'} ${i===st.sw?'on':''}"><small>${wdn(i)}</small><b>${wdd(i)}</b><span>${j?esc(j):'Free'}</span></div>`}).join('')}</div>`;
@@ -897,7 +907,7 @@ function viewSchedule(){
   const done=v.status==='sched'&&v.sched;
   return head+(done?`<div class="state sched" style="margin:0 0 20px"><b>Scheduled for ${v.sched.day}</b><span>${esc(v.sched.what)}. The garage queue is updated.</span></div>`:'')+
   `<div class="grid"><div class="c8 card"><div class="chead"><div><h2>${v.dept} jobs, next two weeks</h2><div class="sub">Green days have no department job booked</div></div></div>${grid}<div class="wins">${win(p.best,'Best fit','ok',['No department job',`Backup ${v.backup} is free`])}${win(p.early,'Conflict','watch',[`${esc(p.jobs[p.early]||'')} booked`,'Department short a vehicle'])}${win(p.late,'Too late','attn',['Days later than the best fit'])}</div><div class="acts" style="margin-top:18px;align-items:center"><button class="btn primary" data-confirm="${st.sw}">Schedule ${wdl(st.sw)}</button><span class="sub">Backup: ${v.backup}</span></div></div>
-  <div class="c4 card"><div class="chead"><h2>The repair</h2></div><div class="kv"><div><span>Work</span><b>${v.issue==='service'?'Oil service':'Repair'}: ${esc(fx.name)}</b><span>${fx.who}</span></div><div><span>Part</span><b>${arrived?'Arrived':fx.pd?'Arrives '+fdate(new Date(TODAY.getTime()+fx.pd*864e5)):'In stock'}</b><span>${arrived?'In the garage, ready':fx.pd?'About '+fx.pd+' day'+(fx.pd>1?'s':'')+' to get':'Ready now'}</span></div></div></div></div>`}
+  <div class="c4 card"><div class="chead"><h2>The repair</h2></div><div class="kv"><div><span>Work</span><b>${v.issue==='service'?'Oil service':'Repair'}: ${esc(fx.name)}</b><span>${fx.who}</span></div><div><span>Part</span><b>${arrived?'Arrived':fx.pd?'Arrives '+fdate(dayFrom(fx.pd)):'In stock'}</b><span>${arrived?'In the garage, ready':fx.pd?'About '+fx.pd+' day'+(fx.pd>1?'s':'')+' to get':'Ready now'}</span></div></div></div></div>`}
 /* ---------- render + events ---------- */
 function render(reset){const y=reset?0:scrollY;$('#bar').innerHTML=bar();$('#main').innerHTML=st.view==='fleet'?viewFleet():st.view==='detail'?viewDetail():st.view==='diag'?viewDiag():viewSchedule();setHash();scrollTo(0,y);mapInit()}
 document.addEventListener('click',e=>{
@@ -925,7 +935,7 @@ document.addEventListener('click',e=>{
   if(el=q('[data-fx]')){const v=VBY[st.vid],f=fxState(v),n=el.dataset.fx;if(n==='other')f.idx='other';else{f.idx=+n;f.who=FIXES[v.issue][f.idx][1];f.pd=FIXES[v.issue][f.idx][2]}render();return}
   if(el=q('[data-fxwho]')){fxState(VBY[st.vid]).who=el.dataset.fxwho;render();return}
   if(el=q('[data-fxpd]')){const v=VBY[st.vid],f=fxState(v);if(el.dataset.fxpd==='order'){const d0=f.idx==='other'?0:FIXES[v.issue][f.idx][2];f.pd=d0>0?d0:2}else f.pd=0;render();return}
-  if(el=q('[data-order]')){const v=VBY[st.vid],f=fixOf(v),ar=new Date(TODAY.getTime()+f.pd*864e5);v.status='ord';v.mon=null;v.ord={name:f.name,who:f.who,pd:f.pd,arrive:ar,arrived:false,wo:'WO-'+(1180+v.seed%17)};toast(v.ord.wo+' created. '+f.name+' ordered, due '+fdate(ar)+'.');render();return}
+  if(el=q('[data-order]')){const v=VBY[st.vid],f=fixOf(v),ar=dayFrom(f.pd);v.status='ord';v.mon=null;v.ord={name:f.name,who:f.who,pd:f.pd,arrive:ar,arrived:false,wo:'WO-'+(1180+v.seed%17)};toast(v.ord.wo+' created. '+f.name+' ordered, due '+fdate(ar)+'.');render();return}
   if(el=q('[data-arrived]')){const v=VBY[st.vid];v.ord.arrived=true;toast('Part arrived. Now pick the repair day.');go('schedule');return}
   if(el=q('[data-win]')){st.sw=+el.dataset.win;render();return}
   if(el=q('[data-confirm]')){const v=VBY[st.vid],i=+el.dataset.confirm;v.status='sched';v.mon=null;v.ord=null;v.sched={day:wdn(i)+' '+wdd(i),what:(v.issue==='service'?'Oil service':'Repair')+': '+fixOf(v).name};toast('Scheduled for '+wdl(i)+'. Garage queue updated.');render();scrollTo({top:0,behavior:'smooth'});return}
@@ -937,7 +947,7 @@ history.replaceState(null,'','#fleet');render(true);
 /* ---------- guided demo (press G) ---------- */
 const INIT=FLEET.map(v=>({id:v.id,status:v.status,mon:v.mon?JSON.parse(JSON.stringify(v.mon)):null,sched:v.sched?{...v.sched}:null,ord:v.ord?{...v.ord,arrive:new Date(v.ord.arrive)}:null}));
 function resetData(){INIT.forEach(i=>{const v=VBY[i.id];v.status=i.status;v.mon=i.mon?JSON.parse(JSON.stringify(i.mon)):null;v.sched=i.sched?{...i.sched}:null;v.ord=i.ord?{...i.ord,arrive:new Date(i.ord.arrive)}:null});FX=null;st.d=null;st.m=null;st.sw=null;st.swv=null;st.filter=null;st.menu=false}
-const mutOrder17=()=>{const v=VBY['Truck 17'],f=fixOf(v);v.status='ord';v.mon=null;v.ord={name:f.name,who:f.who,pd:f.pd,arrive:new Date(TODAY.getTime()+f.pd*864e5),arrived:false,wo:'WO-'+(1180+v.seed%17)}};
+const mutOrder17=()=>{const v=VBY['Truck 17'],f=fixOf(v);v.status='ord';v.mon=null;v.ord={name:f.name,who:f.who,pd:f.pd,arrive:dayFrom(f.pd),arrived:false,wo:'WO-'+(1180+v.seed%17)}};
 /* step visuals: computed from Truck 17's own sample data */
 const T17=()=>VBY['Truck 17'],TR17=()=>genTrips(T17());
 const dvIcon={
@@ -966,7 +976,7 @@ const VIS={
  bars:()=>{const t=TR17(),L=t.filter(x=>x.M.s>=12),S=t.filter(x=>x.M.s<12),lb=L.filter(x=>x.M.peak>215).length,sb=S.filter(x=>x.M.peak>215).length;
    return `<div class="dv-bar"><span>Parked 12+ min</span><i><em style="width:${L.length?lb/L.length*100:0}%"></em></i><b>${lb} of ${L.length} hot</b></div><div class="dv-bar"><span>Shorter stops</span><i><em style="width:${S.length?sb/S.length*100:0}%"></em></i><b>${sb} of ${S.length} hot</b></div><div class="dv-cap">Long idles cause the overheats. Weather and load barely matter.</div>`},
  decide:()=>`<div class="dv-chain"><span class="s1">FleetSync suggests</span><em>→</em><span class="s2">Tech decides</span><em>→</em><span class="s3">Work order opens</span><em>→</em><span class="s3">Part ordered</span></div><div class="dv-cap">The software narrows it down. A person still makes the call.</div>`,
- journey:()=>{const f=TR17().find(x=>x.M.peak>215),v=T17();return `<div class="dv-tl"><div style="--c:#f79009"><b>${f?f.M.date:''}</b>first overheat</div><div style="--c:#d92d20"><b>Nov 24</b>flagged 7:52 AM</div><div style="--c:#1d6ff2"><b>Nov 24</b>${v.ord&&v.ord.wo||'work order'}</div><div style="--c:#079455"><b>Nov 25</b>part arrives</div></div><div class="dv-cap" style="text-align:center">Zero calls from the driver.</div>`}
+ journey:()=>{const f=TR17().find(x=>x.M.peak>215),v=T17();return `<div class="dv-tl"><div style="--c:#f79009"><b>${f?f.M.date:''}</b>first overheat</div><div style="--c:#d92d20"><b>${shortDate(TODAY)}</b>flagged ${syncLabel(SYNC_TIME)}</div><div style="--c:#1d6ff2"><b>${shortDate(TODAY)}</b>${v.ord&&v.ord.wo||'work order'}</div><div style="--c:#079455"><b>${shortDate(v.ord?v.ord.arrive:dayFrom(fixOf(v).pd))}</b>part arrives</div></div><div class="dv-cap" style="text-align:center">Zero calls from the driver.</div>`}
 };
 function dmTip17(){const svg=document.querySelector('svg[data-hv^="p-"]');if(!svg)return;const h=HV[svg.dataset.hv],tr=TR17()[st.d.trip],M=tr.M,c=tr.S.coolant;let ip=0;tr.T.forEach((t,i)=>{if(t>=M.d1&&t<=M.d1+M.s&&c[i]>c[ip])ip=i});const o=h.at(ip),r=svg.getBoundingClientRect();svg.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:r.left+o.x/h.W*r.width,clientY:r.top+r.height*0.22}))}
 const DSTEPS=[
@@ -989,7 +999,7 @@ const DSTEPS=[
  {view:()=>go('diag','Truck 17'),t:['.opt.b'],vis:'decide',title:'The technician makes the call',text:'FleetSync suggests the cooling fan clutch, but the technician chooses the work, who does it and the part. One click opens a work order and orders the part while the truck keeps working.',
   ann:[{sel:'.opt.b [data-fx="0"]',text:'A suggestion, not an order',dx:120,dy:-46,at:'right'}]},
  {mut:mutOrder17,view:()=>go('fleet'),t:['.stile.ord','#c-ord'],anchor:1,pos:['left','below'],vis:'journey',title:'From warning to next action',text:'Truck 17 moved from Needs attention to Part on order, with its work order attached. The garage got the signal first.',
-  ann:[{sel:'#c-ord .qitem[data-open="Truck 17"] .spill',text:'Was “Needs attention” this morning',dx:-120,dy:-42,at:'left'}]}
+  ann:[{sel:'#c-ord .qitem[data-open="Truck 17"] .spill',text:'Was “Needs attention” earlier today',dx:-120,dy:-42,at:'left'}]}
 ];
 const DEMO={on:false,i:0};
 (function(){const d=document.createElement('div');d.id='demo';d.style.display='none';d.innerHTML='<svg class="dm-dim"></svg><div class="dm-rings"></div><svg class="dm-lines"></svg><div class="dm-anns"></div><div class="dm-card" role="dialog" aria-live="polite"><div class="dm-top"><span class="dm-step"></span><button class="dm-x" data-dm="exit">Exit (Esc)</button></div><h3></h3><p></p><div class="dm-vis"></div><div class="dm-nav"><button class="dm-b" data-dm="back" aria-label="Previous step"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3L5 9l6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dm-dots"></div><button class="dm-b primary" data-dm="next" aria-label="Next step"><span class="dm-nl"></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M7 3l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>';document.body.appendChild(d)})();
@@ -1213,8 +1223,8 @@ function readerStage(T,renderer,opts){
   const HOLD=14500;
   const PARTS=[['wifi','Wi-Fi module','Uploads trips over campus Wi-Fi whenever the truck is in range.','l'],['mcu','Cortex-M4 microcontroller','Polls 15 OBD signals and spots patterns on the device.','l'],['pwr','12 V input protection + buck','Fused and TVS-clamped. Sleeps under 1 mA when parked.','l'],['can','CAN transceiver','Reads standard OBD-II PIDs at 500 kbit/s.','l'],['gps','GNSS receiver + patch antenna','Knows where the truck stopped, and for how long.','r'],['imu','6-axis IMU','Accelerometer + gyro: idling, hard braking, potholes.','r'],['mem','128 Mbit flash','Holds trips until the truck is back in Wi-Fi range.','r'],['obd','OBD-II connector (J1962)','Pins 6 and 14 carry CAN. Pin 16 is always-on 12 V.','r']];
   const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','FleetSync Reader');
-  el.innerHTML='<canvas id="ri-c" aria-hidden="true"></canvas><svg id="ri-l" aria-hidden="true"></svg>'+PARTS.map(p=>'<div class="ri-cl"><b>'+p[1]+'</b><span>'+p[2]+'</span></div>').join('')+
-    '<div class="ri-foot"><span><b>FleetSync Reader</b> · concept hardware</span><button class="ri-skip" type="button">Continue <kbd>Space</kbd></button></div><div class="ri-bar"><i></i></div>';
+  el.innerHTML='<canvas id="ri-c" aria-hidden="true"></canvas><svg id="ri-l" aria-hidden="true"></svg>'+PARTS.map(p=>'<div class="ri-cl"><b>'+p[1]+'</b></div>').join('')+
+    '<div class="ri-foot"><span><b>FleetSync Reader</b> · concept hardware</span><button class="ri-skip" type="button">Continue <kbd>Space</kbd></button></div>';
   document.body.appendChild(el);
   const cls=[...el.querySelectorAll('.ri-cl')],svg=el.querySelector('#ri-l');
   let open=false,R=null,raf=0,t0=0,timer=0,failed=false;
