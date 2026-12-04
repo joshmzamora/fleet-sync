@@ -1300,8 +1300,7 @@ function readerStage(T,renderer,opts){
     if((e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!window.__demoOn){e.preventDefault();openIntro()}
   },true);
   document.addEventListener('click',e=>{if(e.target.closest('[data-intro]')&&!window.__demoOn)openIntro()});
-  // Open the hardware concept once on each fresh page load. Navigating between FleetSync views does not replay it.
-  requestAnimationFrame(openIntro);
+  // The reader intro no longer plays on page load. Press R (or click a [data-intro] control) to show it.
 })();
 
 
