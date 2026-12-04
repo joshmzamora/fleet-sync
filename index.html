@@ -254,6 +254,13 @@ select{font:inherit;font-size:14.5px;border:1px solid #d0d5dd;border-radius:8px;
 /* reader intro */
 #intro{position:fixed;inset:0;z-index:120;background:radial-gradient(ellipse at 50% 46%,#173350 0%,#0b1a24 55%,#050b11 100%);color:#fff;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s;cursor:pointer;overflow:hidden}
 #intro.on{opacity:1;visibility:visible;transition:opacity .4s ease}
+#intro.instant{transition:none}
+.ri-stand{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;opacity:0;transition:opacity .5s;pointer-events:none}
+#intro.stand .ri-stand{opacity:1}
+.ri-stand svg{width:min(150px,11vw);height:auto;margin-bottom:1vh}
+.ri-stand b{font-size:clamp(48px,6vw,108px);font-weight:600;letter-spacing:-1.5px;line-height:1}
+.ri-stand span{color:#8fa6bb;font-size:clamp(18px,1.6vw,28px)}
+#intro.stand .ri-cap{visibility:hidden}
 #ri-c{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
 #intro.gl #ri-c{opacity:1}
 #ri-l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -988,7 +995,7 @@ const dvIcon={
  screen:'<rect x="-12" y="-9" width="24" height="16" rx="2" fill="none" stroke="#1d6ff2" stroke-width="2"/><path d="M-6 -1l4 -3 3 3 5 -4" fill="none" stroke="#d92d20" stroke-width="2" stroke-linecap="round"/><path d="M-5 12h10M0 7v5" stroke="#1d6ff2" stroke-width="2"/>'
 };
 const VIS={
- flow:()=>{const N=[['truck','Truck 17'],['reader','OBD-II reader'],['cell','Campus Wi-Fi'],['screen','Garage dashboard']];let g='';
+ flow:()=>{const N=[['truck','Truck 17'],['reader','Reader + hub'],['cell','Campus Wi-Fi'],['screen','Garage dashboard']];let g='';
    N.forEach(([ic,l],i)=>{const x=40+i*107;g+=`<g transform="translate(${x} 34)"><circle r="24" fill="#fff" stroke="#b2ddff" stroke-width="1.5"/>${dvIcon[ic]}</g><text x="${x}" y="80" text-anchor="middle" font-size="12.5" fill="#344054" font-weight="600">${l}</text>`;if(i<3)g+=`<line class="dv-flow" x1="${x+28}" y1="34" x2="${x+79}" y2="34" stroke="#1d6ff2" stroke-width="2.2"/><path d="M${x+79} 29l6 5-6 5" fill="#1d6ff2"/>`});
    return `<svg viewBox="0 0 400 90">${g}</svg><div class="dv-cap">The reader records trips and syncs over campus Wi-Fi, giving the garage an earlier signal to investigate.</div>`},
  before:()=>`<div class="dv-row"><span class="dv-x">Wait for a driver report</span><span class="dv-arrow">→</span><span class="dv-ok">Review an automatic trip alert</span></div><div class="dv-cap">FleetSync flags potential issues as soon as the vehicle's trip data arrives.</div>`,
@@ -1054,166 +1061,146 @@ document.addEventListener('keydown',e=>{const tg=e.target;if(tg&&(tg.tagName==='
 
 /* ---------- 3D model of the FleetSync Reader: housing, lid and a populated PCB ---------- */
 function makeReader(T,renderer){
-  const g=new T.Group(),lid=new T.Group(),pcb=new T.Group();
+  /* FleetSync kit: a plain OBD-II reader, cabled to a small Linux computer ("hub") the size of a Raspberry Pi 3 board (85 x 56 mm).
+     1 scene unit ~ 12 mm. The hub sits right of centre, the reader on the left. */
+  const g=new T.Group(),lid=new T.Group(),hub=new T.Group(),rdr=new T.Group(),pcb=new T.Group();
   const AN=renderer?renderer.capabilities.getMaxAnisotropy():1;
   const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=AN;return t};
   const rr=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
-  const shell=(depth,ty)=>{const geo=new T.ExtrudeGeometry(rr(4.6,4.2,0.95),{depth,bevelEnabled:true,bevelThickness:0.24,bevelSize:0.24,bevelSegments:8,curveSegments:28});geo.rotateX(-Math.PI/2);geo.translate(0,ty,0);return geo};
-  // housing: matte charcoal polycarbonate, like a real OBD dongle
+  const shell=(w,d,r,depth,ty,bev)=>{bev=bev||0.2;const geo=new T.ExtrudeGeometry(rr(w,d,r),{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:8,curveSegments:24});geo.rotateX(-Math.PI/2);geo.translate(0,ty,0);return geo};
   const bodyM=new T.MeshPhysicalMaterial({color:0x07080a,roughness:0.6,metalness:0,clearcoat:0.18,clearcoatRoughness:0.55,envMapIntensity:0.32});
-  g.add(new T.Mesh(shell(0.85,-0.75),bodyM));
-  lid.add(new T.Mesh(shell(0.4,0.35),bodyM));
-  const ring=rr(5.12,4.72,1.2);ring.holes.push(rr(4.98,4.58,1.13));
-  const rg=new T.ExtrudeGeometry(ring,{depth:0.09,bevelEnabled:false,curveSegments:28});rg.rotateX(-Math.PI/2);rg.translate(0,-0.28,0);
-  g.add(new T.Mesh(rg,new T.MeshStandardMaterial({color:0x0d0f12,roughness:0.9})));
-  // printed label on the lid
-  const topTex=tex(1024,1024,x=>{x.fillStyle='#101418';x.fillRect(0,0,1024,1024);
-    const grd=x.createRadialGradient(330,260,40,512,512,760);grd.addColorStop(0,'rgba(90,130,170,.16)');grd.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=grd;x.fillRect(0,0,1024,1024);
-    x.save();x.translate(512,400);const L=230;x.fillStyle='#2a78d6';x.beginPath();x.moveTo(-L/2+50,-L/2);x.arcTo(L/2,-L/2,L/2,L/2,50);x.arcTo(L/2,L/2,-L/2,L/2,50);x.arcTo(-L/2,L/2,-L/2,-L/2,50);x.arcTo(-L/2,-L/2,L/2,-L/2,50);x.fill();
-    x.strokeStyle='#fff';x.lineWidth=22;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(-70,30);x.lineTo(-22,-18);x.lineTo(14,18);x.lineTo(70,-38);x.stroke();
-    x.fillStyle='#1baf7a';x.beginPath();x.arc(66,-60,20,0,7);x.fill();x.restore();
-    x.fillStyle='#ffffff';x.font='600 104px "IBM Plex Sans", Arial, sans-serif';x.textAlign='center';x.fillText('FleetSync',512,680);
-    x.fillStyle='#7f93a6';x.font='500 46px "IBM Plex Sans", Arial, sans-serif';x.fillText('R E A D E R',512,760);
-    x.fillStyle='#4b5866';x.font='500 26px "IBM Plex Mono", monospace';x.fillText('OBD-R1  ·  12 V  ·  Wi-Fi / GNSS',512,930)});
-  const pg=new T.ShapeGeometry(rr(4.0,3.6,0.7),24);pg.rotateX(-Math.PI/2);
-  const uv=pg.attributes.uv,pos=pg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i)/4.0+0.5,-pos.getZ(i)/3.6+0.5);
-  const panel=new T.Mesh(pg,new T.MeshPhysicalMaterial({map:topTex,roughness:0.35,metalness:0,clearcoat:0.7,clearcoatRoughness:0.2}));panel.position.y=0.995;lid.add(panel);
-  const lp=new T.Mesh(new T.CylinderGeometry(0.075,0.075,0.04,24),new T.MeshStandardMaterial({color:0x2fcf8a,emissive:0x2fcf8a,emissiveIntensity:1.8,roughness:0.2}));lp.position.set(1.45,1.0,1.25);lid.add(lp);
-  // J1962 male connector: black PBT shell, 16 blade contacts
-  const tz=(tw,bw,h,r)=>{const s=new T.Shape();s.moveTo(-bw/2+r,-h/2);s.lineTo(bw/2-r,-h/2);s.quadraticCurveTo(bw/2,-h/2,bw/2+0.03,-h/2+r);s.lineTo(tw/2-0.03,h/2-r);s.quadraticCurveTo(tw/2,h/2,tw/2-r,h/2);s.lineTo(-tw/2+r,h/2);s.quadraticCurveTo(-tw/2,h/2,-tw/2+0.03,h/2-r);s.lineTo(-bw/2-0.03,-h/2+r);s.quadraticCurveTo(-bw/2,-h/2,-bw/2+r,-h/2);return s};
-  const cg=new T.ExtrudeGeometry(tz(3.1,2.4,1.08,0.14),{depth:1.05,bevelEnabled:true,bevelThickness:0.06,bevelSize:0.06,bevelSegments:4,curveSegments:8});cg.translate(0,-0.18,2.2);
-  g.add(new T.Mesh(cg,new T.MeshPhysicalMaterial({color:0x060709,roughness:0.62,metalness:0,clearcoat:0.15,envMapIntensity:0.32})));
-  const face=new T.Mesh(new T.ShapeGeometry(tz(2.75,2.12,0.82,0.1)),new T.MeshStandardMaterial({color:0x07090b,roughness:0.95}));face.position.set(0,-0.18,3.315);g.add(face);
-  const goldM=new T.MeshStandardMaterial({color:0xd9b25a,metalness:1,roughness:0.28});
-  for(let r=0;r<2;r++)for(let i=0;i<8;i++){const p=new T.Mesh(new T.BoxGeometry(0.1,0.06,0.05),goldM);p.position.set(-1.05+i*0.3,-0.18+(r?-0.2:0.17),3.33);g.add(p)}
-  /* ----- PCB: 46 x 41 mm, 4-layer, green mask, ENIG ----- */
-  const BW=3.9,BD=3.5,BT=0.06,BY=0.38,TOP=BY+BT/2,TW=2048,TH=Math.round(2048*BD/BW),S=TW/BW;
-  const PX=(x,z)=>[(x+BW/2)*S,(z+BD/2)*S];
-  const pads=[],holes=[],traces=[],vias=[],silk=[],texts=[],keep=[];
   const M={chip:new T.MeshStandardMaterial({color:0x17191c,roughness:0.55}),lead:new T.MeshStandardMaterial({color:0xcfd4d8,metalness:0.95,roughness:0.3}),
     can:new T.MeshStandardMaterial({color:0xc2c7cc,metalness:0.92,roughness:0.36}),cer:new T.MeshStandardMaterial({color:0xa98760,roughness:0.65}),res:new T.MeshStandardMaterial({color:0x141518,roughness:0.6}),
-    solder:new T.MeshStandardMaterial({color:0xd5d8dc,metalness:0.9,roughness:0.25})};
+    gold:new T.MeshStandardMaterial({color:0xd9b25a,metalness:1,roughness:0.28}),white:new T.MeshStandardMaterial({color:0xe9ece8,roughness:0.5}),plast:new T.MeshStandardMaterial({color:0x101216,roughness:0.7})};
+  const logo=(x,cx,cy,L)=>{x.save();x.translate(cx,cy);x.fillStyle='#2a78d6';const r=L*0.22;x.beginPath();x.moveTo(-L/2+r,-L/2);x.arcTo(L/2,-L/2,L/2,L/2,r);x.arcTo(L/2,L/2,-L/2,L/2,r);x.arcTo(-L/2,L/2,-L/2,-L/2,r);x.arcTo(-L/2,-L/2,L/2,-L/2,r);x.fill();
+    x.strokeStyle='#fff';x.lineWidth=L*0.095;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(-L*0.3,L*0.13);x.lineTo(-L*0.1,-L*0.08);x.lineTo(L*0.06,L*0.08);x.lineTo(L*0.3,-L*0.16);x.stroke();
+    x.fillStyle='#1baf7a';x.beginPath();x.arc(L*0.29,-L*0.26,L*0.087,0,7);x.fill();x.restore()};
+
+  /* ================= HUB ================= */
+  const HW=7.8,HD=5.4;
+  hub.add(new T.Mesh(shell(HW-0.4,HD-0.4,0.7,0.9,-0.8),bodyM));
+  lid.add(new T.Mesh(shell(HW-0.4,HD-0.4,0.7,0.42,0.42),bodyM));
+  const ring=rr(HW+0.12,HD+0.12,0.95);ring.holes.push(rr(HW-0.02,HD-0.02,0.9));
+  const rg=new T.ExtrudeGeometry(ring,{depth:0.09,bevelEnabled:false,curveSegments:24});rg.rotateX(-Math.PI/2);rg.translate(0,-0.3,0);
+  hub.add(new T.Mesh(rg,new T.MeshStandardMaterial({color:0x0d0f12,roughness:0.9})));
+  // lid print: logo first, readable face-on
+  const PW=7.0,PD=4.6,topTex=tex(1400,920,(x,W,H)=>{x.fillStyle='#101418';x.fillRect(0,0,W,H);
+    const grd=x.createRadialGradient(W*0.3,H*0.25,40,W/2,H/2,W*0.7);grd.addColorStop(0,'rgba(90,130,170,.16)');grd.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=grd;x.fillRect(0,0,W,H);
+    logo(x,W/2,H*0.36,210);
+    x.fillStyle='#ffffff';x.font='600 120px "IBM Plex Sans", Arial, sans-serif';x.textAlign='center';x.fillText('FleetSync',W/2,H*0.72);
+    x.fillStyle='#7f93a6';x.font='500 42px "IBM Plex Sans", Arial, sans-serif';x.fillText('T R I P   H U B',W/2,H*0.82);
+    x.fillStyle='#4b5866';x.font='500 26px "IBM Plex Mono", monospace';x.fillText('HUB-1  ·  5 V  ·  Wi-Fi  ·  GNSS',W/2,H*0.93)});
+  const pg=new T.ShapeGeometry(rr(PW,PD,0.6),24);pg.rotateX(-Math.PI/2);
+  {const uv=pg.attributes.uv,pos=pg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i)/PW+0.5,-pos.getZ(i)/PD+0.5)}
+  const panel=new T.Mesh(pg,new T.MeshPhysicalMaterial({map:topTex,roughness:0.35,metalness:0,clearcoat:0.7,clearcoatRoughness:0.2}));panel.position.y=1.045;lid.add(panel);
+  const lp=new T.Mesh(new T.CylinderGeometry(0.075,0.075,0.04,24),new T.MeshStandardMaterial({color:0x2fcf8a,emissive:0x2fcf8a,emissiveIntensity:1.8,roughness:0.2}));lp.position.set(3.2,1.05,1.9);lid.add(lp);
+  // cable boot on the hub's left wall
+  const boot=new T.Mesh(new T.CylinderGeometry(0.16,0.2,0.55,24),M.plast);boot.rotation.z=Math.PI/2;boot.position.set(-HW/2-0.25,-0.1,-0.9);hub.add(boot);
+
+  /* ----- board: 85 x 56 mm (Pi 3 footprint), green mask ----- */
+  const BW=7.1,BD=4.65,BT=0.06,BY=0.36,TOP=BY+BT/2,TW=2048,TH=Math.round(2048*BD/BW),S=TW/BW;
+  const PX=(x,z)=>[(x+BW/2)*S,(z+BD/2)*S];
+  const pads=[],holes=[],traces=[],vias=[],silk=[],texts=[];
   const add=(geo,mat,x,y,z,ry)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);if(ry)m.rotation.y=ry;pcb.add(m);return m};
-  const mark=(lines,w,d,size)=>{const px=256,c=Math.round(px*d/w);return new T.MeshStandardMaterial({roughness:0.55,map:tex(px,Math.max(32,c),(k,W,H)=>{k.fillStyle='#17191c';k.fillRect(0,0,W,H);k.fillStyle='#0c0d0f';k.beginPath();k.arc(W*0.12,H*0.16,Math.min(W,H)*0.06,0,7);k.fill();k.fillStyle='#8c9197';k.textAlign='center';const fs=size||Math.min(W/(Math.max(...lines.map(l=>l.length))*0.62),H/(lines.length*1.5));k.font=`600 ${fs}px "IBM Plex Mono", monospace`;lines.forEach((l,i)=>k.fillText(l,W/2,H/2+(i-(lines.length-1)/2)*fs*1.25+fs*0.35))})})};
-  const chipBox=(x,z,w,d,h,lines)=>{const tm=mark(lines,w,d);return add(new T.BoxGeometry(w,h,d),[M.chip,M.chip,tm,M.chip,M.chip,M.chip],x,TOP+h/2,z)};
+  const mark=(lines,w,d,size,bg)=>{const px=256,c=Math.round(px*d/w);return new T.MeshStandardMaterial({roughness:0.55,map:tex(px,Math.max(32,c),(k,W,H)=>{k.fillStyle=bg||'#17191c';k.fillRect(0,0,W,H);k.fillStyle='#0c0d0f';k.beginPath();k.arc(W*0.1,H*0.14,Math.min(W,H)*0.05,0,7);k.fill();k.fillStyle='#8c9197';k.textAlign='center';const fs=size||Math.min(W/(Math.max(...lines.map(l=>l.length))*0.62),H/(lines.length*1.6));k.font=`600 ${fs}px "IBM Plex Mono", monospace`;lines.forEach((l,i)=>k.fillText(l,W/2,H/2+(i-(lines.length-1)/2)*fs*1.25+fs*0.35))})})};
+  const chipBox=(x,z,w,d,h,lines,sz)=>add(new T.BoxGeometry(w,h,d),[M.chip,M.chip,mark(lines,w,d,sz),M.chip,M.chip,M.chip],x,TOP+h/2,z);
   const box=(x,z,w,d,h,mat)=>add(new T.BoxGeometry(w,h,d),mat,x,TOP+h/2,z);
-  const pad=(x,z,w,d)=>pads.push([x,z,w,d]);
-  const outline=(x,z,w,d)=>silk.push(['rect',x,z,w+0.06,d+0.06]);
-  const label=(t,x,z,sz,rot)=>texts.push([t,x,z,sz||0.07,rot||0]);
-  function qfp(x,z,n,body,lines,ref){chipBox(x,z,body,body,0.1,lines);const pitch=0.0424,L=0.08;
-    for(let i=0;i<n;i++){const o=(i-(n-1)/2)*pitch;[[o,-1],[o,1]].forEach(([a,s])=>{box(x+a,z+s*(body/2+L/2-0.01),0.018,L,0.014,M.lead);pad(x+a,z+s*(body/2+L/2),0.022,0.1)});[[-1],[1]].forEach(([s])=>{box(x+s*(body/2+L/2-0.01),z+o,L,0.018,0.014,M.lead);pad(x+s*(body/2+L/2),z+o,0.1,0.022)})}
-    silk.push(['dot',x-body/2-0.06,z-body/2-0.06]);outline(x,z,body+0.16,body+0.16);label(ref,x-body/2-0.02,z+body/2+0.17,0.075)}
-  function soic(x,z,lines,ref){const w=0.415,d=0.33;chipBox(x,z,w,d,0.1,lines);for(let i=0;i<4;i++){const o=(i-1.5)*0.108;[-1,1].forEach(s=>{box(x+o,z+s*(d/2+0.04),0.036,0.09,0.016,M.lead);pad(x+o,z+s*(d/2+0.05),0.05,0.12)})}
-    silk.push(['dot',x-w/2-0.03,z+d/2+0.13]);outline(x,z,w,d+0.24);label(ref,x,z-d/2-0.2,0.07)}
-  function sot6(x,z,lines,ref){const w=0.25,d=0.14;chipBox(x,z,w,d,0.08,lines);for(let i=0;i<3;i++){const o=(i-1)*0.08;[-1,1].forEach(s=>{box(x+o,z+s*(d/2+0.03),0.03,0.06,0.014,M.lead);pad(x+o,z+s*(d/2+0.04),0.04,0.08)})}outline(x,z,w,d+0.16);label(ref,x,z-d/2-0.15,0.06)}
-  const SZ={'0402':[0.085,0.042,0.03],'0603':[0.135,0.068,0.04],'1206':[0.27,0.135,0.05],'1210':[0.27,0.21,0.08]};
-  let nC=1,nR=1;
-  function pass(x,z,sz,kind,rot,ref){const [l,w,h]=SZ[sz],L=rot?w:l,D=rot?l:w,body=kind==='r'?M.res:M.cer;
-    if(!rot)box(x,z,l*0.6,w,h,body);else box(x,z,w,l*0.6,h,body);
-    const e=l*0.2;if(!rot){box(x-l/2+e/2,z,e,w,h*1.02,M.lead);box(x+l/2-e/2,z,e,w,h*1.02,M.lead);pad(x-l/2+e/2,z,e*1.6,w*1.2);pad(x+l/2-e/2,z,e*1.6,w*1.2)}
-    else{box(x,z-l/2+e/2,w,e,h*1.02,M.lead);box(x,z+l/2-e/2,w,e,h*1.02,M.lead);pad(x,z-l/2+e/2,w*1.2,e*1.6);pad(x,z+l/2-e/2,w*1.2,e*1.6)}
-    if(ref!==false)label(ref||(kind==='r'?'R'+(nR++):'C'+(nC++)),x+(rot?0.11:0),z+(rot?0:-0.07),0.045)}
-  // MCU, transceivers, memory, power
-  qfp(0.25,-0.1,16,0.75,['STM32F405','RGT6','GH24P 9U'],'U1');
-  soic(-0.35,0.95,['TJA1051T','/3  24'],'U3');
-  soic(0.45,0.95,['25Q128JV','SIQ 2402'],'U7');
-  sot6(-1.55,0.42,['L3Y'],'U4');
-  chipBox(1.25,0.7,0.24,0.27,0.07,['6D','3TR']);pad(1.25,0.7,0.28,0.31);outline(1.25,0.7,0.24,0.27);label('U6',1.25,0.95,0.06);
-  // shielded inductor, polymer bulk caps, TVS, fuse
-  const indM=mark(['4R7'],0.46,0.46,52);add(new T.BoxGeometry(0.46,0.26,0.46),[M.res,M.res,indM,M.res,M.res,M.res],-1.08,TOP+0.13,0.45);pad(-1.3,0.45,0.08,0.3);pad(-0.86,0.45,0.08,0.3);label('L1',-1.08,0.78,0.07);
-  [[-1.62,-0.08,'C11'],[-1.22,-0.08,'C12']].forEach(([x,z,r])=>{add(new T.CylinderGeometry(0.15,0.15,0.3,32),M.can,x,TOP+0.03+0.15,z);box(x,z,0.32,0.32,0.03,M.chip);const top=add(new T.CylinderGeometry(0.145,0.145,0.004,32),new T.MeshStandardMaterial({color:0x2a2f35,roughness:0.5}),x,TOP+0.332,z);silk.push(['circ',x,z,0.18]);label(r,x,z+0.27,0.06)});
-  const tvsM=mark(['24A'],0.36,0.43,44);add(new T.BoxGeometry(0.36,0.1,0.43),[M.chip,M.chip,tvsM,M.chip,M.chip,M.chip],-1.5,TOP+0.05,0.85);box(-1.5,0.85-0.17,0.36,0.03,0.101,new T.MeshStandardMaterial({color:0xd9dde1,roughness:0.6}));pad(-1.5,0.6,0.22,0.12);pad(-1.5,1.1,0.22,0.12);silk.push(['line',-1.72,0.66,-1.28,0.66]);outline(-1.5,0.85,0.36,0.55);label('D1',-1.79,0.85,0.065,-90);
-  pass(-1.5,1.27,'1206','r',1,'F1');
-  // radios
-  const wfBoard=tex(512,728,(k,W,H)=>{k.fillStyle='#151a21';k.fillRect(0,0,W,H);const ah=Math.round(H*0.35/1.35);k.strokeStyle='#c9a24f';k.lineWidth=9;k.lineJoin='miter';k.beginPath();let x=60,y=ah-30;k.moveTo(x,H-40);k.lineTo(x,y);for(let i=0;i<6;i++){k.lineTo(x,30);x+=34;k.lineTo(x,30);k.lineTo(x,ah-60);x+=34;k.lineTo(x,ah-60)}k.lineTo(x,30);k.stroke();k.fillStyle='#e8e8e2';k.font='600 30px "IBM Plex Mono", monospace';k.fillText('ANT',W-110,ah-30);k.fillStyle='#c9a24f';for(let i=0;i<10;i++){k.fillRect(0,ah+40+i*48,14,22);k.fillRect(W-14,ah+40+i*48,14,22)}});
-  add(new T.BoxGeometry(0.95,0.03,1.35),[M.chip,M.chip,new T.MeshStandardMaterial({map:wfBoard,roughness:0.45}),M.chip,M.chip,M.chip],-1.1,TOP+0.015,-0.95);
-  const wfTex=tex(512,554,(k,W,H)=>{const gr=k.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#cfd4d8');gr.addColorStop(.5,'#b8bec4');gr.addColorStop(1,'#d3d8dc');k.fillStyle=gr;k.fillRect(0,0,W,H);for(let i=0;i<H;i+=3){k.fillStyle=`rgba(255,255,255,${(i%9?0.03:0.07)})`;k.fillRect(0,i,W,1)}k.fillStyle='#3a4046';k.textAlign='center';k.font='600 46px "IBM Plex Mono", monospace';k.fillText('Wi-Fi / BLE',W/2,H/2-36);k.font='500 30px "IBM Plex Mono", monospace';k.fillText('2.4 GHz  802.11 b/g/n',W/2,H/2+14);k.fillText('MOD-W1  2425',W/2,H/2+56);k.fillStyle='#2b3035';k.beginPath();k.arc(36,36,10,0,7);k.fill()});
-  add(new T.BoxGeometry(0.85,0.12,0.92),[M.can,M.can,new T.MeshStandardMaterial({map:wfTex,metalness:0.85,roughness:0.38}),M.can,M.can,M.can],-1.1,TOP+0.03+0.06,-0.78);
-  for(let i=0;i<10;i++){const z=-1.21+i*0.092;[-1,1].forEach(sd=>{box(-1.1+sd*0.47,z,0.03,0.045,0.032,goldM);pad(-1.1+sd*0.475,z,0.07,0.05)})}
-  keep.push([-1.575,-1.75,0.95,0.43]);label('U5',-1.1,-0.2,0.075);
-  const gnTex=tex(256,227,(k,W,H)=>{k.fillStyle='#c4c9ce';k.fillRect(0,0,W,H);k.fillStyle='#3a4046';k.font='600 34px "IBM Plex Mono", monospace';k.textAlign='center';k.fillText('GNSS',W/2,H/2);k.font='500 22px "IBM Plex Mono", monospace';k.fillText('L1  72-CH',W/2,H/2+34)});
-  add(new T.BoxGeometry(0.62,0.15,0.55),[M.can,M.can,new T.MeshStandardMaterial({map:gnTex,metalness:0.85,roughness:0.38}),M.can,M.can,M.can],1.35,TOP+0.075,-0.15);pad(1.35,-0.15,0.68,0.61);label('U2',1.35,0.2,0.07);
+  const outline=(x,z,w,d)=>silk.push(['rect',x,z,w+0.08,d+0.08]);
+  const label=(t,x,z,sz,rot)=>texts.push([t,x,z,sz||0.08,rot||0]);
+  // processor (BGA, so no leads) and memory
+  chipBox(-0.85,0.05,1.25,1.25,0.12,['ARM SoC','4x A53 1.2G','2647 TW'],34);pads.push([-0.85,0.05,1.33,1.33]);outline(-0.85,0.05,1.25,1.25);label('U1',-0.85,-0.78,0.09);silk.push(['dot',-1.55,-0.65]);
+  chipBox(0.75,0.05,1.0,1.15,0.1,['LPDDR2','1 GB','D9TCB'],30);pads.push([0.75,0.05,1.06,1.21]);outline(0.75,0.05,1.0,1.15);label('U2',0.75,-0.72,0.09);
+  // Wi-Fi / BLE module under a shield can, with a chip antenna at the corner
+  const wfTex=tex(512,426,(k,W,H)=>{const gr=k.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#cfd4d8');gr.addColorStop(.5,'#b8bec4');gr.addColorStop(1,'#d3d8dc');k.fillStyle=gr;k.fillRect(0,0,W,H);for(let i=0;i<H;i+=3){k.fillStyle=`rgba(255,255,255,${(i%9?0.03:0.07)})`;k.fillRect(0,i,W,1)}k.fillStyle='#3a4046';k.textAlign='center';k.font='600 54px "IBM Plex Mono", monospace';k.fillText('Wi-Fi / BLE',W/2,H/2-20);k.font='500 32px "IBM Plex Mono", monospace';k.fillText('2.4 GHz  802.11n',W/2,H/2+32);k.fillStyle='#2b3035';k.beginPath();k.arc(34,34,10,0,7);k.fill()});
+  add(new T.BoxGeometry(1.2,0.16,1.0),[M.can,M.can,new T.MeshStandardMaterial({map:wfTex,metalness:0.85,roughness:0.38}),M.can,M.can,M.can],2.3,TOP+0.08,-1.25);pads.push([2.3,-1.25,1.28,1.08]);label('U5',2.3,-0.6,0.08);
+  add(new T.BoxGeometry(0.5,0.1,0.16),M.white,3.2,TOP+0.05,-1.95);pads.push([3.2,-1.95,0.58,0.2]);label('ANT1',3.2,-1.72,0.06);
+  // GNSS ceramic patch antenna
   const patchTop=tex(256,256,(k,W,H)=>{k.fillStyle='#c9b088';k.fillRect(0,0,W,H);k.fillStyle='#d7dbdf';k.fillRect(36,36,184,184);k.fillStyle='#c0c5ca';k.beginPath();k.arc(128,150,12,0,7);k.fill();k.fillStyle='#a5abb1';k.beginPath();k.arc(128,150,6,0,7);k.fill()});
-  add(new T.BoxGeometry(0.9,0.17,0.9),[M.cer,M.cer,new T.MeshStandardMaterial({map:patchTop,roughness:0.5,metalness:0.2}),M.cer,M.cer,M.cer],1.3,TOP+0.085,-1.1);outline(1.3,-1.1,0.9,0.9);label('ANT2',1.3,-0.53,0.065);
-  // crystal, LED, USB-C
-  box(-0.1,-0.78,0.27,0.21,0.08,M.can);pad(-0.21,-0.78,0.07,0.17);pad(0.01,-0.78,0.07,0.17);label('Y1',-0.1,-0.95,0.055);
-  box(1.5,1.25,0.13,0.07,0.04,new T.MeshStandardMaterial({color:0xf3f6f2,roughness:0.2,emissive:0x2fcf8a,emissiveIntensity:0.9}));pad(1.44,1.25,0.04,0.07);pad(1.56,1.25,0.04,0.07);label('D2',1.5,1.12,0.05);
-  add(new T.BoxGeometry(0.27,0.12,0.34),M.can,1.82,TOP+0.06,0.32);pad(1.75,0.32,0.18,0.4);label('J2',1.6,0.08,0.06);
-  // passives
-  [[-0.36,-0.35,'0402','c',1],[-0.36,0.15,'0402','c',1],[0.86,-0.35,'0402','c',1],[0.86,0.05,'0402','c',1],[0.62,-0.72,'0402','c',1],[0.0,0.52,'0402','c',0],
-   [-0.32,-0.72,'0402','c',1],[0.1,-0.72,'0402','c',1],[-0.35,0.6,'0402','c',0],[-0.8,1.0,'0603','r',1],[0.45,1.33,'0402','c',0],
-   [-1.82,0.6,'1210','c',1],[-0.72,0.45,'1210','c',1],[-1.3,0.12,'0402','r',0],[-1.3,0.22,'0402','r',0],[1.0,0.75,'0402','c',1],[1.5,0.75,'0402','c',1],
-   [1.3,1.25,'0402','r',0],[1.55,0.55,'0402','r',1],[1.55,0.1,'0402','r',1],[-0.42,-0.2,'0603','c',1],[1.0,-0.6,'0402','c',0],[1.7,-0.55,'0402','r',0],[-0.42,-0.42,'0402','c',1],
-   [-0.9,1.25,'0402','r',0],[-0.62,1.25,'0402','c',0],[0.95,1.05,'0402','r',1],[0.12,0.72,'0402','r',0]].forEach(p=>pass(...p));
-  // J1 through-hole pads with solder fillets, mounting holes with screws
-  const jp=n=>n<=8?[1.05-(n-1)*0.3,1.45]:[1.05-(n-9)*0.3,1.63];
-  for(let n=1;n<=16;n++){const[x,z]=jp(n);holes.push([x,z,0.065,0.032,n===1]);add(new T.CylinderGeometry(0.03,0.055,0.035,16),M.solder,x,TOP+0.017,z)}
-  [[1,'1'],[8,'8'],[9,'9'],[16,'16']].forEach(([n,t])=>{const[x,z]=jp(n);label(t,x,z+(n<9?-0.11:0.12),0.055)});label('J1  OBD-II  J1962',0,1.29,0.06);
-  [[-1.72,-1.58],[1.72,-1.58],[-1.72,1.58],[1.72,1.58]].forEach(([x,z])=>{holes.push([x,z,0.105,0.06,false]);const sc=add(new T.CylinderGeometry(0.085,0.085,0.04,28),M.lead,x,TOP+0.02,z);box(x,z,0.1,0.016,0.042,M.chip).position.y=TOP+0.035;box(x,z,0.016,0.1,0.042,M.chip).position.y=TOP+0.035});
-  // tag-connect SWD footprint and test points
-  [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]].forEach(([i,j])=>pads.push([0.2+i*0.1,-0.95+j*0.1,0.055,0.055,'c']));holes.push([0.15,-1.03,0.03,0.03,false]);holes.push([0.45,-1.03,0.03,0.03,false]);holes.push([0.3,-0.83,0.03,0.03,false]);label('SWD',0.3,-1.14,0.05);
-  [[-1.25,1.05,'12V'],[-0.6,0.15,'3V3'],[0.95,-0.82,'GND'],[1.62,1.0,'CAN']].forEach(([x,z,t],i)=>{pads.push([x,z,0.07,0.07,'c']);label('TP'+(i+1)+' '+t,x,z-0.09,0.042)});
-  // routing: helper builds straight + 45° segments
-  const T45=(a,b,first)=>{const dx=b[0]-a[0],dz=b[1]-a[1],ax=Math.abs(dx),az=Math.abs(dz);if(first==='x'||(!first&&ax>az)){const s=ax-az;return[a,[a[0]+Math.sign(dx)*Math.max(0,s),a[1]],b]}const s=az-ax;return[a,[a[0],a[1]+Math.sign(dz)*Math.max(0,s)],b]};
-  const tr=(pts,w)=>traces.push([pts,w||0.012]);
-  // 12 V input: J1 pin 16 → fuse → TVS → buck, input cap
-  tr([jp(16),[-1.25,1.43],[-1.5,1.43],[-1.5,1.38]],0.06);tr([[-1.5,1.16],[-1.5,1.12]],0.06);tr([[-1.5,0.6],[-1.5,0.56],[-1.55,0.51]],0.05);tr([[-1.5,0.73],[-1.82,0.73],[-1.82,0.71]],0.04);tr([[-1.25,1.05],[-1.25,1.2],[-1.32,1.27],[-1.4,1.27]],0.03);
-  tr([[-1.47,0.42],[-1.3,0.42]],0.05);tr([[-0.86,0.45],[-0.72,0.45]],0.04);
-  tr([[-0.72,0.33],[-0.45,0.33],[-0.3,0.18],[-0.27,0.18]],0.035);tr([[-0.55,0.33],[-0.55,-0.1],[-0.66,-0.21]],0.035);tr([[-0.6,0.15],[-0.6,0.15]],0.03);tr([[-1.3,0.17],[-1.3,0.3],[-1.47,0.3],[-1.55,0.35]],0.012);
-  // CAN diff pair J1 pins 6/14 → transceiver
-  tr([jp(6),[-0.45,1.3],[-0.404,1.254],[-0.404,1.2]],0.014);tr([jp(14),[-0.6,1.63],[-0.6,1.36],[-0.512,1.272],[-0.512,1.2]],0.014);
-  [4,5].forEach(n=>{const[x,z]=jp(n);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([a,b])=>tr([[x+a*0.07,z+b*0.07],[x+a*0.11,z+b*0.11]],0.018))});
-  tr([[1.62,1.0],[1.62,1.1],[1.1,1.1],[0.95,1.2],[-0.3,1.2]],0.012);
-  // transceiver ↔ MCU, MCU ↔ flash, IMU, GNSS, Wi-Fi, SWD, USB, LED, crystal
-  tr(T45([-0.297,0.69],[-0.03,0.43],'z'));tr(T45([-0.189,0.69],[0.01,0.5],'z').concat([[0.01,0.43]]));
-  for(let i=0;i<4;i++){const xm=0.33+i*0.085,xf=0.288+i*0.108;tr([[xm,0.36],[xm,0.5],[xf,0.5+Math.abs(xf-xm)],[xf,0.69]])}
-  for(let i=0;i<4;i++){const zs=0.05+i*0.0424,xt=0.92+(3-i)*0.035,zb=0.63+i*0.045;tr([[0.71,zs],[xt,zs],[xt,zb-(1.13-xt)],[1.13,zb]])}
-  [-0.32,-0.24].forEach(z=>tr([[0.71,z],[1.04,z]]));tr([[0.71,-0.16],[0.95,-0.16],[1.04,-0.07]]);
-  [-0.45,-0.37,-0.29].forEach(zs=>tr([[-0.21,zs],[-0.3,zs],[-0.42,zs-0.12],[-0.62,zs-0.12]]));
-  [0.21,0.3,0.39].forEach(x=>tr([[x,-0.56],[x,-0.9]]));
-  tr([[0.64,0.36],[0.64,0.47],[0.66,0.49],[0.84,0.49]],0.014);tr([[0.69,0.36],[0.69,0.42],[0.75,0.53],[0.84,0.53]],0.014);vias.push([0.84,0.49],[0.84,0.53],[1.06,0.49],[1.06,0.53]);tr([[1.06,0.49],[1.58,0.49],[1.6,0.47],[1.7,0.47]],0.014);tr([[1.06,0.53],[1.58,0.53],[1.6,0.51],[1.7,0.51]],0.014);
-  tr([[0.74,0.3],[0.79,0.3],[0.79,1.05],[0.95,1.21],[0.95,1.25],[1.25,1.25]]);
-  tr([[-0.21,-0.68],[-0.21,-0.62],[-0.1,-0.51]]);tr([[0.01,-0.68],[0.01,-0.56]]);
-  // GNSS patch feed (RF with via fence)
-  const rf=[[[1.3,-0.65],[1.3,-0.43]]];rf.forEach(p=>tr(p,0.024));
-  rf.forEach(p=>{for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;for(let s=0.03;s<L;s+=0.055)[-1,1].forEach(k=>vias.push([a[0]+(b[0]-a[0])*s/L+nx*0.055*k,a[1]+(b[1]-a[1])*s/L+nz*0.055*k]))}});
-  // fanout vias near the big parts, and stitching around the edge
-  const rv=(()=>{let s=11;return()=>(s=(s*16807)%2147483647)/2147483647})();
-  for(let i=0;i<22;i++){const side=i%4,o=(rv()-0.5)*0.6,x=0.25+(side===0?-0.5:side===1?0.5:o),z=-0.1+(side===2?-0.5:side===3?0.5:o);if(Math.abs(x-0.25)>0.45&&Math.abs(z+0.1)>0.45)continue;const ex=x+(side===0?-0.07:side===1?0.07:0),ez=z+(side===2?-0.07:side===3?0.07:0);if(side===3&&x>0.28&&x<0.72)continue;tr([[x,z],[ex,ez]],0.01);vias.push([ex,ez])}
-  for(let x=-1.82;x<=1.82;x+=0.11){[[x,-1.68]].forEach(p=>{if(!(p[0]>-1.62&&p[0]<-0.58))vias.push(p)})}
-  for(let z=-1.4;z<=1.3;z+=0.11){vias.push([-1.87,z]);if(z<0.1||z>0.6)vias.push([1.87,z])}
-  [[-1.2,0.82],[-1.75,1.05],[-0.75,0.7],[0.6,-0.95],[1.75,-0.95],[-0.25,-0.3],[1.75,0.85]].forEach(p=>vias.push(p));
-  // silkscreen board marking
-  label('FLEETSYNC  OBD-R1',-1.88,-0.55,0.07,-90);label('REV B  2026-11',-1.78,-0.55,0.055,-90);
-  // ---- paint the board top ----
+  add(new T.BoxGeometry(0.85,0.17,0.85),[M.cer,M.cer,new T.MeshStandardMaterial({map:patchTop,roughness:0.5,metalness:0.2}),M.cer,M.cer,M.cer],2.7,TOP+0.085,0.55);outline(2.7,0.55,0.85,0.85);label('GNSS',2.7,1.13,0.07);
+  chipBox(1.95,0.6,0.42,0.42,0.07,['GNSS','L1'],18);label('U6',1.95,0.95,0.06);
+  // power: 12 V from the truck -> 5 V buck (shielded inductor + polymer caps)
+  const indM=mark(['4R7'],0.55,0.55,52);add(new T.BoxGeometry(0.55,0.3,0.55),[M.res,M.res,indM,M.res,M.res,M.res],-2.25,TOP+0.15,-1.45);label('L1',-2.25,-1.05,0.07);
+  chipBox(-1.55,-1.45,0.36,0.3,0.08,['5V','BK'],22);label('U3',-1.55,-1.15,0.06);
+  [[-2.9,-1.5,'C1'],[-2.9,-0.95,'C2']].forEach(([x,z,r])=>{add(new T.CylinderGeometry(0.17,0.17,0.34,32),M.can,x,TOP+0.03+0.17,z);box(x,z,0.36,0.36,0.03,M.chip);add(new T.CylinderGeometry(0.165,0.165,0.004,32),new T.MeshStandardMaterial({color:0x2a2f35,roughness:0.5}),x,TOP+0.372,z);silk.push(['circ',x,z,0.2]);label(r,x+0.32,z,0.06)});
+  // USB-A for the reader cable, microSD socket with card
+  add(new T.BoxGeometry(0.95,0.6,1.05),M.can,-3.15,TOP+0.3,-0.4);add(new T.BoxGeometry(0.02,0.38,0.8),M.plast,-3.63,TOP+0.3,-0.4);label('J2  USB',-2.4,-0.4,0.06,-90);
+  add(new T.BoxGeometry(0.7,0.12,0.7),M.can,-3.05,TOP+0.06,0.75);add(new T.BoxGeometry(0.55,0.05,0.62),new T.MeshStandardMaterial({color:0x1c2a44,roughness:0.5}),-3.45,TOP+0.1,0.75);
+  const sdTex=tex(256,288,(k,W,H)=>{k.fillStyle='#1c2a44';k.fillRect(0,0,W,H);k.fillStyle='#e7ecf2';k.font='600 46px "IBM Plex Sans", Arial';k.textAlign='center';k.fillText('micro',W/2,110);k.fillText('SD',W/2,170);k.font='500 30px "IBM Plex Mono", monospace';k.fillText('32 GB',W/2,232)});
+  add(new T.PlaneGeometry(0.55,0.62),new T.MeshStandardMaterial({map:sdTex,roughness:0.45}),-3.45,TOP+0.126,0.75).rotation.x=-Math.PI/2;label('J3  SD',-2.5,0.75,0.06,-90);
+  // 40-pin header along the front edge
+  for(let i=0;i<20;i++)for(let r=0;r<2;r++){const x=-2.35+i*0.215,z=1.82+r*0.215;add(new T.BoxGeometry(0.06,0.5,0.06),M.gold,x,TOP+0.25,z);holes.push([x,z,0.06,0.03,i===0&&r===0])}
+  add(new T.BoxGeometry(20*0.215,0.12,0.43),M.plast,-2.35+19*0.215/2,TOP+0.06,1.925);label('J8  GPIO',-0.3,1.5,0.06);
+  // crystal, status LED, passives, mounting holes
+  box(-0.85,-1.05,0.3,0.22,0.08,M.can);label('Y1',-0.85,-1.3,0.06);
+  box(3.15,1.25,0.14,0.08,0.04,new T.MeshStandardMaterial({color:0xf3f6f2,roughness:0.2,emissive:0x2fcf8a,emissiveIntensity:0.9}));label('D1',3.15,1.05,0.05);
+  const rv=(()=>{let s=17;return()=>(s=(s*16807)%2147483647)/2147483647})();
+  const busy=[[-0.85,0.05,1.5],[0.75,0.05,1.3],[2.3,-1.25,1.4],[2.7,0.55,1.1],[-2.5,-1.3,1.6],[-3.1,0.1,1.3],[0.0,1.95,2.6],[3.2,-1.95,0.7],[1.95,0.6,0.6]];
+  let nC=1;for(let i=0;i<70&&nC<34;i++){const x=-2.9+rv()*6.2,z=-1.95+rv()*3.4;if(busy.some(([bx,bz,r])=>Math.abs(x-bx)<r/2+0.12&&Math.abs(z-bz)<r/2+0.12))continue;
+    const rot=rv()<0.5,l=0.13,w=0.07,isR=rv()<0.4;box(x,z,rot?w:l*0.6,rot?l*0.6:w,0.04,isR?M.res:M.cer);
+    [-1,1].forEach(s=>{const dx=rot?0:s*l*0.4,dz=rot?s*l*0.4:0;box(x+dx,z+dz,rot?w:0.03,rot?0.03:w,0.042,M.lead);pads.push([x+dx,z+dz,rot?w*1.2:0.05,rot?0.05:w*1.2])});label((isR?'R':'C')+(nC++),x+(rot?0.12:0),z+(rot?0:-0.09),0.04)}
+  [[-3.0,-1.9],[3.2,-0.45],[-3.0,1.35],[3.0,1.65]].forEach(([x,z])=>{holes.push([x,z,0.14,0.08,false]);add(new T.CylinderGeometry(0.11,0.11,0.04,28),M.lead,x,TOP+0.02,z)});
+  // routing
+  const tr=(pts,w)=>traces.push([pts,w||0.013]);
+  for(let i=0;i<9;i++){const z=-0.4+i*0.1;tr([[-0.22,z],[0.25,z]])}                       // SoC <-> RAM bus
+  for(let i=0;i<4;i++){const x=-0.4+i*0.1;tr([[x,-0.58],[x,-0.75],[x+0.35,-1.1],[1.6,-1.1],[1.68,-1.18]])} // SoC -> Wi-Fi (SDIO)
+  tr([[1.7,-1.6],[2.7,-1.6],[3.0,-1.9],[2.95,-1.95]],0.025);                               // Wi-Fi -> antenna
+  for(let i=0;i<2;i++){const z=-0.55+i*0.08;tr([[-1.48,z],[-2.0,z],[-2.25,z-0.25],[-2.6,z-0.25]],0.016)} // USB diff pair
+  for(let i=0;i<4;i++){const z=0.45+i*0.09;tr([[-1.48,z],[-2.1,z],[-2.45,0.75+i*0.06-0.12],[-2.7,0.75+i*0.06-0.12]])} // SD
+  for(let i=0;i<2;i++){const x=-0.1+i*0.09;tr([[x,0.68],[x,0.95],[x+0.2,1.15],[1.5,1.15],[1.75,0.9],[1.75,0.62]])} // GNSS UART
+  tr([[2.32,0.55],[1.95,0.55]],0.024);
+  for(let i=0;i<8;i++){const x=-2.35+i*0.43;tr([[x,1.82],[x,1.4],[Math.min(x,-0.5)+0.0,1.4],[-0.6+i*0.05,0.7]])}
+  tr([[-2.25,-1.15],[-2.25,-0.95],[-1.9,-0.95]],0.06);tr([[-1.55,-1.25],[-1.55,-0.6],[-1.48,-0.55]],0.05);tr([[-3.15,-0.95],[-2.9,-1.2]],0.06);
+  for(let x=-3.4;x<=3.4;x+=0.13){vias.push([x,-2.22]);if(x<-2.6||x>1.9)vias.push([x,2.22])}
+  for(let z=-2.0;z<=2.0;z+=0.13){if(Math.abs(z+0.4)>0.7&&Math.abs(z-0.75)>0.5)vias.push([-3.45,z]);vias.push([3.45,z])}
+  for(let i=0;i<40;i++)vias.push([-1.6+rv()*3.4,-1.9+rv()*3.4].map((v,j)=>v));
+  label('FLEETSYNC  HUB-1   REV A   2026',0.5,-2.05,0.085);label('85 x 56 mm',-1.0,1.0+0.0,0.06);
   const boardTex=tex(TW,TH,(k,W,H)=>{
-    const mask='#0f4631',pour='#17573c',cu='#2a7a53',gold='#d8b35f',silkC='#eef0ea',clr=0.02*S;
-    k.fillStyle=mask;k.fillRect(0,0,W,H);
-    k.fillStyle=pour;k.fillRect(0.05*S,0.05*S,W-0.1*S,H-0.1*S);
+    const mask='#0f4631',pour='#17573c',cu='#2a7a53',silkC='#eef0ea',clr=0.02*S;
+    k.fillStyle=mask;k.fillRect(0,0,W,H);k.fillStyle=pour;k.fillRect(0.05*S,0.05*S,W-0.1*S,H-0.1*S);
     k.lineCap='round';k.lineJoin='round';
     const path=pts=>{k.beginPath();pts.forEach((p,i)=>{const[x,y]=PX(p[0],p[1]);i?k.lineTo(x,y):k.moveTo(x,y)})};
-    keep.forEach(([x,z,w,d])=>{const[a,b]=PX(x,z);k.fillStyle=mask;k.fillRect(a,b,w*S,d*S)});
     traces.forEach(([p,w])=>{path(p);k.strokeStyle=mask;k.lineWidth=w*S+2*clr;k.stroke()});
-    pads.forEach(([x,z,w,d,sh])=>{const[a,b]=PX(x,z);k.fillStyle=mask;if(sh==='c'){k.beginPath();k.arc(a,b,w/2*S+clr,0,7);k.fill()}else k.fillRect(a-w/2*S-clr,b-d/2*S-clr,w*S+2*clr,d*S+2*clr)});
-    holes.forEach(([x,z,r])=>{const[a,b]=PX(x,z);k.fillStyle=mask;k.beginPath();k.arc(a,b,r*S+clr,0,7);k.fill()});
-    vias.forEach(([x,z])=>{const[a,b]=PX(x,z);k.fillStyle=mask;k.beginPath();k.arc(a,b,0.022*S+clr*0.6,0,7);k.fill()});
+    pads.forEach(([x,z,w,d])=>{const[a,b]=PX(x,z);k.fillStyle=mask;k.fillRect(a-w/2*S-clr,b-d/2*S-clr,w*S+2*clr,d*S+2*clr)});
+    vias.forEach(([x,z])=>{const[a,b]=PX(x,z);k.fillStyle=mask;k.beginPath();k.arc(a,b,0.024*S+clr*0.6,0,7);k.fill()});
     traces.forEach(([p,w])=>{path(p);k.strokeStyle=cu;k.lineWidth=w*S;k.stroke()});
-    // light speckle so the mask doesn't look flat
-    for(let i=0;i<9000;i++){k.fillStyle=`rgba(255,255,255,${(rv()*0.025).toFixed(3)})`;k.fillRect(rv()*W,rv()*H,2,2)}
+    for(let i=0;i<12000;i++){k.fillStyle=`rgba(255,255,255,${(rv()*0.025).toFixed(3)})`;k.fillRect(rv()*W,rv()*H,2,2)}
     const gfill=(a,b,w,h)=>{const gr=k.createLinearGradient(a,b,a+w,b+h);gr.addColorStop(0,'#e3c375');gr.addColorStop(1,'#c49b44');k.fillStyle=gr};
-    pads.forEach(([x,z,w,d,sh])=>{const[a,b]=PX(x,z);gfill(a-w/2*S,b-d/2*S,w*S,d*S);if(sh==='c'){k.beginPath();k.arc(a,b,w/2*S,0,7);k.fill()}else k.fillRect(a-w/2*S,b-d/2*S,w*S,d*S)});
+    pads.forEach(([x,z,w,d])=>{const[a,b]=PX(x,z);gfill(a-w/2*S,b-d/2*S,w*S,d*S);k.fillRect(a-w/2*S,b-d/2*S,w*S,d*S)});
     holes.forEach(([x,z,r,h,sq])=>{const[a,b]=PX(x,z);gfill(a-r*S,b-r*S,2*r*S,2*r*S);if(sq)k.fillRect(a-r*S,b-r*S,2*r*S,2*r*S);else{k.beginPath();k.arc(a,b,r*S,0,7);k.fill()}k.fillStyle='#0b0d0c';k.beginPath();k.arc(a,b,h*S,0,7);k.fill()});
-    vias.forEach(([x,z])=>{const[a,b]=PX(x,z);k.fillStyle='#b8954a';k.beginPath();k.arc(a,b,0.022*S,0,7);k.fill();k.fillStyle='#14170f';k.beginPath();k.arc(a,b,0.011*S,0,7);k.fill()});
-    k.strokeStyle=silkC;k.fillStyle=silkC;k.lineWidth=0.012*S;
-    silk.forEach(s=>{if(s[0]==='rect'){const[a,b]=PX(s[1]-s[3]/2,s[2]-s[4]/2);k.strokeRect(a,b,s[3]*S,s[4]*S)}else if(s[0]==='dot'){const[a,b]=PX(s[1],s[2]);k.beginPath();k.arc(a,b,0.02*S,0,7);k.fill()}else if(s[0]==='circ'){const[a,b]=PX(s[1],s[2]);k.beginPath();k.arc(a,b,s[3]*S,0,7);k.stroke()}else if(s[0]==='line'){const[a,b]=PX(s[1],s[2]),[c,d]=PX(s[3],s[4]);k.beginPath();k.moveTo(a,b);k.lineTo(c,d);k.stroke()}});
-    {const[a,b]=PX(-1.6,-1.74);k.setLineDash([0.02*S,0.02*S]);k.strokeRect(a,b,1.0*S,0.44*S);k.setLineDash([])}
+    vias.forEach(([x,z])=>{const[a,b]=PX(x,z);k.fillStyle='#b8954a';k.beginPath();k.arc(a,b,0.024*S,0,7);k.fill();k.fillStyle='#14170f';k.beginPath();k.arc(a,b,0.012*S,0,7);k.fill()});
+    k.strokeStyle=silkC;k.fillStyle=silkC;k.lineWidth=0.014*S;
+    silk.forEach(s=>{if(s[0]==='rect'){const[a,b]=PX(s[1]-s[3]/2,s[2]-s[4]/2);k.strokeRect(a,b,s[3]*S,s[4]*S)}else if(s[0]==='dot'){const[a,b]=PX(s[1],s[2]);k.beginPath();k.arc(a,b,0.025*S,0,7);k.fill()}else if(s[0]==='circ'){const[a,b]=PX(s[1],s[2]);k.beginPath();k.arc(a,b,s[3]*S,0,7);k.stroke()}});
     texts.forEach(([t,x,z,sz,rot])=>{const[a,b]=PX(x,z);k.save();k.translate(a,b);k.rotate(rot*Math.PI/180);k.font=`600 ${sz*S}px "IBM Plex Mono", monospace`;k.textAlign='center';k.textBaseline='middle';k.fillText(t,0,0);k.restore()});
   });
   const fr4=new T.MeshStandardMaterial({color:0x3d5a3a,roughness:0.7}),bot=new T.MeshStandardMaterial({color:0x0f4631,roughness:0.6});
   const board=new T.Mesh(new T.BoxGeometry(BW,BT,BD),[fr4,fr4,new T.MeshStandardMaterial({map:boardTex,roughness:0.42,metalness:0.08}),bot,fr4,fr4]);board.position.y=BY;pcb.add(board);
-  const A={can:[-0.35,0.52,0.95],mcu:[0.25,0.52,-0.1],wifi:[-1.1,0.56,-0.78],gps:[1.3,0.6,-1.1],imu:[1.25,0.49,0.7],mem:[0.45,0.52,0.95],pwr:[-1.08,0.68,0.45],obd:[0,-0.18,3.4]};
-  g.add(pcb);g.add(lid);
-  g.userData={lid,pcb,anchors:A};
+  hub.add(pcb);hub.add(lid);
+
+  /* ================= READER: just a reader ================= */
+  rdr.add(new T.Mesh(shell(2.9,2.1,0.55,0.75,-0.65,0.18),bodyM));
+  const rTex=tex(600,420,(x,W,H)=>{x.fillStyle='#101418';x.fillRect(0,0,W,H);logo(x,W*0.2,H*0.5,110);x.fillStyle='#fff';x.font='600 64px "IBM Plex Sans", Arial, sans-serif';x.textAlign='left';x.fillText('FleetSync',W*0.34,H*0.48);x.fillStyle='#7f93a6';x.font='500 30px "IBM Plex Sans", Arial, sans-serif';x.fillText('O B D - I I   R E A D E R',W*0.34,H*0.66)});
+  const rp=new T.ShapeGeometry(rr(2.7,1.9,0.45),20);rp.rotateX(-Math.PI/2);{const uv=rp.attributes.uv,pos=rp.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i)/2.7+0.5,-pos.getZ(i)/1.9+0.5)}
+  const rpm=new T.Mesh(rp,new T.MeshPhysicalMaterial({map:rTex,roughness:0.35,clearcoat:0.7,clearcoatRoughness:0.2}));rpm.position.y=0.285;rdr.add(rpm);
+  // J1962 male connector, 16 contacts
+  const tz=(tw,bw,h,r)=>{const s=new T.Shape();s.moveTo(-bw/2+r,-h/2);s.lineTo(bw/2-r,-h/2);s.quadraticCurveTo(bw/2,-h/2,bw/2+0.03,-h/2+r);s.lineTo(tw/2-0.03,h/2-r);s.quadraticCurveTo(tw/2,h/2,tw/2-r,h/2);s.lineTo(-tw/2+r,h/2);s.quadraticCurveTo(-tw/2,h/2,-tw/2+0.03,h/2-r);s.lineTo(-bw/2-0.03,-h/2+r);s.quadraticCurveTo(-bw/2,-h/2,-bw/2+r,-h/2);return s};
+  const cg=new T.ExtrudeGeometry(tz(3.1,2.4,1.08,0.14),{depth:1.05,bevelEnabled:true,bevelThickness:0.06,bevelSize:0.06,bevelSegments:4,curveSegments:8});cg.translate(0,-0.28,1.15);
+  rdr.add(new T.Mesh(cg,new T.MeshPhysicalMaterial({color:0x060709,roughness:0.62,clearcoat:0.15,envMapIntensity:0.32})));
+  const face=new T.Mesh(new T.ShapeGeometry(tz(2.75,2.12,0.82,0.1)),new T.MeshStandardMaterial({color:0x07090b,roughness:0.95}));face.position.set(0,-0.28,2.265);rdr.add(face);
+  for(let r=0;r<2;r++)for(let i=0;i<8;i++){const p=new T.Mesh(new T.BoxGeometry(0.1,0.06,0.05),M.gold);p.position.set(-1.05+i*0.3,-0.28+(r?-0.2:0.17),2.28);rdr.add(p)}
+  const rl=new T.Mesh(new T.CylinderGeometry(0.06,0.06,0.04,20),new T.MeshStandardMaterial({color:0x2fcf8a,emissive:0x2fcf8a,emissiveIntensity:1.8}));rl.position.set(1.1,0.29,-0.7);rdr.add(rl);
+  const rb=new T.Mesh(new T.CylinderGeometry(0.15,0.19,0.45,24),M.plast);rb.rotation.x=Math.PI/2;rb.position.set(0,-0.3,-1.35);rdr.add(rb);
+  rdr.rotation.y=-Math.PI/2;   // connector points left, cable leaves to the right
+
+  /* ================= place + cable ================= */
+  const HX=3.0,RX=-5.0,RY=-0.55,RZ=0.9;
+  hub.position.x=HX;rdr.position.set(RX,RY,RZ);g.add(hub);g.add(rdr);
+  const curve=new T.CatmullRomCurve3([new T.Vector3(RX+1.55,RY-0.3,RZ),new T.Vector3(RX+2.4,RY-0.55,RZ+0.35),new T.Vector3(-1.6,-0.75,1.2),new T.Vector3(-1.3,-0.5,-0.2),new T.Vector3(HX-HW/2-0.5,-0.1,-0.9)]);
+  g.add(new T.Mesh(new T.TubeGeometry(curve,64,0.085,12,false),new T.MeshPhysicalMaterial({color:0x0b0c0e,roughness:0.55,clearcoat:0.3})));
+  const cm=curve.getPoint(0.45);
+  // label anchors in kit space (hub parts offset by HX)
+  const A={obd:[RX-2.0,RY-0.25,RZ],cab:[cm.x,cm.y,cm.z],sd:[HX-3.45,TOP+0.14,0.75],pwr:[HX-2.25,TOP+0.3,-1.45],
+    cpu:[HX-0.85,TOP+0.13,0.05],mem:[HX+0.75,TOP+0.11,0.05],wifi:[HX+2.3,TOP+0.17,-1.25],gps:[HX+2.7,TOP+0.18,0.55]};
+  g.userData={lid,pcb,anchors:A,hubX:HX};
   return g;
 }
 
@@ -1228,79 +1215,100 @@ function readerStage(T,renderer,opts){
   const key=new T.DirectionalLight(0xffffff,1.5);key.position.set(-4,8,6);scene.add(key);
   const rim=new T.DirectionalLight(0x6aa8ff,1.4);rim.position.set(6,3,-6);scene.add(rim);
   const sc=document.createElement('canvas');sc.width=sc.height=256;const sx=sc.getContext('2d');const sg=sx.createRadialGradient(128,128,10,128,128,128);sg.addColorStop(0,'rgba(0,0,0,'+(opts.shadow||0.55)+')');sg.addColorStop(1,'rgba(0,0,0,0)');sx.fillStyle=sg;sx.fillRect(0,0,256,256);
-  const sh=new T.Mesh(new T.PlaneGeometry(9,9),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=-1.35;scene.add(sh);
+  const sh=new T.Mesh(new T.PlaneGeometry(22,12),new T.MeshBasicMaterial({map:new T.CanvasTexture(sc),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=-1.42;scene.add(sh);
   const reader=makeReader(T,renderer);scene.add(reader);
   return {scene,reader,shadow:sh};
 }
-/* ---------- reader intro: spin in, open up, label the parts, then the dashboard ---------- */
+/* ---------- opening: FleetSync logo on standby; Space plays the hardware, Space again opens the dashboard ---------- */
 (function(){
-  const THREE_URL='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-  const HOLD=14500;
-  const PARTS=[['wifi','Wi-Fi module','Uploads trips over campus Wi-Fi whenever the truck is in range.','l'],['mcu','Cortex-M4 microcontroller','Polls 15 OBD signals and spots patterns on the device.','l'],['pwr','12 V input protection + buck','Fused and TVS-clamped. Sleeps under 1 mA when parked.','l'],['can','CAN transceiver','Reads standard OBD-II PIDs at 500 kbit/s.','l'],['gps','GNSS receiver + patch antenna','Knows where the truck stopped, and for how long.','r'],['imu','6-axis IMU','Accelerometer + gyro: idling, hard braking, potholes.','r'],['mem','128 Mbit flash','Holds trips until the truck is back in Wi-Fi range.','r'],['obd','OBD-II connector (J1962)','Pins 6 and 14 carry CAN. Pin 16 is always-on 12 V.','r']];
-  const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','FleetSync Reader');
-  el.innerHTML='<canvas id="ri-c" aria-hidden="true"></canvas><svg id="ri-l" aria-hidden="true"></svg>'+PARTS.map(p=>'<div class="ri-cl"><b>'+p[1]+'</b></div>').join('')+
-    '<div class="ri-foot"><span><b>FleetSync Reader</b> · concept hardware</span><button class="ri-skip" type="button">Continue <kbd>Space</kbd></button></div>';
+  const TEND=11.4;   // seconds until the last label is up; the scene then holds still
+  const PARTS=[['obd','OBD-II reader','l'],['cab','Power + data cable','l'],['sd','microSD · stores every trip','l'],['pwr','Power: truck 12 V → 5 V','l'],
+    ['cpu','Quad-core ARM processor','r'],['mem','1 GB memory','r'],['wifi','Wi-Fi · uploads on campus','r'],['gps','GPS · where it stopped','r']];
+  const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','FleetSync');
+  el.innerHTML='<div class="ri-stand"><svg viewBox="-60 -60 120 120" aria-hidden="true"><rect x="-55" y="-55" width="110" height="110" rx="24" fill="#2a78d6"/><path d="M-33 14 -11 -9 7 9 33 -18" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="-29" r="9.5" fill="#1baf7a"/></svg><b>FleetSync</b><span>The truck tells the garage first.</span></div>'+
+    '<canvas id="ri-c" aria-hidden="true"></canvas><svg id="ri-l" aria-hidden="true"></svg>'+PARTS.map(p=>'<div class="ri-cl"><b>'+p[1]+'</b></div>').join('')+
+    '<div class="ri-foot"><span class="ri-cap"><b>FleetSync reader + trip hub</b> · concept hardware</span><button class="ri-skip" type="button"><span class="ri-act">Start</span> <kbd>Space</kbd></button></div>';
   document.body.appendChild(el);
-  const cls=[...el.querySelectorAll('.ri-cl')],svg=el.querySelector('#ri-l');
-  let open=false,R=null,raf=0,t0=0,timer=0,failed=false;
+  const cls=[...el.querySelectorAll('.ri-cl')],svg=el.querySelector('#ri-l'),act=el.querySelector('.ri-act');
+  let mode='off',R=null,raf=0,t0=0,failed=false,ready=false;
   const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
-  function loadThree(cb){window.__getThree(()=>{try{cb()}catch(e){failed=true;closeIntro()}},()=>{failed=true;closeIntro()})}
+  function loadThree(cb){window.__getThree(()=>{try{cb()}catch(e){failed=true}},()=>{failed=true})}
   function resize(){if(!R)return;const w=innerWidth,h=innerHeight;R.r.setSize(w,h,false);R.cam.aspect=w/h;R.cam.updateProjectionMatrix();svg.setAttribute('viewBox','0 0 '+w+' '+h)}
   function initGL(){
     if(R||failed)return;const T=window.THREE;if(!T)return;
     try{
       const r=new T.WebGLRenderer({canvas:document.getElementById('ri-c'),antialias:true,alpha:true});
       r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.setClearColor(0,0);
-      const stg=readerStage(T,r,{shadow:0.7});const cam=new T.PerspectiveCamera(30,1,0.1,100);
+      const stg=readerStage(T,r,{shadow:0.7});const cam=new T.PerspectiveCamera(30,1,0.1,200);
       R={r,st:stg,cam,v:new T.Vector3()};resize();
     }catch(e){failed=true;R=null}
   }
+  function pose(t){
+    const kit=R.st.reader,u=kit.userData,HX=u.hubX;
+    // 0-2.2 s: hub lid faces the room with the logo; then the kit turns, the lid lifts and the camera pulls back
+    const h=ease((t-2.2)/2.2),o=ease((t-4.4)/1.4),z=ease((t-3.2)/2.6);
+    kit.rotation.x=1.25*(1-h)+0.1*h+o*0.12;kit.rotation.y=-0.22*h;
+    kit.position.set(-HX*(1-h)*0.98-0.45*h,-0.3+Math.sin(Math.min(t,2.2)*1.4)*0.05*(1-h),0);
+    u.lid.position.set(0,o*2.6,-o*3.3);u.lid.rotation.x=-o*0.22;
+    const f=Math.max(1,(16/9)/(innerWidth/innerHeight)),D=(15.5+11*z)*(1+(f*1.2-1)*z);R.cam.position.set(0,D*(0.33+0.07*z),D);R.cam.lookAt(0,0.1+o*0.95,0.4*z);
+  }
   function frame(now){
-    if(!open||!R)return;raf=requestAnimationFrame(frame);
-    const t=(now-t0)/1000,rd=R.st.reader,u=rd.userData,W=innerWidth,H=innerHeight;
-    // 0-2.2s: logo faces the audience; then it spins once, opens, and the parts get labelled
-    const h=ease((t-2.2)/2.2),o=ease((t-4.4)/1.4),z=ease((t-5.0)/2.2),k=1-0.3*(1-h);
-    rd.rotation.y=h*(Math.PI*2+0.45)+Math.sin(Math.max(0,t-5.8)*0.35)*0.12;rd.rotation.x=1.2*(1-h)+0.04*h+o*0.18;
-    rd.position.y=-0.4+Math.sin(t*1.4)*0.05*(1-o);rd.scale.setScalar(0.86+0.14*ease(t/0.9));
-    u.lid.position.set(0,o*2.7,-o*3.1);u.lid.rotation.x=-o*0.22;
-    R.cam.position.set(0,(9-z*2.0)*k,(22-z*6.6)*k);R.cam.lookAt(0,(0.2+o*0.45)*h-0.15*(1-h),-0.3*h+z*0.25);
-    R.r.render(R.st.scene,R.cam);
+    if(mode==='off'||mode==='stand'||!R)return;raf=requestAnimationFrame(frame);
+    let t=window.__introHold!=null?window.__introHold:(now-t0)/1000;if(t>=TEND){t=TEND;if(mode==='play'){mode='done';act.textContent='Dashboard'}}
+    pose(t);R.r.render(R.st.scene,R.cam);
     if(!el.classList.contains('gl'))el.classList.add('gl');
-    rd.updateMatrixWorld();const cx=W/2,vis={l:[],r:[]};let lines='';
+    const kit=R.st.reader,u=kit.userData,W=innerWidth,H=innerHeight,vis={l:[],r:[]};let lines='';
+    kit.updateMatrixWorld();
     PARTS.forEach((p,i)=>{
       const on=t>6.0+i*0.62,c=cls[i];c.classList.toggle('on',on);if(!on)return;
-      const A=u.anchors[p[0]];R.v.set(A[0],A[1],A[2]);rd.localToWorld(R.v);R.v.project(R.cam);
-      const ax=(R.v.x+1)/2*W,ay=(1-R.v.y)/2*H,side=p[3];vis[side].push({c,ax,ay});
+      const A=u.anchors[p[0]];R.v.set(A[0],A[1],A[2]);kit.localToWorld(R.v);R.v.project(R.cam);
+      vis[p[2]].push({c,ax:(R.v.x+1)/2*W,ay:(1-R.v.y)/2*H});
     });
     ['l','r'].forEach(side=>{let last=-1e9;vis[side].sort((m,n)=>m.ay-n.ay).forEach(({c,ax,ay})=>{
-      const h=c.offsetHeight,lx=side==='l'?W*0.06:W*0.94-c.offsetWidth;let ly=Math.max(H*0.1,Math.min(H*0.8,ay-h/2));if(ly<last+18)ly=last+18;last=ly+h;
+      const ch=c.offsetHeight,lx=side==='l'?W*0.04:W*0.96-c.offsetWidth;let ly=Math.max(H*0.1,Math.min(H*0.8,ay-ch/2));if(ly<last+16)ly=last+16;last=ly+ch;
       c.style.transform='translate('+lx+'px,'+ly+'px)';
       const ex=side==='l'?lx+c.offsetWidth+14:lx-14,ey=ly+16;
-      lines+='<polyline points="'+ax+','+ay+' '+(ex+(side==='l'?40:-40))+','+ey+' '+ex+','+ey+'"/><circle cx="'+ax+'" cy="'+ay+'" r="5"/><circle class="pulse" cx="'+ax+'" cy="'+ay+'" r="5"/>';
+      lines+='<polyline points="'+ax+','+ay+' '+(ex+(side==='l'?34:-34))+','+ey+' '+ex+','+ey+'"/><circle cx="'+ax+'" cy="'+ay+'" r="5"/><circle class="pulse" cx="'+ax+'" cy="'+ay+'" r="5"/>';
     })});
     svg.innerHTML=lines;
   }
-  function start(){if(!open)return;initGL();if(!R){closeIntro();return}cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}
-  function openIntro(){
-    if(open)return;open=true;window.__introOn=true;el.classList.remove('on','gl');cls.forEach(c=>{c.classList.remove('on');delete c.dataset.side});svg.innerHTML='';void el.offsetWidth;el.classList.add('on');t0=performance.now();
-    const goNow=()=>loadThree(()=>{t0=performance.now();start();clearTimeout(timer);timer=setTimeout(closeIntro,HOLD)});
-    (document.fonts&&document.fonts.load?document.fonts.load('600 104px "IBM Plex Sans"').catch(()=>{}):Promise.resolve()).then(goNow);
-    clearTimeout(timer);timer=setTimeout(closeIntro,HOLD+3000);
+  let first=true;
+  function standby(){
+    if(first){first=false;el.classList.add('instant');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('instant')))}
+    mode='stand';window.__introOn=true;cancelAnimationFrame(raf);
+    el.classList.remove('gl');el.classList.add('on','stand');cls.forEach(c=>c.classList.remove('on'));svg.innerHTML='';act.textContent='Start';
+    // load the 3D scene in the background so Space starts instantly
+    loadThree(()=>{const go=()=>{initGL();ready=!!R};(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('600 120px "IBM Plex Sans"'),document.fonts.load('600 30px "IBM Plex Mono"')]).catch(()=>{}):Promise.resolve()).then(go)});
   }
+  function play(){
+    if(failed||(!R&&!window.THREE)){if(failed){closeIntro();return}}
+    initGL();if(!R){closeIntro();return}
+    mode='play';el.classList.remove('stand');act.textContent='Skip';t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+  }
+  function finish(){t0=performance.now()-TEND*1000}
   function closeIntro(){
-    if(!open)return;open=false;clearTimeout(timer);el.classList.remove('on');
-    setTimeout(()=>{if(!open){cancelAnimationFrame(raf);window.__introOn=false}},700);
+    if(mode==='off')return;mode='off';el.classList.remove('on');
+    setTimeout(()=>{if(mode==='off'){cancelAnimationFrame(raf);el.classList.remove('stand','gl');window.__introOn=false}},700);
   }
-  window.__openIntro=openIntro;window.__closeIntro=closeIntro;
+  function advance(){if(mode==='stand')play();else if(mode==='play')finish();else if(mode==='done')closeIntro()}
+  window.__openIntro=standby;window.__closeIntro=closeIntro;
   addEventListener('resize',resize);
-  el.addEventListener('click',e=>{e.stopPropagation();closeIntro()});
+  el.addEventListener('click',e=>{e.stopPropagation();advance()});
   document.addEventListener('keydown',e=>{
-    if(open){e.stopImmediatePropagation();if((e.key==='g'||e.key==='G')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();closeIntro();dmStart();return}if([' ','Enter','Escape','ArrowRight'].includes(e.key)){e.preventDefault();closeIntro()}return}
+    const plain=!e.metaKey&&!e.ctrlKey&&!e.altKey;
+    if(mode!=='off'){e.stopImmediatePropagation();
+      if((e.key==='g'||e.key==='G')&&plain){e.preventDefault();closeIntro();dmStart();return}
+      if((e.key==='r'||e.key==='R')&&plain){e.preventDefault();location.reload();return}
+      if([' ','Enter','ArrowRight'].includes(e.key)){e.preventDefault();advance()}
+      else if(e.key==='Escape'){e.preventDefault();closeIntro()}
+      return}
     const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='SELECT'||tg.tagName==='TEXTAREA'))return;
-    if((e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!window.__demoOn){e.preventDefault();openIntro()}
+    // R: start over. Reloading resets the sample fleet (Truck 17 back on the list) and returns to the logo.
+    if((e.key==='r'||e.key==='R')&&plain&&!window.__demoOn){e.preventDefault();location.reload()}
   },true);
-  document.addEventListener('click',e=>{if(e.target.closest('[data-intro]')&&!window.__demoOn)openIntro()});
-  // The reader intro no longer plays on page load. Press R (or click a [data-intro] control) to show it.
+  document.addEventListener('click',e=>{if(e.target.closest('[data-intro]')&&!window.__demoOn)standby()});
+  // Every fresh load opens on the FleetSync logo and waits for Space.
+  standby();
 })();
 
 
