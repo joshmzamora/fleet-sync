@@ -10,19 +10,20 @@ This repository holds the pitch-day demo: a single static page (`index.html`) bu
 
 Open `index.html` in a browser, or serve the folder with any static host. There is no build step.
 
-- The app opens directly to the fleet overview.
-- Click **Pitch demo** or press **G** for the five-step, two-minute Truck 17 walkthrough.
-- Click **Reader concept** or press **R** to open the optional 3D hardware concept.
-- Starting the pitch demo resets its sample state; Finish leaves the sample work order visible until reload or the next run.
+- The app opens directly to the fleet overview, with no sidebar or presentation overlay.
+- Open **Truck 17** from the exception list to show its recent temperature alerts, reported repairs, and full service history.
+- Select **View diagnostics** to inspect its telemetry, campus trip map, and suggested maintenance actions. The map supports wheel zoom and drag panning.
+- Choose **In stock** or **Needs to be ordered** under part availability. Creating a work order updates the fleet queue in the current browser session.
+- Use **Export as CSV** in diagnostics or the map panel to download trip data.
 
 ## What's in the demo
 
 - Fleet overview, sorted by urgency.
-- Vehicle pages with trip-by-trip trends, repair history and service history.
+- Vehicle pages with trip-by-trip trends, a separate problem-focused repair history, and fuller preventive service and inspection records for trucks, vans, and carts.
 - Diagnostics: stacked signal charts, a zoomable UT Dallas campus map with trip replay, likely causes, and monitor-or-fix next steps.
 - Repair scheduling against each department's job calendar.
 
-All vehicle and trip data is sample data. Campus map data © OpenStreetMap contributors (ODbL).
+All vehicle, trip, repair, and service data is sample data. Campus map data © OpenStreetMap contributors (ODbL).
 
 The prototype is not connected to UT Dallas systems, does not include an installed reader, and does not send live telemetry, notifications, work orders or parts orders. Monitoring, work orders and repair scheduling only change the sample state in the open page.
 
