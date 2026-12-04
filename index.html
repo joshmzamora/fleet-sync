@@ -236,7 +236,7 @@ select{font:inherit;font-size:14.5px;border:1px solid #d0d5dd;border-radius:8px;
 .toast.show{display:block}
 #demo{position:fixed;inset:0;z-index:50;pointer-events:none}
 .dm-dim{position:absolute;inset:0;width:100%;height:100%}
-.dm-ring{position:fixed;border:3px solid #ffd23f;border-radius:12px;pointer-events:none;display:none}
+.dm-ring{position:fixed;border:2px solid #2585ba;border-radius:5px;pointer-events:none;display:none;box-shadow:0 0 0 2px rgba(255,255,255,.7)}
 .dm-card{position:fixed;width:440px;background:#fff;border-radius:12px;box-shadow:0 18px 50px rgba(8,18,28,.45);padding:18px 20px 16px;pointer-events:auto;z-index:55;left:20px;top:80px}
 .dm-card h3{font-size:19px;font-weight:600;margin:6px 0 4px}
 .dm-card p{color:var(--ink2);font-size:15px;line-height:1.5}
@@ -268,8 +268,8 @@ select{font:inherit;font-size:14.5px;border:1px solid #d0d5dd;border-radius:8px;
 .dv-live{width:10px;height:10px;border-radius:50%;background:#d92d20;box-shadow:0 0 0 0 rgba(217,45,32,.5);animation:dvlive 1.4s infinite}@keyframes dvlive{to{box-shadow:0 0 0 9px rgba(217,45,32,0)}}
 .dv-flow{stroke-dasharray:5 5;animation:dvflow .9s linear infinite}@keyframes dvflow{to{stroke-dashoffset:-10}}
 .dm-lines{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-.dm-lines line{stroke:#ffd23f;stroke-width:2.5}.dm-lines circle.dot{fill:#ffd23f;stroke:#101828;stroke-width:1.5}.dm-lines circle.ring{fill:none;stroke:#ffd23f;stroke-width:3}
-.dm-ann{position:fixed;background:#ffd23f;color:#101828;font-weight:600;font-size:15px;padding:7px 12px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);display:none}
+.dm-lines line{stroke:#2585ba;stroke-width:2}.dm-lines circle.dot{fill:#fff;stroke:#2585ba;stroke-width:2.5}.dm-lines circle.ring{fill:none;stroke:#2585ba;stroke-width:2}
+.dm-ann{position:fixed;background:#183b52;color:#fff;border:1px solid #518aa8;font-weight:600;font-size:14px;padding:7px 11px;border-radius:4px;box-shadow:0 6px 16px rgba(8,18,28,.24);white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);display:none}
 @media (prefers-reduced-motion:reduce){.dv-flow,.dv-live{animation:none}}
 /* reader intro */
 #intro{position:fixed;inset:0;z-index:120;background:radial-gradient(ellipse at 50% 46%,#173350 0%,#0b1a24 55%,#050b11 100%);color:#fff;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s;cursor:pointer;overflow:hidden}
@@ -361,6 +361,10 @@ tbody tr:nth-child(even) td{background:#f8fafb}.vrow:hover td{background:#eaf2f7
 }
 @media(min-width:1800px){
   body.pitch-demo .page{width:calc(100% - 600px);max-width:1800px;margin:0;padding:24px 28px 44px}
+  body.pitch-demo .fleet-register :is(th,td):nth-child(2),
+  body.pitch-demo .fleet-register :is(th,td):nth-child(6){display:none}
+  body.pitch-demo .fleet-register td{padding:15px 12px}
+  body.pitch-demo .fleet-register th:nth-child(5){width:32%}
 }
 
 </style>
@@ -682,7 +686,7 @@ function panelChart(id,tr,keys,v){
     tk.forEach(tv=>{g+=`<line x1="${L}" x2="${W-R}" y1="${Y(tv)}" y2="${Y(tv)}" stroke="#eef1f4"/><text class="axis" x="${L-8}" y="${Y(tv)+4}" text-anchor="end">${f1(tv,hi-lo<5?1:0)}</text>`});
     if(k==='coolant'&&v.kind!=='cart'&&215<hi&&215>lo)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(215)}" y2="${Y(215)}" stroke="#d92d20" stroke-dasharray="5 4"/><text class="axis" x="${W-R-4}" y="${Y(215)-4}" text-anchor="end" fill="#d92d20">Overheat warning, 215 °F</text>`;
     const ly=y0+(j===0&&tr.M.s>=1.5?28:15);
-    g+=`<text class="axt" x="${L+8}" y="${ly}" font-weight="600" fill="${S.c}">${S.n}</text><text class="axis" x="${L+8+S.n.length*7.1+6}" y="${ly}">${S.u.trim()||''}</text>`;
+    g+=`<text class="axt" x="${L+8}" y="${ly}" font-weight="600" fill="${S.c}">${S.n}${S.u.trim()?' ('+S.u.trim()+')':''}</text>`;
     g+=`<polyline fill="none" stroke="${S.c}" stroke-width="2" stroke-linejoin="round" points="${d.map((q,i)=>X(T[i]).toFixed(1)+','+Y(q).toFixed(1)).join(' ')}"/>`;
   });
   const xt=niceTicks(0,x1,7).filter(t=>t<=x1+.01);
@@ -899,7 +903,7 @@ function viewFleet(){
   const schH=sch.length?sch.map(v=>`<div class="qitem" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill sched">${v.sched.day}</span><small>${esc(v.sched.what)}</small></div>`).join(''):'<p class="sub">Nothing is scheduled.</p>';
   return `<div class="ph"><div><div class="eyebrow">Facilities operations / Fleet management</div><h1>Fleet overview</h1><p>About 100 licensed vehicles · 220 golf carts · one garage</p></div><div class="phr"><span class="chip"><i></i>Last sync ${syncLabel(SYNC_TIME)}</span><span class="chip">${fdate(TODAY)}</span></div></div>
   <div class="kpis-note">Fleet health · 320 units</div><div class="kpis">${tiles}</div>
-  <div class="grid"><div class="c8 card tablecard"><div class="chead"><div><h2>${f==='all'?'Vehicle register':f?STAT_NAME[f]+' vehicles':'Maintenance exceptions'}</h2><div class="sub" id="fleet-row-count">${fleetRowLabel(rows)}</div></div></div><div class="fleet-toolbar"><input id="fleet-search" aria-label="Search vehicles" placeholder="Search unit, model, plate or VIN" value="${esc(st.query)}"><select id="fleet-dept" aria-label="Filter department"><option value="">All departments</option>${[...new Set(FLEET.map(v=>v.dept))].sort().map(d=>`<option value="${esc(d)}" ${st.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn" data-filter="all" aria-pressed="${f==='all'}">${f==='all'?'Show exceptions':'All units'}</button><button class="btn" data-clear-fleet>Reset</button></div><div class="table-scroll"><table><thead><tr><th>Vehicle</th><th>Model</th><th>Department</th><th>Status</th><th>Issue</th><th>Last trip</th></tr></thead><tbody id="fleet-rows">${tbl}</tbody></table></div><div class="table-footer">${FLEET.length} detailed asset records available · fleet-wide status shown above</div></div>
+  <div class="grid"><div class="c8 card tablecard"><div class="chead"><div><h2>${f==='all'?'Vehicle register':f?STAT_NAME[f]+' vehicles':'Maintenance exceptions'}</h2><div class="sub" id="fleet-row-count">${fleetRowLabel(rows)}</div></div></div><div class="fleet-toolbar"><input id="fleet-search" aria-label="Search vehicles" placeholder="Search unit, model, plate or VIN" value="${esc(st.query)}"><select id="fleet-dept" aria-label="Filter department"><option value="">All departments</option>${[...new Set(FLEET.map(v=>v.dept))].sort().map(d=>`<option value="${esc(d)}" ${st.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn" data-filter="all" aria-pressed="${f==='all'}">${f==='all'?'Show exceptions':'All units'}</button><button class="btn" data-clear-fleet>Reset</button></div><div class="table-scroll"><table class="fleet-register"><thead><tr><th>Vehicle</th><th>Model</th><th>Department</th><th>Status</th><th>Issue</th><th>Last trip</th></tr></thead><tbody id="fleet-rows">${tbl}</tbody></table></div><div class="table-footer">${FLEET.length} detailed asset records available · fleet-wide status shown above</div></div>
   <div class="c4" style="display:flex;flex-direction:column;gap:20px"><div class="card" id="c-mon"><div class="chead"><h2 class="queue-head">Active monitoring <span class="queue-count">${mon.length}</span></h2></div>${monH}</div><div class="card" id="c-ord"><div class="chead"><h2 class="queue-head">Parts on order <span class="queue-count">${ords.length}</span></h2></div>${ordH}</div><div class="card"><div class="chead"><h2 class="queue-head">Garage schedule <span class="queue-count">${sch.length}</span></h2></div>${schH}</div></div></div>`}
 /* ---------- vehicle ---------- */
 function stateBox(v){const cfg=v.cfg,s=v.status;
@@ -1064,16 +1068,13 @@ const VIS={
 };
 function dmTip17(){const svg=document.querySelector('svg[data-hv^="p-"]');if(!svg)return;const h=HV[svg.dataset.hv],tr=TR17()[st.d.trip],M=tr.M,c=tr.S.coolant;let ip=0;tr.T.forEach((t,i)=>{if(t>=M.d1&&t<=M.d1+M.s&&c[i]>c[ip])ip=i});const o=h.at(ip),r=svg.getBoundingClientRect();svg.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,clientX:r.left+o.x/h.W*r.width,clientY:r.top+r.height*0.22}))}
 const DSTEPS=[
- {view:()=>go('fleet'),t:['tr[data-open="Truck 17"]'],vis:'before',title:'Start with the exception',text:'Truck 17 is flagged for repeated coolant-temperature alerts. The garage sees the issue early and knows which vehicle to inspect first.',
-  ann:[{sel:'tr[data-open="Truck 17"] .spill',text:'Needs attention',dx:0,dy:-44}]},
+ {view:()=>go('fleet'),t:['tr[data-open="Truck 17"]'],vis:'before',title:'Start with the exception',text:'Truck 17 is flagged for repeated coolant-temperature alerts. The garage sees the issue early and knows which vehicle to inspect first.'},
  {view:()=>go('detail','Truck 17'),t:['#c-trend','.grid .c4.card'],anchor:0,pos:['above','below','right','left'],vis:'legend',title:'Review the vehicle record',text:'Each dot is a trip. Red dots cross the 215°F alert threshold. The repair history gives the technician context before choosing a fix.',
   ann:[{rings:'#c-trend circle[fill="#d92d20"]'}]},
- {view:()=>go('diag','Truck 17'),t:['#sec-signals'],vis:'numbers',title:'Read the diagnostic evidence',text:'Coolant rises while Truck 17 is idling, then drops once it starts moving. That points to reduced cooling at idle; a technician checks the cause.',after:dmTip17,
-  ann:[{sel:'#sec-signals .diag-readings',text:'Trip telemetry · exact readings',dx:0,dy:-44}]},
+ {view:()=>go('diag','Truck 17'),t:['#sec-signals'],vis:'numbers',title:'Read the diagnostic evidence',text:'Coolant rises while Truck 17 is idling, then drops once it starts moving. That points to reduced cooling at idle; a technician checks the cause.',after:dmTip17},
  {view:()=>go('diag','Truck 17'),t:['.opt.b'],vis:'decide',title:'Choose the next action',text:'FleetSync suggests inspecting the cooling fan clutch. The technician selects the task and provider, then creates the work order.',
-  ann:[{sel:'.opt.b [data-fx="0"]',text:'Suggested repair',dx:0,dy:-46},{sel:'.opt.b [data-order]',text:'Click here',dx:120,dy:-12,at:'right'}]},
- {view:()=>go('fleet'),t:['#c-ord'],anchor:0,pos:['left','below'],vis:'journey',title:'Track the work order',text:'The work order now appears in the fleet queue with the expected part arrival date. Everyone can see what is waiting and what happens next.',
-  ann:[{sel:'#c-ord .qitem[data-open="Truck 17"] .spill',text:'Part on order',dx:-110,dy:-42,at:'left'}]}
+  ann:[{sel:'.opt.b [data-fx="0"]',text:'Suggested repair',dx:0,dy:-46},{sel:'.opt.b [data-order]',text:'Create work order',dx:130,dy:-12,at:'right'}]},
+ {view:()=>go('fleet'),t:['#c-ord'],anchor:0,pos:['left','below'],vis:'journey',title:'Track the work order',text:'The work order now appears in the fleet queue with the expected part arrival date. Everyone can see what is waiting and what happens next.'}
 ];
 const DEMO={on:false,i:0,actionDone:false};
 (function(){const d=document.createElement('div');d.id='demo';d.style.display='none';d.innerHTML='<svg class="dm-dim"></svg><div class="dm-rings"></div><svg class="dm-lines"></svg><div class="dm-anns"></div><div class="dm-card" role="dialog" aria-live="polite"><div class="dm-top"><span class="dm-step"></span><button class="dm-x" data-dm="exit">Exit (Esc)</button></div><h3></h3><p></p><div class="dm-vis"></div><div class="dm-nav"><button class="dm-b" data-dm="back" aria-label="Previous step"><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M11 3L5 9l6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="dm-dots"></div><button class="dm-b primary" data-dm="next" aria-label="Next step"><span class="dm-nl"></span><svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M7 3l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>';document.body.appendChild(d)})();
