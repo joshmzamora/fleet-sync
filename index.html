@@ -1414,9 +1414,9 @@ function buildRealTruck(T,car,root){
   const decal=(tex,w,h,x,y,s)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,transparent:true,roughness:0.4,depthWrite:false}));m.renderOrder=1;place(m,x,y,s,0.02)};
   const words=ctex(720,400,(k,W,H)=>{k.fillStyle='#fff';k.font='700 132px "IBM Plex Sans", Arial, sans-serif';k.textAlign='center';k.fillText('UT DALLAS',W/2,175);k.fillStyle='#f39a3a';k.font='600 62px "IBM Plex Sans", Arial, sans-serif';k.fillText('FACILITIES',W/2,280)});
   const num=ctex(300,240,(k,W,H)=>{k.fillStyle='#fff';k.font='700 180px "IBM Plex Sans", Arial, sans-serif';k.textAlign='center';k.fillText('17',W/2,185)});
-  // a door-logo slot: if the team adds assets/door-logo.png themselves, it goes on the rear doors and the lettering moves to the bed
+  // Official UT Dallas wordmark on the rear doors; the facilities lettering moves to the bed.
   const letter=(onDoor)=>[-1,1].forEach(s=>{if(onDoor){decal(words,1.65,0.92,-0.85,2.35,s);decal(num,0.75,0.6,-5.2,2.55,s)}else decal(words,1.4,0.78,-5.2,2.55,s)});
-  new T.TextureLoader().load('assets/door-logo.png',t=>{t.encoding=T.sRGBEncoding;const a=t.image.width/t.image.height,w=Math.min(1.6,1.1*a);[-1,1].forEach(s=>decal(t,w,w/a,-0.85,2.35,s));letter(false);refresh()},undefined,()=>{letter(true);refresh()});
+  new T.TextureLoader().load('assets/door-logo.svg',t=>{t.encoding=T.sRGBEncoding;const a=t.image.width/t.image.height,w=Math.min(1.6,1.1*a);[-1,1].forEach(s=>decal(t,w,w/a,-0.85,2.35,s));letter(false);refresh()},undefined,()=>{letter(true);refresh()});
   // ---- blank caps over the maker's emblems (grille, wheel centres, steering wheel): a plain piece in the surrounding colour
   const all=[];root.traverse(o=>{if(o.isMesh&&o.visible)all.push(o)});
   const capTex=ctex(128,128,(k,W,H)=>{k.fillStyle='#fff';k.beginPath();k.moveTo(24,0);k.arcTo(W,0,W,H,24);k.arcTo(W,H,0,H,24);k.arcTo(0,H,0,0,24);k.arcTo(0,0,W,0,24);k.fill()});
