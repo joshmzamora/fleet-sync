@@ -32,6 +32,8 @@ Team 10, UT Dallas Innovation and Entrepreneurship Scholars Program: Joshua Zamo
 
 ## Credits
 
+- `assets/door-logo.svg`: UT Dallas institutional wordmark from the [UT Dallas Brand Standards website](https://brand.utdallas.edu/graphics-visual-identity/institutional-marks/), shown in white on the green truck.
+
 - Truck: "2020 Chevrolet Silverado 1500 RST" by Outlaw Games, from Sketchfab (https://sketchfab.com/3d-models/2020-chevrolet-silverado-1500-rst-d4acf44cf9ea43f086038c9cd0e3bd0d), free for non-commercial use (check the model page for the exact terms). Compressed with glTF-Transform (meshopt) into `assets/truck.glb`; repainted, maker emblems covered or hidden, driver door animated.
 - `assets/meshopt_decoder.js`: meshoptimizer decoder by Arseny Kapoulkine, MIT License.
 - `assets/GLTFLoader.js`: three.js r128 (MIT).
