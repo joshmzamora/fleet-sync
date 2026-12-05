@@ -1197,12 +1197,12 @@ function makeReader(T,renderer){
   const HX=3.0,RX=-5.0,RY=-0.55,RZ=0.9;
   hub.position.x=HX;rdr.position.set(RX,RY,RZ);g.add(hub);g.add(rdr);
   const curve=new T.CatmullRomCurve3([new T.Vector3(RX+1.55,RY-0.3,RZ),new T.Vector3(RX+2.4,RY-0.55,RZ+0.35),new T.Vector3(-1.6,-0.75,1.2),new T.Vector3(-1.3,-0.5,-0.2),new T.Vector3(HX-HW/2-0.5,-0.1,-0.9)]);
-  g.add(new T.Mesh(new T.TubeGeometry(curve,64,0.085,12,false),new T.MeshPhysicalMaterial({color:0x0b0c0e,roughness:0.55,clearcoat:0.3})));
+  const kc=new T.Mesh(new T.TubeGeometry(curve,64,0.085,12,false),new T.MeshPhysicalMaterial({color:0x0b0c0e,roughness:0.55,clearcoat:0.3}));g.add(kc);
   const cm=curve.getPoint(0.45);
   // label anchors in kit space (hub parts offset by HX)
   const A={obd:[RX-2.0,RY-0.25,RZ],cab:[cm.x,cm.y,cm.z],sd:[HX-3.45,TOP+0.14,0.75],pwr:[HX-2.25,TOP+0.3,-1.45],
     cpu:[HX-0.85,TOP+0.13,0.05],mem:[HX+0.75,TOP+0.11,0.05],wifi:[HX+2.3,TOP+0.17,-1.25],gps:[HX+2.7,TOP+0.18,0.55]};
-  g.userData={lid,pcb,anchors:A,hubX:HX};
+  g.userData={lid,pcb,anchors:A,hubX:HX,hub,rdr,cable:kc,cableCount:kc.geometry.index.count};
   return g;
 }
 
@@ -1273,16 +1273,21 @@ function makeCar(T){
   const rbox=(w,h,d,r,m,x,y,z,rz)=>{const s=new T.Shape(),X=-w/2,Y=-h/2;s.moveTo(X+r,Y);s.lineTo(X+w-r,Y);s.quadraticCurveTo(X+w,Y,X+w,Y+r);s.lineTo(X+w,Y+h-r);s.quadraticCurveTo(X+w,Y+h,X+w-r,Y+h);s.lineTo(X+r,Y+h);s.quadraticCurveTo(X,Y+h,X,Y+h-r);s.lineTo(X,Y+r);s.quadraticCurveTo(X,Y,X+r,Y);
     const gg=new T.ExtrudeGeometry(s,{depth:d-0.1,bevelEnabled:true,bevelThickness:0.05,bevelSize:0.05,bevelSegments:3,curveSegments:8});gg.translate(0,0,-(d-0.1)/2);const o=new T.Mesh(gg,m);o.position.set(x,y,z);if(rz)o.rotation.z=rz;g.add(o);return o};
   bx(9.6,0.1,4.6,-0.5,1.05,0,inM);                                 // cab floor
-  rbox(1.0,0.75,4.5,0.2,inM,2.3,2.65,0);                            // dashboard
-  rbox(0.55,0.3,1.1,0.1,inM,1.9,3.02,-1.15);                        // instrument hood
-  rbox(0.6,0.6,1.5,0.1,inL,2.2,2.22,-1.55);                        // knee panel, driver side
-  rbox(0.7,0.95,0.85,0.12,inM,2.1,1.6,-0.15);                       // centre stack
+  const dashUp=new T.MeshStandardMaterial({color:0x22272c,roughness:0.75}),dashLo=new T.MeshStandardMaterial({color:0x5d656d,roughness:0.85}),seatD=new T.MeshStandardMaterial({color:0x2a2f34,roughness:0.95});
+  const prof=(pts,m,d)=>{const sh=new T.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));sh.closePath();const gg=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:0.05,bevelSize:0.04,bevelSegments:3,curveSegments:8});gg.translate(0,0,-d/2);const o=new T.Mesh(gg,m);g.add(o);return o};
+  prof([[2.85,2.55],[2.85,3.0],[2.62,3.04],[2.0,3.1],[1.8,3.05],[1.71,2.92],[1.71,2.55]],dashUp,4.4);            // upper dash
+  prof([[1.71,2.55],[1.73,2.42],[1.86,2.12],[2.06,1.96],[2.45,1.92],[2.85,1.92],[2.85,2.55]],dashLo,4.4);        // lower dash / knee panel
+  rbox(0.38,0.1,1.02,0.04,dashUp,1.8,3.13,-1.15);                    // gauge brow
+  rbox(0.7,0.8,0.85,0.12,dashLo,2.15,1.55,-0.15);                    // centre stack
   rbox(2.6,0.35,0.7,0.1,inM,0.55,1.45,-0.15);                       // console
   const col=new T.Mesh(new T.CylinderGeometry(0.09,0.12,0.85,16),inM);col.position.set(1.85,2.6,-1.15);col.rotation.z=1.15;g.add(col);
   const wh=new T.Group();wh.add(new T.Mesh(new T.TorusGeometry(0.52,0.07,14,48),new T.MeshStandardMaterial({color:0x1e2328,roughness:0.6})));
   wh.add(new T.Mesh(new T.CylinderGeometry(0.17,0.17,0.12,24).rotateX(Math.PI/2),inM));[0,2.2,-2.2].forEach(a=>{const sp=new T.Mesh(new T.BoxGeometry(0.06,0.42,0.05),inM);sp.rotation.z=a;sp.translateY(-0.2);wh.add(sp)});
   wh.position.set(1.42,2.72,-1.15);wh.rotation.y=Math.PI/2;wh.rotation.x=0;wh.rotateX(-0.45);g.add(wh);
-  [[-1.15],[0.95]].forEach(([z])=>{rbox(1.3,0.42,1.05,0.15,seatM,0.25,1.45,z);rbox(0.38,1.95,1.05,0.15,seatM,-0.6,2.55,z,0.14);rbox(0.3,0.45,0.7,0.12,seatM,-0.8,3.8,z,0.14)});
+  const seat=(x,z,w)=>{rbox(1.3,0.34,w,0.14,seatM,x,1.42,z);[-1,1].forEach(q=>rbox(1.22,0.16,0.17,0.07,seatD,x,1.62,z+q*(w/2-0.07)));
+    rbox(0.34,1.85,w,0.14,seatM,x-0.85,2.5,z,0.14);[-1,1].forEach(q=>rbox(0.3,1.55,0.17,0.07,seatD,x-0.76,2.45,z+q*(w/2-0.07),0.14));
+    rbox(0.26,0.4,0.62,0.1,seatM,x-1.08,3.86,z,0.14);[-0.18,0.18].forEach(dz=>{const p=new T.Mesh(new T.CylinderGeometry(0.02,0.02,0.26,8),chrome);p.position.set(x-1.01,3.56,z+dz);p.rotation.z=0.14;g.add(p)})};
+  seat(0.25,-1.15,1.05);seat(0.25,0.95,1.05);
   rbox(1.0,0.42,3.8,0.15,seatM,-1.95,1.45,0);rbox(0.36,1.85,3.8,0.15,seatM,-2.6,2.5,0,0.1);
   bx(0.34,0.5,0.15,2.25,1.35,-1.4,new T.MeshStandardMaterial({color:0x2a2f35,roughness:0.6}),0,-0.55);bx(0.22,0.6,0.12,2.25,1.4,-0.92,new T.MeshStandardMaterial({color:0x2a2f35,roughness:0.6}),0,-0.55);
 
@@ -1316,15 +1321,15 @@ function makeCar(T){
       for(let i=0;i<=10;i++){const a=Math.PI*0.75+i*Math.PI*1.5/10;k.lineWidth=i%5?2:4;k.beginPath();k.moveTo(cx+Math.cos(a)*92,cy+Math.sin(a)*92);k.lineTo(cx+Math.cos(a)*104,cy+Math.sin(a)*104);k.stroke()}
       const a=Math.PI*(j?1.25:1.05);k.strokeStyle='#e87500';k.lineWidth=6;k.beginPath();k.moveTo(cx,cy);k.lineTo(cx+Math.cos(a)*86,cy+Math.sin(a)*86);k.stroke();k.fillStyle='#e87500';k.beginPath();k.arc(cx,cy,9,0,7);k.fill()});
     k.fillStyle='#9aa4ad';k.font='600 26px "IBM Plex Mono", monospace';k.textAlign='center';k.fillText('MPH',140,245);k.fillText('RPM',372,245)});
-  const gp=new T.Mesh(new T.PlaneGeometry(0.8,0.5),new T.MeshStandardMaterial({map:gTex,emissive:0xffffff,emissiveMap:gTex,emissiveIntensity:0.35,roughness:0.3}));gp.position.set(1.64,2.86,-1.15);gp.rotation.y=-Math.PI/2;g.add(gp);
+  const gp=new T.Mesh(new T.PlaneGeometry(0.8,0.5),new T.MeshStandardMaterial({map:gTex,emissive:0xffffff,emissiveMap:gTex,emissiveIntensity:0.35,roughness:0.3}));gp.position.set(1.685,2.83,-1.15);gp.rotation.y=-Math.PI/2;g.add(gp);
   const sTex=ctex(400,300,(k,W,H)=>{k.fillStyle='#0b1622';k.fillRect(0,0,W,H);k.strokeStyle='#2a4a66';k.lineWidth=3;for(let i=0;i<9;i++){k.beginPath();k.moveTo(0,40+i*30);k.lineTo(W,20+i*34);k.stroke()}
     k.strokeStyle='#e87500';k.lineWidth=7;k.beginPath();k.moveTo(60,260);k.quadraticCurveTo(200,160,340,70);k.stroke();k.fillStyle='#ffffff';k.beginPath();k.arc(340,70,10,0,7);k.fill();
     k.fillStyle='#14202b';k.fillRect(0,0,W,46);k.fillStyle='#cfd8e0';k.font='600 24px "IBM Plex Sans", Arial';k.fillText('10:25',16,31)});
-  const sp2=new T.Mesh(new T.PlaneGeometry(0.62,0.44),new T.MeshStandardMaterial({map:sTex,emissive:0xffffff,emissiveMap:sTex,emissiveIntensity:0.45,roughness:0.25}));sp2.position.set(1.77,2.62,-0.15);sp2.rotation.y=-Math.PI/2;sp2.rotateX(-0.12);g.add(sp2);
+  const sp2=new T.Mesh(new T.PlaneGeometry(0.62,0.44),new T.MeshStandardMaterial({map:sTex,emissive:0xffffff,emissiveMap:sTex,emissiveIntensity:0.45,roughness:0.25}));sp2.position.set(1.69,2.72,-0.15);sp2.rotation.y=-Math.PI/2;sp2.rotateX(-0.12);g.add(sp2);
   const ventM=new T.MeshStandardMaterial({color:0x15181b,roughness:0.6});
-  [[-1.85,0.42],[-0.55,0.3],[0.25,0.3],[1.75,0.42]].forEach(([z,w])=>{bx(0.03,0.16,w,1.76,2.62,z,ventM);for(let i=0;i<3;i++)bx(0.035,0.012,w-0.04,1.755,2.57+i*0.05,z,inL)});
-  [-0.35,-0.15,0.05].forEach(z=>{const kn=new T.Mesh(new T.CylinderGeometry(0.05,0.05,0.05,20),inL);kn.rotation.z=Math.PI/2;kn.position.set(1.74,2.2,z);g.add(kn)});
-  bx(0.012,0.34,0.95,1.752,2.38,1.0,armM);
+  [[-1.85,0.42],[-0.55,0.3],[0.25,0.3],[1.75,0.42]].forEach(([z,w])=>{bx(0.03,0.16,w,1.69,2.74,z,ventM);for(let i=0;i<3;i++)bx(0.035,0.012,w-0.04,1.685,2.69+i*0.05,z,inL)});
+  [-0.35,-0.15,0.05].forEach(z=>{const kn=new T.Mesh(new T.CylinderGeometry(0.05,0.05,0.05,20),inL);kn.rotation.z=Math.PI/2;kn.position.set(1.81,2.24,z);g.add(kn)});
+  bx(0.012,0.28,0.95,1.75,2.33,1.0,armM);
   [[-1.0],[1.0]].forEach(([z])=>bx(0.9,0.05,1.0,0.6,4.33,z,new T.MeshStandardMaterial({color:0xb4b9be,roughness:0.9}),0,0.25));
   bx(0.05,0.13,0.45,1.0,4.18,0,inM);bx(0.04,0.2,0.04,1.02,4.32,0,inM);
   [[-1.15],[0.95]].forEach(([z])=>bx(1.4,0.02,0.95,1.6,1.11,z,new T.MeshStandardMaterial({color:0x16191c,roughness:1})));
@@ -1332,22 +1337,22 @@ function makeCar(T){
   [0.55,0.3].forEach(x=>{const cup=new T.Mesh(new T.CylinderGeometry(0.08,0.08,0.03,20),new T.MeshStandardMaterial({color:0x111417}));cup.position.set(x,1.65,-0.15);g.add(cup)});
   [[0.17],[-0.17]].forEach(([dz])=>{const st=new T.Mesh(new T.CylinderGeometry(0.018,0.018,0.32,8),armM);st.rotation.x=Math.PI/2;st.position.set(1.62,2.66,-1.15+dz*1.6);g.add(st)});
   g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[-0.62,3.95,-2.05],[-0.35,3.0,-1.6],[0.1,2.05,-0.75]].map(p=>new T.Vector3(...p))),24,0.03,6,false),new T.MeshStandardMaterial({color:0x2a2f34,roughness:0.8})));
-  // ---- FleetSync: reader in the OBD-II port, hub on the dash
-  const dk=new T.MeshPhysicalMaterial({color:0x0b0d10,roughness:0.5,clearcoat:0.3}),glow=new T.MeshStandardMaterial({color:0xe8740c,emissive:0xe8740c,emissiveIntensity:2});
-  const rd=new T.Group();rd.add(new T.Mesh(new T.BoxGeometry(0.34,0.22,0.3),dk));const rl=new T.Mesh(new T.SphereGeometry(0.02,12,12),glow);rl.position.set(-0.175,0.04,0);rd.add(rl);
-  rd.position.set(2.05,1.83,-1.62);g.add(rd);
-  const port=bx(0.08,0.12,0.26,2.24,1.86,-1.62,new T.MeshStandardMaterial({color:0x111,roughness:0.7}));
-  const hb=new T.Group();hb.add(new T.Mesh(new T.BoxGeometry(0.66,0.15,0.46),dk));const hl=new T.Mesh(new T.SphereGeometry(0.022,12,12),glow);hl.position.set(-0.26,0.08,-0.17);hb.add(hl);
-  hb.position.set(2.2,3.17,-0.4);g.add(hb);
-  const path=new T.CatmullRomCurve3([[2.22,1.83,-1.62],[2.3,1.8,-2.05],[2.32,2.2,-2.33],[2.38,2.75,-2.36],[2.42,3.1,-2.2],[2.4,3.13,-1.6],[2.35,3.13,-1.0],[2.32,3.15,-0.66]].map(p=>new T.Vector3(...p)));
-  const cg=new T.TubeGeometry(path,90,0.028,8,false),cable=new T.Mesh(cg,new T.MeshStandardMaterial({color:0xe8740c,emissive:0xe8740c,emissiveIntensity:0.6,roughness:0.45}));cg.setDrawRange(0,0);g.add(cable);
+  const trimL=new T.MeshStandardMaterial({color:0x7d848b,roughness:0.9});
+  [-1,1].forEach(q=>{g.add(new T.Mesh(new T.TubeGeometry(new T.LineCurve3(new T.Vector3(2.52,3.12,q*(W-0.2)),new T.Vector3(1.0,4.36,q*(W-0.2))),4,0.055,8,false),trimL));bx(0.2,2.9,0.08,-0.6,2.85,q*(W-0.08),trimL)});
+  rbox(0.55,0.08,0.7,0.03,inL,0.55,4.37,0);
+  // ---- FleetSync: the real reader + trip hub models are placed here at run time (see place below)
+  bx(0.1,0.08,0.28,2.25,1.88,-1.62,new T.MeshStandardMaterial({color:0x101214,roughness:0.7}));     // OBD-II port under the dash
+  const path=new T.CatmullRomCurve3([[1.945,1.815,-1.62],[1.93,1.77,-1.95],[2.1,1.88,-2.34],[2.3,2.4,-2.37],[2.4,2.95,-2.34],[2.45,3.15,-2.1],[2.5,3.16,-1.2],[2.56,3.17,-0.55],[2.6,3.19,-0.34]].map(p=>new T.Vector3(...p)));
+  const cg=new T.TubeGeometry(path,110,0.026,8,false),cable=new T.Mesh(cg,new T.MeshStandardMaterial({color:0xe8740c,emissive:0xe8740c,emissiveIntensity:0.6,roughness:0.45}));cg.setDrawRange(0,0);g.add(cable);
   const ring=r=>{const m=new T.Mesh(new T.RingGeometry(r*0.8,r,48),new T.MeshBasicMaterial({color:0xe8740c,transparent:true,opacity:0,side:T.DoubleSide,depthTest:false}));m.renderOrder=6;g.add(m);return m};
-  const r1=ring(0.24),r2=ring(0.3);r1.position.copy(rd.position);r2.position.copy(hb.position);
-  g.userData={rd,hb,cable,cableCount:cg.index.count,r1,r2,anchors:{reader:[2.05,1.83,-1.62],hub:[2.2,3.25,-0.4]}};
+  const r1=ring(0.26),r2=ring(0.42);r1.position.set(2.06,1.84,-1.62);r2.position.set(2.25,3.2,-0.4);
+  const SC=0.085;   // components shown ~3x life size so the room can see them
+  g.userData={cable,cableCount:cg.index.count,r1,r2,place:{hub:{p:[2.25,3.2,-0.4],ry:Math.PI,s:SC},rdr:{p:[2.06,1.84,-1.62],ry:Math.PI/2,s:SC}},anchors:{reader:[2.06,1.84,-1.62],hub:[2.25,3.32,-0.4]}};
   // colours above are written as sRGB hex; this three.js build treats hex as linear, so convert once per material
   const seen=new Set();g.traverse(o=>{const ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(m=>{if(seen.has(m))return;seen.add(m);
     if(m.color)m.color.convertSRGBToLinear();if(m.emissive)m.emissive.convertSRGBToLinear();
     if(m.isMeshStandardMaterial&&!m.transparent)m.envMapIntensity=m===paint?0.45:0.5})});
+  g.userData.mats=[...seen].filter(m=>m!==r1.material&&m!==r2.material).map(m=>({m,t:m.transparent,o:m.opacity,dw:m.depthWrite}));g.userData.alpha=1;
   g.position.y=-1.42;
   return g;
 }
@@ -1369,7 +1374,7 @@ function readerStage(T,renderer,opts){
 }
 /* ---------- opening: FleetSync logo on standby; Space plays the hardware, Space again opens the dashboard ---------- */
 (function(){
-  const CAR=7.0,TEND=CAR+11.4;   // 0-7 s: where it goes in the truck; then the hardware close-up; holds still at TEND
+  const FADE=7.0,FLY=8.8,TK0=4.4,TEND=FLY+(11.4-TK0);   // 0-6 s truck · 6-7 truck fades, parts stay · 7-8.8 parts glide into the close-up · then the close-up from its 4.4 s mark   // 0-7 s: where it goes in the truck; then the hardware close-up; holds still at TEND
   const CARL=[['reader','The reader plugs in here','Under the steering wheel, by the pedals. Every car and truck since 1996 has this port.'],['hub','The trip hub sits on the dashboard','A thin cable runs up the side of the dash. Nothing to rewire.']];
   const PARTS=[['obd','OBD-II reader','l'],['cab','Power + data cable','l'],['sd','microSD · stores every trip','l'],['pwr','Power: truck 12 V → 5 V','l'],
     ['cpu','Quad-core ARM processor','r'],['mem','1 GB memory','r'],['wifi','Wi-Fi · uploads on campus','r'],['gps','GPS · where it stopped','r']];
@@ -1390,6 +1395,7 @@ function readerStage(T,renderer,opts){
       r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.setClearColor(0,0);
       const stg=readerStage(T,r,{shadow:0.38});const cam=new T.PerspectiveCamera(30,1,0.1,200);
       const car=makeCar(T);stg.scene.add(car);car.visible=false;
+      {const ku=stg.reader.userData;ku.rest={};['hub','rdr'].forEach(k=>{const o=ku[k];ku.rest[k]={p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()}})}
       // daylight for the truck scene: light environment + neutral lights; the hardware close-up keeps its studio look
       const le=new T.Scene();le.add(new T.Mesh(new T.BoxGeometry(40,40,40),new T.MeshBasicMaterial({color:0xc9d0d7,side:T.BackSide})));
       [[0,18,0,30,30,0xffffff],[0,4,-18,30,10,0xf6f8fa],[18,6,0,20,10,0xffffff]].forEach(([x,y,z,w,h,c])=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);le.add(m)});
@@ -1413,9 +1419,10 @@ function readerStage(T,renderer,opts){
     if(mode==='off'||mode==='stand'||!R)return;raf=requestAnimationFrame(frame);
     let t=window.__introHold!=null?window.__introHold:(now-t0)/1000;if(t>=TEND){t=TEND;if(mode==='play'){mode='done';act.textContent='Dashboard'}}
     if(!el.classList.contains('gl'))el.classList.add('gl');
-    const fo=t<6.4?0:t<7.0?(t-6.4)/0.6:t<7.6?1-(t-7.0)/0.6:0;fade.style.opacity=fo.toFixed(3);
-    if(t<CAR){carFrame(t);return}
-    R.car.visible=false;R.st.reader.visible=true;R.st.setLook(false);ccl.forEach(c=>c.classList.remove('on'));t-=CAR;
+    fade.style.opacity=0;
+    if(t<FADE){carFrame(t);return}
+    if(t<FLY){flyFrame(t);return}
+    R.car.visible=false;R.st.reader.visible=true;R.st.setLook(false);ccl.forEach(c=>c.classList.remove('on'));restKit();t=TK0+(t-FLY);R.st.shadow.material.opacity=1;
     pose(t);R.r.render(R.st.scene,R.cam);
     const kit=R.st.reader,u=kit.userData,W=innerWidth,H=innerHeight,vis={l:[],r:[]};let lines='';
     kit.updateMatrixWorld();
@@ -1433,19 +1440,53 @@ function readerStage(T,renderer,opts){
     svg.innerHTML=lines;
   }
   const V=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
-  const CK=[[0,[11.6,7.2,-15.8],[0,2.4,0]],[1.6,[10.2,6.6,-14.2],[0.2,2.4,0]],[3.0,[-0.9,2.55,-6.2],[2.0,1.95,-1.45]],[4.6,[-0.8,2.7,-6.0],[2.0,2.15,-1.3]],[5.6,[-0.5,4.1,-5.3],[2.15,3.05,-0.45]],[6.2,[-0.45,4.1,-5.2],[2.15,3.08,-0.42]],[7.0,[1.25,3.6,-1.9],[2.2,3.2,-0.4]]];
+  const CK=[[0,[11.6,7.2,-15.8],[0,2.4,0]],[1.6,[10.2,6.6,-14.2],[0.2,2.4,0]],[3.0,[-0.9,2.55,-6.2],[2.0,1.95,-1.45]],[4.4,[-0.8,2.7,-6.0],[2.0,2.15,-1.3]],[5.3,[-0.5,4.1,-5.3],[2.2,3.1,-0.45]],[6.0,[-0.45,4.1,-5.2],[2.2,3.12,-0.42]],[7.0,[-0.6,3.6,-5.4],[2.15,2.5,-1.0]]];
+  let TMP=null;const tm=()=>{if(!TMP){const T=window.THREE;TMP={A:new T.Matrix4(),B:new T.Matrix4(),C:new T.Matrix4(),D:new T.Matrix4(),inv:new T.Matrix4(),p:new T.Vector3(),q:new T.Quaternion(),s:new T.Vector3(),p2:new T.Vector3(),q2:new T.Quaternion(),s2:new T.Vector3(),e:new T.Euler(),v:new T.Vector3(),cp:new T.Vector3(),cq:new T.Quaternion(),o:new T.PerspectiveCamera()}}return TMP};
+  function carWorld(pl,out){const M=tm();R.car.updateMatrixWorld();M.q.setFromEuler(M.e.set(0,pl.ry,0));out.compose(M.v.set(pl.p[0],pl.p[1],pl.p[2]),M.q,M.s.setScalar(pl.s));return out.premultiply(R.car.matrixWorld)}
+  function restWorld(r,out){const kit=R.st.reader;kit.updateMatrixWorld();return out.compose(r.p,r.q,r.s).premultiply(kit.matrixWorld)}
+  function setWorld(o,Mw){const M=tm(),kit=R.st.reader;kit.updateMatrixWorld();M.inv.copy(kit.matrixWorld).invert();M.C.multiplyMatrices(M.inv,Mw);M.C.decompose(o.position,o.quaternion,o.scale)}
+  function lerpWorld(A,B,k,out){const M=tm();A.decompose(M.p,M.q,M.s);B.decompose(M.p2,M.q2,M.s2);M.p.lerp(M.p2,k);M.q.slerp(M.q2,k);M.s.lerp(M.s2,k);return out.compose(M.p,M.q,M.s)}
+  function carAlpha(a){const u=R.car.userData;if(Math.abs(a-u.alpha)<1e-4)return;const fading=a<0.999;
+    u.mats.forEach(x=>{const want=fading?true:x.t;if(x.m.transparent!==want){x.m.transparent=want;x.m.needsUpdate=true}x.m.opacity=x.o*(fading?a:1);x.m.depthWrite=fading?false:x.dw});u.alpha=a}
+  function restKit(){const ku=R.st.reader.userData;['hub','rdr'].forEach(k=>{const r=ku.rest[k],o=ku[k];o.position.copy(r.p);o.quaternion.copy(r.q);o.scale.copy(r.s)});ku.cable.visible=true;ku.cable.geometry.setDrawRange(0,Infinity)}
+  function flyFrame(t){
+    const W=innerWidth,H=innerHeight,kit=R.st.reader,ku=kit.userData,u=R.car.userData,M=tm(),k=ease((t-FADE)/(FLY-FADE));
+    R.car.visible=false;R.st.setLook(false);ccl.forEach(c=>c.classList.remove('on'));cls.forEach(c=>c.classList.remove('on'));svg.innerHTML='';
+    // where the camera ended the truck scene
+    const L=CK[CK.length-1],oy=R.car.position.y;M.o.position.set(L[1][0],L[1][1]+oy,L[1][2]);M.o.lookAt(L[2][0],L[2][1]+oy,L[2][2]);M.cp.copy(M.o.position);M.cq.copy(M.o.quaternion);
+    // where the close-up wants everything at its TK0 mark
+    restKit();ku.cable.visible=false;pose(TK0);kit.updateMatrixWorld();
+    const ch=carWorld(u.place.hub,M.A),cr=carWorld(u.place.rdr,M.B),eh=restWorld(ku.rest.hub,M.C),er=restWorld(ku.rest.rdr,M.D);
+    setWorld(ku.hub,lerpWorld(ch,eh,k,M.A));setWorld(ku.rdr,lerpWorld(cr,er,k,M.B));
+    const c2=ease((k-0.55)/0.45);if(c2>0){ku.cable.visible=true;ku.cable.geometry.setDrawRange(0,Math.floor(ku.cableCount*c2/3)*3)}
+    // camera orbits the parts while they grow: blend the viewing direction on a sphere (the truck shot looks from the side,
+    // the close-up from the front), scale the distance with the parts, and keep aiming between them so they stay framed
+    const T=window.THREE,cen=m=>new T.Vector3().setFromMatrixPosition(m),c0=cen(ch).add(cen(cr)).multiplyScalar(0.5),c1=cen(eh).add(cen(er)).multiplyScalar(0.5);
+    const s0=u.place.hub.s,sk=s0+(1-s0)*k,ck=c0.clone().lerp(c1,k);
+    const o0=M.cp.clone().sub(c0).multiplyScalar(1/s0),o1=R.cam.position.clone().sub(c1),l0=o0.length(),l1=o1.length();
+    const qd=new T.Quaternion().setFromUnitVectors(o0.clone().normalize(),o1.clone().normalize()),dir=o0.clone().normalize().applyQuaternion(new T.Quaternion().slerp(qd,k));
+    const zt=ease((TK0-3.2)/2.6),lookEnd=new T.Vector3(0,0.1-0.8*zt,0.4*zt),lookStart=new T.Vector3(L[2][0],L[2][1]+oy,L[2][2]);
+    R.cam.position.copy(ck).add(dir.multiplyScalar((l0+(l1-l0)*k)*sk));
+    const lt=lookStart.lerp(lookEnd,k).lerp(ck,Math.sin(k*Math.PI)*0.6);R.cam.lookAt(lt);
+    R.st.shadow.material.opacity=k<0.6?0:(k-0.6)/0.4;
+    R.r.render(R.st.scene,R.cam);
+  }
   function carFrame(t){
-    const car=R.car,u=car.userData,W=innerWidth,H=innerHeight;car.visible=true;R.st.reader.visible=false;R.st.setLook(true);
+    const car=R.car,u=car.userData,W=innerWidth,H=innerHeight;car.visible=true;R.st.setLook(true);R.st.shadow.material.opacity=1;
     cls.forEach(c=>c.classList.remove('on'));
     let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const A=CK[i],B=CK[i+1],k=ease((t-A[0])/(B[0]-A[0]));
     const f=Math.max(1,(16/9)/(W/H)),oy=car.position.y,p=V(A[1],B[1],k),l=V(A[2],B[2],k);p[1]+=oy;l[1]+=oy;   // keyframes are in truck coordinates
     R.cam.position.set(l[0]+(p[0]-l[0])*(t<3?f:1),l[1]+(p[1]-l[1])*(t<3?f:1),l[2]+(p[2]-l[2])*(t<3?f:1));R.cam.lookAt(l[0],l[1],l[2]);
     const c=ease((t-3.4)/1.3);u.cable.geometry.setDrawRange(0,Math.floor(u.cableCount*c/3)*3);
+    // real reader + hub sit in the truck; the truck fades away from 6 s
+    const kit=R.st.reader,ku=kit.userData;kit.visible=true;kit.position.set(0,0,0);kit.rotation.set(0,0,0);kit.updateMatrixWorld();ku.lid.position.set(0,0,0);ku.lid.rotation.set(0,0,0);ku.cable.visible=false;
+    setWorld(ku.hub,carWorld(u.place.hub,tm().A));setWorld(ku.rdr,carWorld(u.place.rdr,tm().B));
+    carAlpha(t<6?1:1-ease((t-6)/0.8));
     const pulse=x=>{const q=(x*1.4)%1;return[1+q*0.9,(1-q)*0.9]};
-    [[u.r1,2.7,5.0],[u.r2,4.6,6.5]].forEach(([r,a,b])=>{const on=t>a&&t<b;if(!on){r.material.opacity=0;return}const[sc,op]=pulse(t-a);r.scale.setScalar(sc);r.material.opacity=0.75*op*Math.min(1,(t-a)*3);r.quaternion.copy(R.cam.quaternion)});
+    [[u.r1,2.7,4.5],[u.r2,4.6,6.0]].forEach(([r,a,b])=>{const on=t>a&&t<b;if(!on){r.material.opacity=0;return}const[sc,op]=pulse(t-a);r.scale.setScalar(sc);r.material.opacity=0.75*op*Math.min(1,(t-a)*3);r.quaternion.copy(R.cam.quaternion)});
     R.r.render(R.st.scene,R.cam);
     car.updateMatrixWorld();let lines='';
-    CARL.forEach((cl,j)=>{const on=(j===0?t>2.9:t>4.75)&&t<6.3,d=ccl[j];d.classList.toggle('on',on);if(!on)return;
+    CARL.forEach((cl,j)=>{const on=(j===0?t>2.9:t>4.75)&&t<6.0,d=ccl[j];d.classList.toggle('on',on);if(!on)return;
       const a=u.anchors[cl[0]];R.v.set(a[0],a[1],a[2]);car.localToWorld(R.v);R.v.project(R.cam);const ax=(R.v.x+1)/2*W,ay=(1-R.v.y)/2*H;
       const dw=d.offsetWidth,dh=d.offsetHeight;let lx,ly;
       if(j===0){lx=Math.max(W*0.04,ax-dw-W*0.1);ly=Math.min(H*0.86-dh,ay+H*0.08)}else{lx=Math.min(W*0.96-dw,ax+W*0.08);ly=Math.max(H*0.08,ay-dh-H*0.1)}
