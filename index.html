@@ -365,6 +365,70 @@ tbody tr:nth-child(even) td{background:#f8fafb}.vrow:hover td{background:#eaf2f7
   body.pitch-demo .fleet-register td{padding:15px 12px}
   body.pitch-demo .fleet-register th:nth-child(5){width:32%}
 }
+
+/* ---------- Product polish layer (visual only: no structure changes, so every guided-demo target stays put) ---------- */
+:root{--bg:#eef1f4;--line:#d9e0e6;--line2:#e7ecf0;--sunken:#f5f7f9;--r:10px;
+  --sh1:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);--sh2:0 4px 12px rgba(16,24,40,.08),0 1px 3px rgba(16,24,40,.06)}
+body{background:var(--bg);letter-spacing:-.005em}
+.appbar{height:62px;background:linear-gradient(180deg,#152733,#122029);border-bottom:2px solid #d47725;box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.brand{font-size:19px}.crumbs button{border-radius:6px;transition:background .15s,color .15s}
+.demo-source{border-radius:999px;border-color:#4f6470;padding:4px 10px}.avatar{border-radius:50%;background:#2e4555;box-shadow:0 0 0 2px rgba(255,255,255,.08)}
+.page{padding:26px 30px 48px}
+.ph h1{font-size:30px;letter-spacing:-.7px}.eyebrow{color:#6b7c89;letter-spacing:.14em}
+.chip{border-radius:999px;padding:6px 12px;border-color:var(--line);box-shadow:var(--sh1)}
+/* surfaces */
+.card,.vh,.opt,.mapcard{border-radius:var(--r);border-color:var(--line);box-shadow:var(--sh1)}
+.card h2{font-size:17.5px;font-weight:600;letter-spacing:-.25px}
+.tag,.state,.callout,.feat,.win,.day,.kv div,.mappanel .facts,.diag-readings{border-radius:8px}
+.menu{border-radius:10px;box-shadow:0 12px 32px rgba(16,24,40,.16)}.menu button{border-radius:6px}
+/* status tiles: separate cards with a slim status edge */
+.kpis{gap:12px;border:0;background:none;overflow:visible;border-radius:0}
+.stile{border:1px solid var(--line);border-top:3px solid var(--dot);border-radius:var(--r);box-shadow:var(--sh1);background:var(--surface);transition:transform .18s ease,box-shadow .18s ease,background .18s}
+.stile:hover{background:var(--surface);box-shadow:var(--sh2);transform:translateY(-1px)}
+.stile[aria-pressed="true"]{background:var(--blue-t);box-shadow:0 0 0 2px var(--blue),var(--sh1)}
+.stile .l{font-size:13.5px;color:#4a5d6a}.stile .n{font-size:40px;font-weight:600;letter-spacing:-1.2px}.stile .s{color:#6b7c89}
+.stats{gap:12px;border:0;background:none;overflow:visible}
+.stat{border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh1);background:var(--surface)}
+.stat:last-child,.stat:nth-child(2){border-right:1px solid var(--line)}
+/* table */
+.tablecard{border-radius:var(--r)}
+th{background:#f6f8fa;color:#5b6d79;border-bottom:1px solid var(--line);font-size:11.5px;letter-spacing:.07em}
+tbody tr:nth-child(even) td{background:transparent}
+td{border-bottom:1px solid var(--line2);transition:background .12s}
+.vrow:hover td,.vrow:focus-within td{background:#f2f7fb}
+.unit-link{font-weight:600}
+.spill{border-radius:999px;padding:3px 10px 3px 8px;font-weight:600}
+.fleet-toolbar input,.fleet-toolbar select{border-radius:8px;border-color:#c9d3db;transition:border-color .15s,box-shadow .15s}
+.fleet-toolbar input:focus,.fleet-toolbar select:focus,select:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,93,138,.15)}
+.queue-count,.repair-count{border-radius:999px;padding:1px 8px}
+.qitem{border-radius:8px;margin:0 -10px;padding:12px 10px;transition:background .15s}
+.progress{height:5px;border-radius:999px}.progress i{border-radius:999px}
+/* controls */
+.btn{border-radius:8px;border-color:#c9d3db;height:40px;box-shadow:0 1px 2px rgba(16,24,40,.05);transition:background .15s,box-shadow .15s,border-color .15s,transform .1s}
+.btn:hover{border-color:#b3c0ca}.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--blue);box-shadow:0 1px 2px rgba(16,24,40,.12),inset 0 1px 0 rgba(255,255,255,.1)}.btn.primary:hover{background:var(--blue-d);box-shadow:0 4px 10px rgba(20,93,138,.25)}
+select{border-radius:8px;border-color:#c9d3db}
+.seg{border-radius:8px;border-color:#c9d3db;box-shadow:0 1px 2px rgba(16,24,40,.04)}.seg button{transition:background .15s,color .15s}.seg button[aria-pressed="true"]{background:#1f3442}
+.tg2{border-radius:999px;padding:7px 12px;transition:border-color .15s,background .15s}.tg2[aria-pressed="true"]{padding:6px 11px}
+.mapctl button,.mapleg{border-radius:8px;box-shadow:var(--sh2)}
+/* vehicle + diagnostics */
+.vh{padding:22px 24px}.vmodel{letter-spacing:-.6px}
+.issue-card{border-radius:var(--r);border-left-width:4px}
+.subnav{background:rgba(238,241,244,.92);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:var(--r);box-shadow:var(--sh1);border-color:var(--line)}
+.subnav button{transition:color .15s,border-color .15s}
+.opt{border-top-width:3px}
+.axis{font-size:12.5px;fill:#5f717d}.axt{font-size:13.5px;fill:#3f525e}
+.mappanel{border-radius:0 var(--r) var(--r) 0}
+/* guided demo card */
+.dm-card{border-radius:14px;border:1px solid #c9d5de;border-top:4px solid var(--blue);box-shadow:0 24px 60px rgba(8,18,28,.32),0 2px 6px rgba(8,18,28,.12)}
+.dm-b{border-radius:8px;transition:background .15s}.dm-ring{border-radius:10px}.dm-vis{border-radius:10px}.dm-ann{border-radius:8px}
+/* a quiet fade when the view changes */
+@keyframes fsIn{from{opacity:0}to{opacity:1}}
+#main.enter>*{animation:fsIn .28s ease both}
+@media (prefers-reduced-motion:reduce){#main.enter>*{animation:none}.stile,.btn{transition:none}}
+.issue-card h2{font-size:22px;letter-spacing:-.4px}
+.qitem .spill{align-self:start;justify-self:end}
+@media(max-width:1200px){.kpis{gap:10px}.stats{gap:10px}}
 </style>
 </head>
 <body>
@@ -944,7 +1008,7 @@ function viewSchedule(){
 /* ---------- render + events ---------- */
 function updateSectionNav(){if(st.view!=='diag')return;const tabs=[...document.querySelectorAll('.subnav [data-jump]')];let active=tabs[0];for(const t of tabs){const node=document.getElementById(t.dataset.jump);if(node&&node.getBoundingClientRect().top<=160)active=t}tabs.forEach(t=>{t.classList.toggle('is-active',t===active);if(t===active)t.setAttribute('aria-current','location');else t.removeAttribute('aria-current')})}
 addEventListener('scroll',updateSectionNav,{passive:true});
-function render(reset){const y=reset?0:scrollY,active=document.activeElement,attrs=active?[...active.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]):[];const nextBar=bar();if($('#bar').innerHTML!==nextBar)$('#bar').innerHTML=nextBar;$('#main').innerHTML=st.view==='fleet'?viewFleet():st.view==='detail'?viewDetail():st.view==='diag'?viewDiag():viewSchedule();setHash();scrollTo(0,y);mapInit();if(!reset&&attrs.length){const target=[...$('#main').querySelectorAll('button,select,input')].find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v));if(target)target.focus({preventScroll:true})}updateSectionNav()}
+function render(reset){const y=reset?0:scrollY,active=document.activeElement,attrs=active?[...active.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]):[];const nextBar=bar();if($('#bar').innerHTML!==nextBar)$('#bar').innerHTML=nextBar;$('#main').innerHTML=st.view==='fleet'?viewFleet():st.view==='detail'?viewDetail():st.view==='diag'?viewDiag():viewSchedule();if(reset){const m=$('#main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}setHash();scrollTo(0,y);mapInit();if(!reset&&attrs.length){const target=[...$('#main').querySelectorAll('button,select,input')].find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v));if(target)target.focus({preventScroll:true})}updateSectionNav()}
 document.addEventListener('click',e=>{
   if(DEMO.on&&!e.target.closest('#demo')&&!(DEMO.i===3&&e.target.closest('.opt.b [data-order]')))return;
   const q=s=>e.target.closest(s);let el;
@@ -1385,7 +1449,7 @@ function buildRealTruck(T,car,root){
   // the compressed model stores positions as normalized integers; raycasting (used for the livery) needs real floats
   const deq=g=>{const a=g.attributes.position;if(!a||!a.normalized)return;const ar=a.isInterleavedBufferAttribute?a.data.array:a.array,s=ar instanceof Int16Array?32767:ar instanceof Uint16Array?65535:ar instanceof Int8Array?127:255,n=a.count,f=new Float32Array(n*3);
     for(let i=0;i<n;i++){f[i*3]=Math.max(a.getX(i)/s,-1);f[i*3+1]=Math.max(a.getY(i)/s,-1);f[i*3+2]=Math.max(a.getZ(i)/s,-1)}g.setAttribute('position',new T.BufferAttribute(f,3));g.computeBoundingSphere();g.computeBoundingBox()};
-  const hide=/logo4x|silvertrunklogo|_logobump|RST_badges|chevlogo|Door_Trunk_chrome|Door_Trunk_RST|Door_Trunk_aluminiumshiny/i;
+  const hide=/^$/;   // nothing hidden: the badges stay as on the real truck
   const doorRe=/Door_FL/;const door=[],paintMeshes=[];
   root.traverse(o=>{if(!o.isMesh)return;deq(o.geometry);const mn=(o.material&&o.material.name||'').replace(/^B4W_/,''),nm=o.name||(o.parent&&o.parent.name)||'';o.userData.mn=mn;o.userData.nm=nm;
     if(hide.test(nm)||hide.test(mn)){o.visible=false;return}
@@ -1395,8 +1459,8 @@ function buildRealTruck(T,car,root){
     else if(/RED_GLAS/.test(mn)){o.material=tail;o.renderOrder=2}
     else if(/glassclear/.test(mn)){o.material=lens;o.renderOrder=2}
     else if(/^chrome$|chrome__|aluminiumshiny|lightcold/.test(mn)&&!/chromered|chromeorange/.test(mn)){o.material=chrome}
-    else if(/plates/.test(mn)){o.material=plate}
-    else{const m0=o.material,m=new T.MeshStandardMaterial({color:m0.color.clone(),map:m0.map||null,transparent:m0.transparent,opacity:m0.opacity,alphaTest:m0.transparent?0:m0.alphaTest,side:m0.side,
+    else if(/plates/.test(mn)){o.material=plate}   // blank plates (the model's plates read SILVERADO)
+    else{const m0=o.material,m=new T.MeshStandardMaterial({color:m0.color.clone(),map:m0.map||null,normalMap:/logobump/.test(nm)?m0.normalMap||null:null,transparent:m0.transparent,opacity:m0.opacity,alphaTest:m0.transparent?0:m0.alphaTest,side:m0.side,
         roughness:Math.max(0.35,m0.roughness),metalness:/alumin|metal|brushed/.test(mn)?0.8:0.05,envMapIntensity:0.6});
       const k=Object.keys(IN).find(q=>mn===q);if(k)m.color=lin(IN[k]);if(/stitches/.test(mn)){m.transparent=true;m.depthWrite=false}
       if(m.map&&!m.transparent){m.map.format=T.RGBFormat;m.map.needsUpdate=true}   // drop alpha from opaque atlases (the white page would show through)
@@ -1420,17 +1484,6 @@ function buildRealTruck(T,car,root){
   // Official UT Dallas wordmark on the rear doors; the facilities lettering moves to the bed.
   const letter=(onDoor)=>[-1,1].forEach(s=>{if(onDoor){decal(words,1.65,0.92,-0.85,2.35,s);decal(num,0.75,0.6,-5.2,2.55,s)}else decal(words,1.4,0.78,-5.2,2.55,s)});
   new T.TextureLoader().load('assets/door-logo.svg',t=>{t.encoding=T.sRGBEncoding;const a=t.image.width/t.image.height,w=Math.min(1.6,1.1*a);[-1,1].forEach(s=>decal(t,w,w/a,-0.85,2.35,s));letter(false);refresh()},undefined,()=>{letter(true);refresh()});
-  // ---- blank caps over the maker's emblems (grille, wheel centres, steering wheel): a plain piece in the surrounding colour
-  const all=[];root.traverse(o=>{if(o.isMesh&&o.visible)all.push(o)});
-  const capTex=ctex(128,128,(k,W,H)=>{k.fillStyle='#fff';k.beginPath();k.moveTo(24,0);k.arcTo(W,0,W,H,24);k.arcTo(W,H,0,H,24);k.arcTo(0,H,0,0,24);k.arcTo(0,0,W,0,24);k.fill()});
-  const discTex=ctex(128,128,(k,W,H)=>{k.fillStyle='#fff';k.beginPath();k.arc(64,64,62,0,7);k.fill()});
-  const cover=(c,from,w,h,col,round)=>{const o=car.localToWorld(new T.Vector3(...from)),d=car.localToWorld(new T.Vector3(...c)).sub(o).normalize();rc.set(o,d);const hh=rc.intersectObjects(all,false)[0];if(!hh)return;
-    const p=car.worldToLocal(hh.point.clone()),n=car.localToWorld(new T.Vector3(...from)).sub(car.localToWorld(p.clone())).normalize();n.transformDirection(new T.Matrix4().copy(car.matrixWorld).invert());
-    const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({color:lin(col),alphaMap:round?discTex:capTex,transparent:true,roughness:0.45,metalness:0.1}));
-    m.position.copy(p).addScaledVector(n,0.012);m.userData.livery=true;car.add(m);m.lookAt(car.localToWorld(p.clone().addScaledVector(n,2)))};
-  {const m=new T.Mesh(new T.PlaneGeometry(0.84,0.3),new T.MeshStandardMaterial({color:lin(0x16191c),alphaMap:capTex,transparent:true,roughness:0.45,metalness:0.1}));m.position.set(7.15,2.525,0);m.rotation.y=Math.PI/2;m.userData.livery=true;car.add(m)}   // grille
-  [[4.82,-1],[4.82,1],[-4.25,-1],[-4.25,1]].forEach(([x,s])=>cover([x,1.0,s*2.2],[x,1.0,s*8],0.34,0.34,0x16191c,true));
-  cover([2.142,3.194,-1.101],[1.0,3.62,-1.101],0.34,0.16,IN.leather__brown);
   // ---- hide the hand-built body; keep the cable, highlight rings and the real model
   const keep=new Set([u.cable,u.r1,u.r2,wrap,pivot]);car.children.forEach(c=>{if(!keep.has(c)&&!c.userData.livery)c.visible=false});
   // ---- where things go in this cab (scene units; driver side is -z)
@@ -1445,16 +1498,16 @@ function buildRealTruck(T,car,root){
   u.cable.material=new T.MeshStandardMaterial({color:lin(0x1b1e22),roughness:0.5,metalness:0.05});
   u.cable.geometry.dispose();u.cable.geometry=new T.TubeGeometry(path,60,0.009,8,false);u.cable.geometry.setDrawRange(0,0);u.cableCount=u.cable.geometry.index.count;
   // ---- the camera: a gentle turn around the truck, the door swings open, then in through the doorway to the footwell
-  const TL=u.tl={door:[2.5,1.7],rd:5.5,cab:[5.7,1.1],hb:6.5,end:8.2,fade:9.1,fly:11.3};
+  const TL=u.tl={door:[1.75,1.5],rd:4.35,cab:[4.5,0.9],hb:5.1,end:6.9,fade:7.6,fly:9.35};
   // one continuous camera move (time-based Hermite spline, so it never stops and lurches): a slow turn while easing in,
   // a medium shot of the door opening, then in through the doorway to the footwell; keeps drifting during the fade
   const a0=-Math.PI*0.3,orb=(a,R,h,l)=>({p:[R*Math.cos(a),h,R*Math.sin(a)],l});
-  const KF=[[0,orb(a0+0.32,21,6.2,[0,2.3,0])],[2.4,orb(a0+0.1,18.5,5.6,[0.6,2.4,-0.4])],[4.3,{p:[-1.3,4.5,-12.2],l:[1.7,2.6,-1.3]}],
-    [5.9,{p:[0.85,2.1,-4.6],l:[3.02,2.12,-1.3]}],[8.2,{p:[1.3,2.06,-3.95],l:[3.03,2.12,-1.3]}],[9.1,{p:[1.55,2.05,-3.55],l:[3.03,2.11,-1.3]}]];
-  const tan=(i,w)=>{if(i===0||i===KF.length-1)return[0,0,0];const A=KF[i-1],B=KF[i+1],d=B[0]-A[0];return[0,1,2].map(j=>(B[1][w][j]-A[1][w][j])/d)};
+  const KF=[[0,orb(a0+0.3,21,6.2,[0,2.3,0])],[1.9,orb(a0+0.1,18.6,5.6,[0.6,2.4,-0.4])],[3.25,{p:[-1.3,4.4,-12.0],l:[1.75,2.6,-1.3]}],
+    [4.6,{p:[0.85,2.1,-4.6],l:[3.02,2.12,-1.3]}],[6.9,{p:[1.3,2.06,-3.95],l:[3.03,2.12,-1.3]}],[7.6,{p:[1.55,2.05,-3.55],l:[3.03,2.11,-1.3]}]];
+  const tan=(i,w)=>{if(i===0)return[0,0,0];if(i===KF.length-1){const A=KF[i-1],B=KF[i],d=B[0]-A[0];return[0,1,2].map(j=>0.6*(B[1][w][j]-A[1][w][j])/d)}   /* still drifting at the end, so the glide picks it up */const A=KF[i-1],B=KF[i+1],d=B[0]-A[0];return[0,1,2].map(j=>(B[1][w][j]-A[1][w][j])/d)};
   const herm=(t,w)=>{let i=0;while(i<KF.length-2&&t>KF[i+1][0])i++;const A=KF[i],B=KF[i+1],h=B[0]-A[0],x=Math.max(0,Math.min(1,(t-A[0])/h)),m0=tan(i,w),m1=tan(i+1,w);
     const h00=2*x*x*x-3*x*x+1,h10=x*x*x-2*x*x+x,h01=-2*x*x*x+3*x*x,h11=x*x*x-x*x;return[0,1,2].map(j=>h00*A[1][w][j]+h10*h*m0[j]+h01*B[1][w][j]+h11*h*m1[j])};
-  u.cam=(t,f)=>{const p=herm(t,'p'),l=herm(t,'l'),s=1+((f||1)-1)*Math.max(0,Math.min(1,(4.3-t)/2));return{p:[l[0]+(p[0]-l[0])*s,l[1]+(p[1]-l[1])*s,l[2]+(p[2]-l[2])*s],l}};   // narrow screens: wide shots pull back
+  u.cam=(t,f)=>{const p=herm(t,'p'),l=herm(t,'l'),s=1+((f||1)-1)*Math.max(0,Math.min(1,(3.3-t)/1.6));return{p:[l[0]+(p[0]-l[0])*s,l[1]+(p[1]-l[1])*s,l[2]+(p[2]-l[2])*s],l}};   // narrow screens: wide shots pull back
   u.ringK=0.42;
   refresh();
   function refresh(){const mats=new Map();car.traverse(o=>{if(!o.isMesh||!o.visible&&o.parent===car)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m!==u.r1.material&&m!==u.r2.material&&!mats.has(m))mats.set(m,{m,t:m.transparent,o:m.opacity,dw:m.depthWrite})})});u.mats=[...mats.values()];u.alpha=1}
@@ -1479,7 +1532,7 @@ function readerStage(T,renderer,opts){
 }
 /* ---------- opening: FleetSync logo on standby; Space plays the hardware, Space again opens the dashboard ---------- */
 (function(){
-  let FADE=7.0,FLY=8.8;const TK0=4.4,KEND=10.4,LBL=0.5;let TEND=FLY+(KEND-TK0);
+  let FADE=7.0,FLY=8.8;const TK0=4.4,KEND=8.9,LBL=0.4;let TEND=FLY+(KEND-TK0);
   function timing(){const tl=R&&R.car.userData.tl;FADE=tl?tl.fade:7.0;FLY=tl?tl.fly:8.8;TEND=FLY+(KEND-TK0)}   // truck scene (real model: 0-3 s gentle turn, door opens, reader + hub; fades from 7.4 s) · parts glide into the close-up · close-up from its 4.4 s mark · holds still at TEND
   const CARL=[['reader','The reader plugs in here','Under the dash, below the steering wheel. Every car and truck since 1996 has this port.'],['hub','The trip hub tucks up beside it','Out of sight under the dash, on a short cable. Nothing to rewire.']];
   const PARTS=[['obd','OBD-II reader','l'],['cab','Power + data cable','l'],['sd','microSD card','l'],['pwr','12 V → 5 V power','l'],
@@ -1526,7 +1579,7 @@ function readerStage(T,renderer,opts){
     const f=Math.max(1,(16/9)/(innerWidth/innerHeight)),D=(15.5+11*z)*(1+(f*1.2-1)*z);R.cam.position.set(0,D*(0.33+0.07*z),D);R.cam.lookAt(0,0.1-0.8*z+o*0.95,0.4*z);
   }
   function frame(now){
-    if(mode==='off'||mode==='stand'||!R)return;raf=requestAnimationFrame(frame);
+    if(mode==='off'||mode==='stand'||mode==='out'||!R)return;raf=requestAnimationFrame(frame);
     let t=window.__introHold!=null?window.__introHold:(now-t0)/1000;if(t>=TEND){t=TEND;if(mode==='play'){mode='done';act.textContent='Dashboard'}}
     if(!el.classList.contains('gl'))el.classList.add('gl');
     fade.style.opacity=0;
@@ -1539,7 +1592,7 @@ function readerStage(T,renderer,opts){
     // labels in two columns beside the hardware. The slot order is the one whose leader lines cross least (then stay closest
     // to their parts), worked out over all eight labels so nothing moves when the next label appears.
     PARTS.forEach((p,i)=>{
-      const on=t>6.0+i*LBL,c=cls[i];c.classList.toggle('on',on);
+      const on=t>5.6+i*LBL,c=cls[i];c.classList.toggle('on',on);
       const A=u.anchors[p[0]];R.v.set(A[0],A[1],A[2]);kit.localToWorld(R.v);R.v.project(R.cam);
       vis[p[2]].push({c,on,ax:(R.v.x+1)/2*W,ay:(1-R.v.y)/2*H,tw:c.querySelector('b').offsetWidth});
     });
@@ -1570,7 +1623,7 @@ function readerStage(T,renderer,opts){
     u.mats.forEach(x=>{const want=fading?true:x.t;if(x.m.transparent!==want){x.m.transparent=want;x.m.needsUpdate=true}x.m.opacity=x.o*(fading?a:1);x.m.depthWrite=fading?false:x.dw});u.alpha=a}
   function restKit(){const ku=R.st.reader.userData;['hub','rdr'].forEach(k=>{const r=ku.rest[k],o=ku[k];o.position.copy(r.p);o.quaternion.copy(r.q);o.scale.copy(r.s)});ku.cable.visible=true;ku.cable.geometry.setDrawRange(0,Infinity)}
   function flyFrame(t){
-    const W=innerWidth,H=innerHeight,kit=R.st.reader,ku=kit.userData,u=R.car.userData,M=tm(),k=ease((t-FADE)/(FLY-FADE));
+    const W=innerWidth,H=innerHeight,kit=R.st.reader,ku=kit.userData,u=R.car.userData,M=tm(),e0=ease(0.14),k=(ease(0.14+0.86*Math.max(0,Math.min(1,(t-FADE)/(FLY-FADE))))-e0)/(1-e0);
     R.car.visible=false;R.st.setLook(false);ccl.forEach(c=>c.classList.remove('on'));cls.forEach(c=>c.classList.remove('on'));svg.innerHTML='';
     // where the camera ended the truck scene
     const CKs=u.ck||CK,LL=CKs[CKs.length-1],L=u.cam?(c=>[0,c.p,c.l])(u.cam(FADE,1)):LL;M.o.position.copy(tw(L[1]));M.o.lookAt(tw(L[2]));M.cp.copy(M.o.position);M.cq.copy(M.o.quaternion);
@@ -1599,7 +1652,7 @@ function readerStage(T,renderer,opts){
     else{const CKs=u.ck||CK;let i=0;while(i<CKs.length-2&&t>CKs[i+1][0])i++;const A=CKs[i],B=CKs[i+1],k=ease((t-A[0])/(B[0]-A[0]));
       const p=V(A[1],B[1],k),l=V(A[2],B[2],k),z=t<3?f:1;   // keyframes are in truck coordinates
       R.cam.position.copy(tw([l[0]+(p[0]-l[0])*z,l[1]+(p[1]-l[1])*z,l[2]+(p[2]-l[2])*z]));R.cam.lookAt(tw(l))}
-    if(u.door)u.door.rotation.y=u.doorOpen*ease((t-TL.door[0])/TL.door[1]);
+    if(u.door){const x=Math.max(0,Math.min(1,(t-TL.door[0])/TL.door[1])),y=Math.pow(x,1.35),c=0.9;u.door.rotation.y=u.doorOpen*(x<=0?0:1+(c+1)*Math.pow(y-1,3)+c*Math.pow(y-1,2))}
     const c=ease((t-TL.cab[0])/TL.cab[1]);u.cable.geometry.setDrawRange(0,Math.floor(u.cableCount*c/3)*3);
     // real reader + hub sit in the truck; the truck fades away from 6 s
     const kit=R.st.reader,ku=kit.userData;kit.visible=true;kit.position.set(0,0,0);kit.rotation.set(0,0,0);kit.updateMatrixWorld();ku.lid.position.set(0,0,0);ku.lid.rotation.set(0,0,0);ku.cable.visible=false;
@@ -1608,7 +1661,7 @@ function readerStage(T,renderer,opts){
     const pulse=x=>{const q=(x*1.1)%1;return[1+q*0.6,(1-q)*0.8]},rk=u.ringK||1;
     [[u.r1,TL.rd-0.2,TL.hb-0.25],[u.r2,TL.hb-0.15,TL.end]].forEach(([r,a,b])=>{const on=t>a&&t<b;if(!on){r.material.opacity=0;return}const[sc,op]=pulse(t-a);r.scale.setScalar(sc*rk);r.material.opacity=0.7*op*Math.min(1,(t-a)*3)*Math.min(1,(b-t)*3);r.quaternion.copy(R.cam.quaternion)});
     // veil: fades in from white at the start, and the truck fades to white at the end while the parts stay on top
-    const veil=t<TL.end?1-ease(t/0.9):ease((t-TL.end)/(FADE-TL.end));
+    const veil=t<TL.end?1-ease(t/0.7):ease((t-TL.end)/(FADE-TL.end));
     if(veil<=0.001)R.r.render(R.st.scene,R.cam);
     else{const r=R.r,end=t>=TL.end;if(end)kit.visible=false;r.render(R.st.scene,R.cam);r.autoClear=false;R.ov.m.opacity=veil;r.render(R.ov.s,R.ov.c);
       if(end){r.clearDepth();car.visible=false;R.st.shadow.visible=false;kit.visible=true;R.st.setLook(1-veil);r.render(R.st.scene,R.cam);car.visible=true;R.st.shadow.visible=true;R.st.setLook(true)}
@@ -1626,7 +1679,7 @@ function readerStage(T,renderer,opts){
   let first=true;
   function standby(){
     if(first){first=false;el.classList.add('instant');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('instant')))}
-    mode='stand';window.__introOn=true;cancelAnimationFrame(raf);
+    mode='stand';window.__introOn=true;cancelAnimationFrame(raf);el.style.clipPath='';
     el.classList.remove('gl');el.classList.add('on','stand');cls.forEach(c=>c.classList.remove('on'));ccl.forEach(c=>c.classList.remove('on'));fade.style.opacity=0;svg.innerHTML='';act.textContent='Start';waiting=false;
     // load the 3D scene in the background so Space starts instantly
     loadThree(()=>{const go=()=>{initGL();ready=!!R};(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('600 120px "IBM Plex Sans"'),document.fonts.load('600 30px "IBM Plex Mono"')]).catch(()=>{}):Promise.resolve()).then(go)});
@@ -1644,7 +1697,41 @@ function readerStage(T,renderer,opts){
     if(mode==='off')return;mode='off';el.classList.remove('on');
     setTimeout(()=>{if(mode==='off'){cancelAnimationFrame(raf);el.classList.remove('stand','gl');window.__introOn=false}},700);
   }
-  function advance(){if(mode==='stand')play();else if(mode==='play')finish();else if(mode==='done')closeIntro()}
+  /* hand-off to the software: labels clear, the hub's lid closes, a Wi-Fi pulse leaves the hub, and the dashboard opens out of
+     the hub as a growing window that settles into place (about 1.6 s) */
+  let oT0=0,oRect=null;const app=()=>[document.getElementById('bar'),document.getElementById('main')].filter(Boolean);
+  function outro(){
+    if(mode!=='done'||!R){closeIntro();return}
+    mode='out';cancelAnimationFrame(raf);oT0=performance.now();cls.forEach(c=>c.classList.remove('on'));svg.innerHTML='';act.textContent='';
+    pose(KEND);const kit=R.st.reader,HX=kit.userData.hubX;kit.updateMatrixWorld();
+    const pr=(x,y,z)=>{R.v.set(x,y,z);kit.localToWorld(R.v);R.v.project(R.cam);return[(R.v.x+1)/2*innerWidth,(1-R.v.y)/2*innerHeight]};
+    const c=pr(HX,0.9,0),a=pr(HX-3.9,0.9,0),b=pr(HX+3.9,0.9,0),w=Math.hypot(b[0]-a[0],b[1]-a[1])*0.78;oRect={cx:c[0],cy:c[1],w,h:w*0.6};
+    app().forEach(e=>{const r=e.getBoundingClientRect();e.style.transformOrigin=(oRect.cx-r.left)+'px '+(oRect.cy-r.top)+'px';e.style.willChange='transform'});
+    raf=requestAnimationFrame(outFrame);
+  }
+  function outFrame(now){
+    if(mode!=='out')return;raf=requestAnimationFrame(outFrame);
+    const s2=window.__outHold!=null?window.__outHold:(now-oT0)/1000,W=innerWidth,H=innerHeight,ku=R.st.reader.userData,O=oRect;
+    pose(KEND);const lc=ease(s2/0.55);ku.lid.position.multiplyScalar(1-lc);ku.lid.rotation.x*=(1-lc);
+    R.r.render(R.st.scene,R.cam);
+    // Wi-Fi pulse: two rings off the hub
+    let g='';[0.35,0.55].forEach(d=>{const q=(s2-d)/0.6;if(q>0&&q<1)g+='<circle cx="'+O.cx+'" cy="'+O.cy+'" r="'+(O.w*0.35+q*O.w*0.9)+'" style="fill:none;stroke:#e8740c;stroke-width:'+(2.4*(1-q)+0.4)+'px;opacity:'+(0.85*(1-q))+'"/>'});
+    // the dashboard window grows from the hub to the full screen
+    const k=Math.max(0,Math.min(1,(s2-0.55)/0.95)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,pad=24;
+    if(k>0){const x=O.cx-O.w/2+(-pad-(O.cx-O.w/2))*e,y=O.cy-O.h/2+(-pad-(O.cy-O.h/2))*e,w=O.w+(W+2*pad-O.w)*e,h=O.h+(H+2*pad-O.h)*e,r=Math.max(0,16*(1-e)),
+        rr='M'+(x+r)+' '+y+'H'+(x+w-r)+'A'+r+' '+r+' 0 0 1 '+(x+w)+' '+(y+r)+'V'+(y+h-r)+'A'+r+' '+r+' 0 0 1 '+(x+w-r)+' '+(y+h)+'H'+(x+r)+'A'+r+' '+r+' 0 0 1 '+x+' '+(y+h-r)+'V'+(y+r)+'A'+r+' '+r+' 0 0 1 '+(x+r)+' '+y+'Z';
+      el.style.clipPath='path(evenodd, "M0 0H'+W+'V'+H+'H0Z '+rr+'")';
+      g+='<path d="'+rr+'" fill="none" stroke="rgba(15,34,51,'+(0.22*(1-e))+')" stroke-width="1.5"/>';
+      const sc=0.9+0.1*e;app().forEach(el2=>el2.style.transform='scale('+sc+')')}
+    svg.innerHTML=g;
+    if(s2>=1.55)endOutro();
+  }
+  function endOutro(){
+    cancelAnimationFrame(raf);app().forEach(e=>{e.style.transform='';e.style.transformOrigin='';e.style.willChange=''});
+    el.classList.add('instant');mode='done';closeIntro();svg.innerHTML='';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('instant');el.style.clipPath=''}));
+  }
+  function advance(){if(mode==='stand')play();else if(mode==='play')finish();else if(mode==='done')outro();else if(mode==='out')endOutro()}
   window.__openIntro=standby;window.__closeIntro=closeIntro;
   addEventListener('resize',resize);
   el.addEventListener('click',e=>{e.stopPropagation();advance()});
