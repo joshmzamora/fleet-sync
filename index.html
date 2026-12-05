@@ -1359,10 +1359,11 @@ function makeCar(T){
 }
 
 function loadRealTruck(T,car,done){
-  /* Swap the hand-built truck for the 2020 Silverado model in assets/truck.glb (meshopt-compressed; loaded during the logo screen).
-     If anything fails, the hand-built truck stays. */
-  const need=(src,ok)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{};document.head.appendChild(s)};
-  const go=()=>{try{const L=new T.GLTFLoader();L.setMeshoptDecoder(window.MeshoptDecoder);L.load('assets/truck.glb',gl=>{try{buildRealTruck(T,car,gl.scene);done&&done()}catch(e){console.warn('truck model',e)}},undefined,()=>{})}catch(e){}};
+  /* The 2020 Silverado model in assets/truck.glb (meshopt-compressed; loaded during the logo screen). The hand-built truck is
+     never shown: Space waits on the logo screen until the model is ready, and if it fails the show starts at the hardware close-up. */
+  const u=car.userData,end=st=>{u.truckState=st;done&&done(st)};u.truckState='loading';
+  const need=(src,ok)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>end('failed');document.head.appendChild(s)};
+  const go=()=>{try{const L=new T.GLTFLoader();L.setMeshoptDecoder(window.MeshoptDecoder);L.load('assets/truck.glb',gl=>{try{buildRealTruck(T,car,gl.scene);end('ready')}catch(e){console.warn('truck model',e);end('failed')}},undefined,()=>end('failed'))}catch(e){end('failed')}};
   const withDec=()=>window.MeshoptDecoder?go():need('assets/meshopt_decoder.js',go);
   if(T.GLTFLoader)return withDec();need('assets/GLTFLoader.js',withDec);
 }
@@ -1486,7 +1487,7 @@ function readerStage(T,renderer,opts){
     CARL.map(c=>'<div class="ri-cl ri-car"><b>'+c[1]+'</b><small>'+c[2]+'</small></div>').join('')+'<div class="ri-fade"></div>'+'<div class="ri-foot"><span class="ri-cap"><b>FleetSync reader + trip hub</b> · concept hardware</span><button class="ri-skip" type="button"><span class="ri-act">Start</span> <kbd>Space</kbd></button></div>';
   document.body.appendChild(el);
   const cls=[...el.querySelectorAll('.ri-cl:not(.ri-car)')],ccl=[...el.querySelectorAll('.ri-car')],fade=el.querySelector('.ri-fade'),svg=el.querySelector('#ri-l'),act=el.querySelector('.ri-act');
-  let mode='off',R=null,raf=0,t0=0,failed=false,ready=false;
+  let mode='off',R=null,raf=0,t0=0,failed=false,ready=false,waiting=false;
   const ease=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
   function loadThree(cb){window.__getThree(()=>{try{cb()}catch(e){failed=true}},()=>{failed=true})}
   function resize(){if(!R)return;const w=innerWidth,h=innerHeight;R.r.setSize(w,h,false);R.cam.aspect=w/h;R.cam.updateProjectionMatrix();svg.setAttribute('viewBox','0 0 '+w+' '+h)}
@@ -1496,7 +1497,7 @@ function readerStage(T,renderer,opts){
       const r=new T.WebGLRenderer({canvas:document.getElementById('ri-c'),antialias:true,alpha:true});
       r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.setClearColor(0,0);
       const stg=readerStage(T,r,{shadow:0.38});const cam=new T.PerspectiveCamera(30,1,0.1,200);
-      const car=makeCar(T);car.rotation.y=Math.PI;stg.scene.add(car);car.visible=false;loadRealTruck(T,car);   // driver side toward +z, the side the hardware close-up is seen from
+      const car=makeCar(T);car.rotation.y=Math.PI;stg.scene.add(car);car.visible=false;loadRealTruck(T,car,()=>{if(waiting&&mode==='stand')play()});   // driver side toward +z, the side the hardware close-up is seen from
       {const ku=stg.reader.userData;ku.rest={};['hub','rdr'].forEach(k=>{const o=ku[k];ku.rest[k]={p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()}})}
       // daylight for the truck scene: light environment + neutral lights; the hardware close-up keeps its studio look
       const le=new T.Scene();le.add(new T.Mesh(new T.BoxGeometry(40,40,40),new T.MeshBasicMaterial({color:0xc9d0d7,side:T.BackSide})));
@@ -1526,7 +1527,6 @@ function readerStage(T,renderer,opts){
     let t=window.__introHold!=null?window.__introHold:(now-t0)/1000;if(t>=TEND){t=TEND;if(mode==='play'){mode='done';act.textContent='Dashboard'}}
     if(!el.classList.contains('gl'))el.classList.add('gl');
     fade.style.opacity=0;
-    if(R.car.userData.tl&&FADE!==R.car.userData.tl.fade&&t<6.0)timing();   // model finished loading after Space: take its timeline
     if(t<FADE){carFrame(t);return}
     if(t<FLY){flyFrame(t);return}
     R.car.visible=false;R.st.reader.visible=true;R.st.setLook(false);ccl.forEach(c=>c.classList.remove('on'));restKit();t=TK0+(t-FLY);R.st.shadow.material.opacity=1;
@@ -1589,7 +1589,7 @@ function readerStage(T,renderer,opts){
     R.r.render(R.st.scene,R.cam);
   }
   function carFrame(t){
-    const car=R.car,u=car.userData,W=innerWidth,H=innerHeight;car.visible=true;R.st.setLook(true);R.st.shadow.material.opacity=1;
+    const car=R.car,u=car.userData,W=innerWidth,H=innerHeight;car.visible=!!u.real;R.st.setLook(true);R.st.shadow.material.opacity=1;
     cls.forEach(c=>c.classList.remove('on'));
     const TL=u.tl||{rd:2.9,cab:[3.4,1.3],hb:4.75,end:6.0},f=Math.max(1,(16/9)/(W/H));
     if(u.cam){const c=u.cam(t,f);R.cam.position.copy(tw(c.p));R.cam.lookAt(tw(c.l))}
@@ -1624,15 +1624,17 @@ function readerStage(T,renderer,opts){
   function standby(){
     if(first){first=false;el.classList.add('instant');requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('instant')))}
     mode='stand';window.__introOn=true;cancelAnimationFrame(raf);
-    el.classList.remove('gl');el.classList.add('on','stand');cls.forEach(c=>c.classList.remove('on'));ccl.forEach(c=>c.classList.remove('on'));fade.style.opacity=0;svg.innerHTML='';act.textContent='Start';
+    el.classList.remove('gl');el.classList.add('on','stand');cls.forEach(c=>c.classList.remove('on'));ccl.forEach(c=>c.classList.remove('on'));fade.style.opacity=0;svg.innerHTML='';act.textContent='Start';waiting=false;
     // load the 3D scene in the background so Space starts instantly
     loadThree(()=>{const go=()=>{initGL();ready=!!R};(document.fonts&&document.fonts.load?Promise.all([document.fonts.load('600 120px "IBM Plex Sans"'),document.fonts.load('600 30px "IBM Plex Mono"')]).catch(()=>{}):Promise.resolve()).then(go)});
   }
   function play(){
     if(failed||(!R&&!window.THREE)){if(failed){closeIntro();return}}
     initGL();if(!R){closeIntro();return}
-    timing();
-    mode='play';el.classList.remove('stand');act.textContent='Skip';t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
+    const st=R.car.userData.truckState;
+    if(st==='loading'){waiting=true;act.textContent='Loading…';return}   // stay on the logo screen; the loader calls play() when the truck is ready
+    waiting=false;timing();
+    mode='play';el.classList.remove('stand');act.textContent='Skip';t0=performance.now()-(st==='ready'?0:FLY*1000);cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);
   }
   function finish(){t0=performance.now()-TEND*1000}
   function closeIntro(){
