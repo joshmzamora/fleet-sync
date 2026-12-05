@@ -29,3 +29,8 @@ All vehicle, trip, repair, and service data is sample data. Campus map data © O
 The prototype is not connected to UT Dallas systems, does not include an installed reader, and does not send live telemetry, notifications, work orders or parts orders. Monitoring, work orders and repair scheduling only change the sample state in the open page.
 
 Team 10, UT Dallas Innovation and Entrepreneurship Scholars Program: Joshua Zamora, Abdul-Aleem Mohammed, Taha Tariq.
+
+## Credits
+
+- Truck: 3D model of a 2008 Ford F-250 supplied by the team (`assets/truck.glb`). Add the model author and license here.
+- `assets/GLTFLoader.js`: three.js r128 (MIT).

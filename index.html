@@ -1357,6 +1357,81 @@ function makeCar(T){
   return g;
 }
 
+function loadRealTruck(T,car,done){
+  /* Swap the hand-built truck for the photo-textured F-250 model in assets/truck.glb (loaded during the logo screen).
+     If anything fails, the hand-built truck stays. */
+  const go=()=>{try{new T.GLTFLoader().load('assets/truck.glb',gl=>{try{buildRealTruck(T,car,gl.scene);done&&done()}catch(e){console.warn('truck model',e)}},undefined,()=>{})}catch(e){}};
+  if(T.GLTFLoader)return go();
+  const s=document.createElement('script');s.src='assets/GLTFLoader.js';s.onload=go;document.head.appendChild(s);
+}
+function buildRealTruck(T,car,root){
+  const u=car.userData,K=14.3/6.29;                       // model is 6.29 m long; the scene truck is 14.3 units
+  root.scale.setScalar(K);root.rotation.y=-Math.PI/2;      // model front is -z; scene front is +x, driver side -z
+  const lin=h=>new T.Color(h).convertSRGBToLinear();
+  // ---- scrub the maker's badges out of the textures (blue ovals, the SUPER DUTY script)
+  const clean=new Map();
+  const scrub=tex=>{if(!tex||!tex.image||tex.image.width!==512||tex.image.height!==512)return tex;if(clean.has(tex))return clean.get(tex);   // only the main atlas carries badges
+    const img=tex.image,W=img.width,H=img.height,c=document.createElement('canvas');c.width=W;c.height=H;const k=c.getContext('2d');k.drawImage(img,0,0);
+    const p=k.getImageData(0,0,W,H).data,blue=new Uint8Array(W*H),seen=new Uint8Array(W*H);
+    for(let i=0;i<W*H;i++){const r=p[i*4],g=p[i*4+1],b=p[i*4+2];blue[i]=b>r+45&&b>g+15&&b>70?1:0}
+    for(let i=0;i<W*H;i++){if(!blue[i]||seen[i])continue;const st=[i];seen[i]=1;let x0=W,y0=H,x1=0,y1=0,n=0;
+      while(st.length){const j=st.pop(),x=j%W,y=(j/W)|0;n++;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);[j-1,j+1,j-W,j+W].forEach(q=>{if(q>=0&&q<W*H&&blue[q]&&!seen[q]){seen[q]=1;st.push(q)}})}
+      if(n<6)continue;const e=Math.max(3,Math.round((x1-x0)*0.3));x0=Math.max(0,x0-e);y0=Math.max(0,y0-e);x1=Math.min(W-1,x1+e);y1=Math.min(H-1,y1+e);
+      let R=0,G=0,B=0,m=0;for(let x=x0;x<=x1;x++)[Math.max(0,y0-2),Math.min(H-1,y1+2)].forEach(y=>{const o=(y*W+x)*4;R+=p[o];G+=p[o+1];B+=p[o+2];m++});
+      k.fillStyle='rgb('+(R/m|0)+','+(G/m|0)+','+(B/m|0)+')';k.fillRect(x0,y0,x1-x0+1,y1-y0+1)}
+    if(W===512&&H===512){const o=(186*W+224)*4;k.fillStyle='rgb('+p[o]+','+p[o+1]+','+p[o+2]+')';k.fillRect(228,177,78,22)}
+    const t=new T.CanvasTexture(c);t.encoding=tex.encoding;t.flipY=tex.flipY;t.wrapS=tex.wrapS;t.wrapT=tex.wrapT;t.anisotropy=8;clean.set(tex,t);return t};
+  // ---- cut the driver's front door (and its glass and door card) away so the audience can see in
+  const inDoor=(x,y,z,lim)=>x<lim&&z>-1.72&&z<-0.38&&y>0.5&&y<2.0;
+  const cut=(o,lim)=>{const g=o.geometry,pos=g.attributes.position,idx=g.index?g.index.array:null,n=idx?idx.length:pos.count,keep=[];
+    for(let i=0;i<n;i+=3){const a=idx?idx[i]:i,b=idx?idx[i+1]:i+1,c=idx?idx[i+2]:i+2;
+      const x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3,y=(pos.getY(a)+pos.getY(b)+pos.getY(c))/3,z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3;
+      if(!inDoor(x,y,z,lim))keep.push(a,b,c)}
+    g.setIndex(keep)};
+  const paint=new T.MeshPhysicalMaterial({color:lin(0x154734),roughness:0.38,metalness:0.1,clearcoat:0.7,clearcoatRoughness:0.14});
+  const glass=new T.MeshPhysicalMaterial({color:lin(0x1c2a38),roughness:0.05,metalness:0.1,transparent:true,opacity:0.3,side:T.DoubleSide,depthWrite:false});
+  let paintMesh=null;
+  root.traverse(o=>{if(!o.isMesh)return;const name=(o.parent&&o.parent!==root&&o.parent.name)?o.parent.name:o.name;
+    if(['paint','glass','metal','lights'].includes(name))cut(o,-0.74);if(name==='interior')cut(o,-0.8);
+    if(name==='chassis'){const g=o.geometry,pos=g.attributes.position,idx=g.index.array,keep=[];for(let i=0;i<idx.length;i+=3){const a=idx[i],b=idx[i+1],c=idx[i+2],x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3,y=(pos.getY(a)+pos.getY(b)+pos.getY(c))/3,z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3;if(!(x<-0.74&&z>-1.95&&z<-0.38&&y>0.62&&y<2.0))keep.push(a,b,c)}g.setIndex(keep)}   // door trim + the driver mirror go with the door
+    if(name==='paint'){const m=paint.clone();m.map=scrub(o.material.map);m.envMapIntensity=0.4;o.material=m;paintMesh=o}
+    else if(name==='chassis'){o.material=new T.MeshStandardMaterial({color:lin(0x30353b),map:scrub(o.material.map),roughness:0.62,metalness:0.1,envMapIntensity:0.5})}   // flares, steps, mirrors, window trim: black
+    else if(name==='metal'){o.material=new T.MeshStandardMaterial({color:lin(0xd5dbe0),map:scrub(o.material.map),roughness:0.26,metalness:0.92,envMapIntensity:1.0})}  // grille surround + bumper: chrome
+    else if(name==='glass'){o.material=glass;o.renderOrder=2}
+    else{const m=o.material.clone();if(m.map)m.map=scrub(m.map);m.envMapIntensity=0.55;o.material=m}});
+  // these PNG atlases carry an alpha channel; on our transparent canvas that lets the white page show through, so drop it
+  root.traverse(o=>{if(o.isMesh&&o.material&&o.material.map&&!o.material.transparent){o.material.map.format=T.RGBFormat;o.material.map.needsUpdate=true}});
+  const wrap=new T.Group();wrap.add(root);car.add(wrap);car.updateMatrixWorld(true);
+  // ---- livery on the real body: orange beltline stripe, lettering, unit number (plain type, no school marks)
+  const rc=new T.Raycaster(),wv=new T.Vector3(),wd=new T.Vector3(),nm=new T.Matrix3();
+  const hit=(x,y,s)=>{wv.set(x,y,s*8);car.localToWorld(wv);wd.set(0,0,-s).transformDirection(car.matrixWorld);rc.set(wv,wd);const h=rc.intersectObject(paintMesh)[0];if(!h)return null;
+    const p=car.worldToLocal(h.point.clone());nm.getNormalMatrix(h.object.matrixWorld);const n=h.face.normal.clone().applyMatrix3(nm).normalize();n.transformDirection(new T.Matrix4().copy(car.matrixWorld).invert());return{p,n}};
+  const place=(mesh,x,y,s,off)=>{const h=hit(x,y,s);if(!h||Math.abs(h.p.z)<1.6)return false;mesh.position.copy(h.p).addScaledVector(h.n,off||0.015);mesh.lookAt(h.p.clone().addScaledVector(h.n,2));
+    mesh.userData.livery=true;car.add(mesh);return true};
+  const ctex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+  const stripeM=new T.MeshStandardMaterial({color:lin(0xe87500),roughness:0.4,side:T.DoubleSide});
+  [-1,1].forEach(s=>{for(let x=-6.75;x<=6.55;x+=0.22){if(s<0&&x>0.8&&x<3.95)continue;place(new T.Mesh(new T.PlaneGeometry(0.235,0.11),stripeM),x,2.62,s,0.012)}});
+  const decal=(tex,w,h,x,y,s)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,transparent:true,roughness:0.4,depthWrite:false}));m.renderOrder=1;place(m,x,y,s,0.02)};
+  const words=ctex(720,400,(k,W,H)=>{k.fillStyle='#fff';k.font='700 132px "IBM Plex Sans", Arial, sans-serif';k.textAlign='center';k.fillText('UT DALLAS',W/2,175);k.fillStyle='#f39a3a';k.font='600 62px "IBM Plex Sans", Arial, sans-serif';k.fillText('FACILITIES',W/2,280)});
+  const num=ctex(300,240,(k,W,H)=>{k.fillStyle='#fff';k.font='700 180px "IBM Plex Sans", Arial, sans-serif';k.textAlign='center';k.fillText('17',W/2,185)});
+  // a door-logo slot: if the team adds assets/door-logo.png themselves, it goes on the rear doors and the lettering moves back
+  const letter=(onDoor)=>[-1,1].forEach(s=>{if(onDoor){decal(words,1.6,0.89,-0.1,2.05,s);decal(num,0.7,0.56,-6.05,1.95,s)}else decal(words,1.3,0.72,-6.05,1.98,s)});
+  new T.TextureLoader().load('assets/door-logo.png',t=>{t.encoding=T.sRGBEncoding;const a=t.image.width/t.image.height,h=1.0,w=Math.min(1.5,h*a);[-1,1].forEach(s=>decal(t,w,w/a,-0.1,2.05,s));letter(false);refresh()},undefined,()=>{letter(true);refresh()});
+  // ---- hide the hand-built body; keep the cable, highlight rings and port
+  const keep=new Set([u.cable,u.r1,u.r2,wrap]);car.children.forEach(c=>{if(!keep.has(c)&&!c.userData.livery)c.visible=false});
+  // ---- where things go in this truck (scene units; driver side is -z)
+  const port=new T.Mesh(new T.BoxGeometry(0.3,0.07,0.12),new T.MeshStandardMaterial({color:lin(0x101214),roughness:0.7}));port.position.set(3.22,2.31,-1.36);port.userData.livery=true;car.add(port);
+  const SC=0.1;
+  u.place={hub:{p:[3.45,3.57,-0.34],ry:Math.PI,s:SC},rdr:{p:[3.22,2.1,-1.36],rx:-Math.PI/2,ry:0,s:SC}};
+  u.anchors={reader:[3.22,2.0,-1.33],hub:[3.45,3.72,-0.34]};
+  u.r1.position.set(3.22,2.02,-1.33);u.r2.position.set(3.45,3.6,-0.34);
+  const path=new T.CatmullRomCurve3([[3.22,1.95,-1.33],[3.25,1.85,-1.6],[3.3,2.05,-1.95],[3.35,2.7,-2.02],[3.4,3.25,-1.95],[3.55,3.42,-1.6],[3.7,3.45,-0.9],[3.85,3.5,-0.45],[3.87,3.56,-0.27]].map(p=>new T.Vector3(...p)));
+  u.cable.geometry.dispose();u.cable.geometry=new T.TubeGeometry(path,110,0.026,8,false);u.cable.geometry.setDrawRange(0,0);u.cableCount=u.cable.geometry.index.count;
+  u.ck=[[0,[11.6,7.2,-15.8],[0,2.2,0]],[1.6,[10.2,6.6,-14.2],[0.2,2.2,0]],[3.0,[1.4,3.0,-7.4],[3.2,2.2,-1.3]],[4.4,[1.5,3.15,-7.2],[3.25,2.4,-1.2]],[5.3,[1.7,4.9,-6.6],[3.45,3.5,-0.4]],[6.0,[1.75,4.9,-6.5],[3.45,3.52,-0.38]],[7.0,[1.4,4.3,-7.2],[3.35,2.8,-0.9]]];
+  function refresh(){const mats=new Map();car.traverse(o=>{if(!o.isMesh||!o.visible&&o.parent===car)return;const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m!==u.r1.material&&m!==u.r2.material&&!mats.has(m))mats.set(m,{m,t:m.transparent,o:m.opacity,dw:m.depthWrite})})});u.mats=[...mats.values()];u.alpha=1}
+  refresh();u.real=true;
+}
+
 function readerStage(T,renderer,opts){
   opts=opts||{};
   const scene=new T.Scene();
@@ -1394,7 +1469,7 @@ function readerStage(T,renderer,opts){
       const r=new T.WebGLRenderer({canvas:document.getElementById('ri-c'),antialias:true,alpha:true});
       r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.setClearColor(0,0);
       const stg=readerStage(T,r,{shadow:0.38});const cam=new T.PerspectiveCamera(30,1,0.1,200);
-      const car=makeCar(T);stg.scene.add(car);car.visible=false;
+      const car=makeCar(T);stg.scene.add(car);car.visible=false;loadRealTruck(T,car);
       {const ku=stg.reader.userData;ku.rest={};['hub','rdr'].forEach(k=>{const o=ku[k];ku.rest[k]={p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()}})}
       // daylight for the truck scene: light environment + neutral lights; the hardware close-up keeps its studio look
       const le=new T.Scene();le.add(new T.Mesh(new T.BoxGeometry(40,40,40),new T.MeshBasicMaterial({color:0xc9d0d7,side:T.BackSide})));
@@ -1442,7 +1517,7 @@ function readerStage(T,renderer,opts){
   const V=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k];
   const CK=[[0,[11.6,7.2,-15.8],[0,2.4,0]],[1.6,[10.2,6.6,-14.2],[0.2,2.4,0]],[3.0,[-0.9,2.55,-6.2],[2.0,1.95,-1.45]],[4.4,[-0.8,2.7,-6.0],[2.0,2.15,-1.3]],[5.3,[-0.5,4.1,-5.3],[2.2,3.1,-0.45]],[6.0,[-0.45,4.1,-5.2],[2.2,3.12,-0.42]],[7.0,[-0.6,3.6,-5.4],[2.15,2.5,-1.0]]];
   let TMP=null;const tm=()=>{if(!TMP){const T=window.THREE;TMP={A:new T.Matrix4(),B:new T.Matrix4(),C:new T.Matrix4(),D:new T.Matrix4(),inv:new T.Matrix4(),p:new T.Vector3(),q:new T.Quaternion(),s:new T.Vector3(),p2:new T.Vector3(),q2:new T.Quaternion(),s2:new T.Vector3(),e:new T.Euler(),v:new T.Vector3(),cp:new T.Vector3(),cq:new T.Quaternion(),o:new T.PerspectiveCamera()}}return TMP};
-  function carWorld(pl,out){const M=tm();R.car.updateMatrixWorld();M.q.setFromEuler(M.e.set(0,pl.ry,0));out.compose(M.v.set(pl.p[0],pl.p[1],pl.p[2]),M.q,M.s.setScalar(pl.s));return out.premultiply(R.car.matrixWorld)}
+  function carWorld(pl,out){const M=tm();R.car.updateMatrixWorld();M.q.setFromEuler(M.e.set(pl.rx||0,pl.ry,0));out.compose(M.v.set(pl.p[0],pl.p[1],pl.p[2]),M.q,M.s.setScalar(pl.s));return out.premultiply(R.car.matrixWorld)}
   function restWorld(r,out){const kit=R.st.reader;kit.updateMatrixWorld();return out.compose(r.p,r.q,r.s).premultiply(kit.matrixWorld)}
   function setWorld(o,Mw){const M=tm(),kit=R.st.reader;kit.updateMatrixWorld();M.inv.copy(kit.matrixWorld).invert();M.C.multiplyMatrices(M.inv,Mw);M.C.decompose(o.position,o.quaternion,o.scale)}
   function lerpWorld(A,B,k,out){const M=tm();A.decompose(M.p,M.q,M.s);B.decompose(M.p2,M.q2,M.s2);M.p.lerp(M.p2,k);M.q.slerp(M.q2,k);M.s.lerp(M.s2,k);return out.compose(M.p,M.q,M.s)}
@@ -1453,7 +1528,7 @@ function readerStage(T,renderer,opts){
     const W=innerWidth,H=innerHeight,kit=R.st.reader,ku=kit.userData,u=R.car.userData,M=tm(),k=ease((t-FADE)/(FLY-FADE));
     R.car.visible=false;R.st.setLook(false);ccl.forEach(c=>c.classList.remove('on'));cls.forEach(c=>c.classList.remove('on'));svg.innerHTML='';
     // where the camera ended the truck scene
-    const L=CK[CK.length-1],oy=R.car.position.y;M.o.position.set(L[1][0],L[1][1]+oy,L[1][2]);M.o.lookAt(L[2][0],L[2][1]+oy,L[2][2]);M.cp.copy(M.o.position);M.cq.copy(M.o.quaternion);
+    const CKs=u.ck||CK,L=CKs[CKs.length-1],oy=R.car.position.y;M.o.position.set(L[1][0],L[1][1]+oy,L[1][2]);M.o.lookAt(L[2][0],L[2][1]+oy,L[2][2]);M.cp.copy(M.o.position);M.cq.copy(M.o.quaternion);
     // where the close-up wants everything at its TK0 mark
     restKit();ku.cable.visible=false;pose(TK0);kit.updateMatrixWorld();
     const ch=carWorld(u.place.hub,M.A),cr=carWorld(u.place.rdr,M.B),eh=restWorld(ku.rest.hub,M.C),er=restWorld(ku.rest.rdr,M.D);
@@ -1474,7 +1549,7 @@ function readerStage(T,renderer,opts){
   function carFrame(t){
     const car=R.car,u=car.userData,W=innerWidth,H=innerHeight;car.visible=true;R.st.setLook(true);R.st.shadow.material.opacity=1;
     cls.forEach(c=>c.classList.remove('on'));
-    let i=0;while(i<CK.length-2&&t>CK[i+1][0])i++;const A=CK[i],B=CK[i+1],k=ease((t-A[0])/(B[0]-A[0]));
+    const CKs=car.userData.ck||CK;let i=0;while(i<CKs.length-2&&t>CKs[i+1][0])i++;const A=CKs[i],B=CKs[i+1],k=ease((t-A[0])/(B[0]-A[0]));
     const f=Math.max(1,(16/9)/(W/H)),oy=car.position.y,p=V(A[1],B[1],k),l=V(A[2],B[2],k);p[1]+=oy;l[1]+=oy;   // keyframes are in truck coordinates
     R.cam.position.set(l[0]+(p[0]-l[0])*(t<3?f:1),l[1]+(p[1]-l[1])*(t<3?f:1),l[2]+(p[2]-l[2])*(t<3?f:1));R.cam.lookAt(l[0],l[1],l[2]);
     const c=ease((t-3.4)/1.3);u.cable.geometry.setDrawRange(0,Math.floor(u.cableCount*c/3)*3);
