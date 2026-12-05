@@ -101,6 +101,7 @@ td{padding:13px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
 .qitem{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:12px 0;border-bottom:1px solid var(--line2);cursor:pointer}
 .qitem:last-child{border-bottom:0}
 .qitem:hover b{color:var(--blue-d)}
+.qitem:focus-visible{outline:2px solid var(--blue-d);outline-offset:2px}
 .qitem b{font-weight:600}
 .qitem small{grid-column:1/-1;color:var(--muted);font-size:13.5px}
 .progress{grid-column:1/-1;height:6px;background:var(--line2);border-radius:4px;overflow:hidden;margin:4px 0}
@@ -756,8 +757,8 @@ function mapReplay(){const svg=document.querySelector('#sec-map svg');if(!svg||!
     const w=txt.getComputedTextLength()+20;rect.setAttribute('width',w);lab.setAttribute('transform',`translate(${(-w/2).toFixed(1)} -46)`);if(f<1)requestAnimationFrame(stepF)};
   requestAnimationFrame(stepF)}
 /* ---------- CSV export ---------- */
-function csvCopy(name,rows){const txt=rows.map(r=>r.map(c=>{c=String(c);return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
-  const file=((st.vid||'fleet')+' '+name.replace(/^the /,'')).replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.csv',n=rows.length-1;
+function csvCopy(name,rows,unit){const txt=rows.map(r=>r.map(c=>{c=String(c);return/[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\n');
+  const file=((unit||st.vid||'fleet')+' '+name.replace(/^the /,'')).replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.csv',n=rows.length-1;
   const clip=msg=>{try{navigator.clipboard.writeText(txt).then(()=>toast(msg),()=>toast('Export is not available in this view.'))}catch(e){toast('Export is not available in this view.')}};
   if(!DL){if(!window.claude){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Exported '+file+' ('+n+' rows).');return}catch(e){}}clip('Copied '+file+' ('+n+' rows) to the clipboard.');return}
   DL.save({filename:file,data:txt}).then(()=>toast('Exported '+file+' ('+n+' rows).'),e=>{const c=e&&e.code;if(c==='declined')toast('Export cancelled.');else if(c==='rate_limited')toast('A save is already waiting. Try again in a moment.');else clip('Saving files is not available here, so '+file+' was copied to the clipboard.')})}
@@ -776,18 +777,18 @@ const spill=s=>`<span class="spill ${s}">${STAT_NAME[s]}</span>`;
 const modelOf=v=>`${v.yr} ${v.mk} ${v.md}`;
 const stCounts=()=>{const c={attn:0,watch:0,mon:0,ord:0,sched:0};FLEET.forEach(v=>{if(c[v.status]!=null)c[v.status]++});c.ok=320-c.attn-c.watch-c.mon-c.ord-c.sched;return c};
 const SIGLIST=v=>v.kind==='cart'?CART_SIGS:VEH_SIGS;
-const st={view:'fleet',filter:null,query:'',dept:'',vid:null,d:null,m:null,menu:false};
+const st={view:'fleet',filter:null,query:'',dept:'',vid:null,d:null,m:null,menu:false,showAllService:false};
 function initDiag(v){const c=v.cfg;const sel=v.kind==='cart'?['pack','speed','soc']:[...new Set([...c.rec.sigs.slice(0,2),'speed'])];
   st.d={vid:v.id,trip:worstTrip(v),sel,feat:0,mapMode:'trip',mapSig:v.kind==='cart'?'pack':(c.rec.sigs[0]||'coolant'),pickOpen:false};
   st.m={sigs:new Set(v.mon&&v.mon.sigs||c.rec.sigs),dur:7,th:1}}
 function setHash(){const h=st.view==='fleet'?'#fleet':'#'+st.view+'-'+st.vid.replace(/ /g,'-').toLowerCase();if(location.hash!==h)history.replaceState(null,'',h)}
-function go(view,vid){st.view=view;if(vid)st.vid=vid;if((view==='diag'||view==='detail')&&(!st.d||st.d.vid!==st.vid))initDiag(VBY[st.vid]);st.menu=false;render(true)}
+function go(view,vid){if(vid&&vid!==st.vid)st.showAllService=false;st.view=view;if(vid)st.vid=vid;if((view==='diag'||view==='detail')&&(!st.d||st.d.vid!==st.vid))initDiag(VBY[st.vid]);st.menu=false;render(true)}
 
 /* ---------- app bar ---------- */
 function bar(){const v=st.vid?VBY[st.vid]:null,cr=[`<button data-go="fleet">Fleet</button>`];
   if(st.view!=='fleet'&&v){cr.push('›',st.view==='detail'?`<b>${v.id}</b>`:`<button data-open="${v.id}">${v.id}</button>`);if(st.view==='diag')cr.push('›','<b>Diagnostics</b>');if(st.view==='schedule')cr.push('›','<b>Schedule repair</b>')}
   return `<div class="brand"><svg width="28" height="30" viewBox="-50 -50 100 106" fill="none" aria-hidden="true"><path d="M-26 -48 H26 A22 22 0 0 1 48 -26 V14 A22 22 0 0 1 26 36 H-8 L-30 54 L-26 36 A22 22 0 0 1 -48 14 V-26 A22 22 0 0 1 -26 -48 Z" fill="#ffffff"/><path d="M-32 -2 H-17 L-9 -17 L3 15 L11 -2 H18" fill="none" stroke="#0f2233" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="-2" r="7" fill="#e8740c"/></svg>FleetSync</div><div class="org">UT Dallas Facilities<small>Fleet garage</small></div><div class="crumbs">${cr.join('')}</div>
-  <span class="blive" title="Demo fleet connectivity"><i></i><strong>318 / 320</strong> readers online</span><span class="demo-source" title="FleetSync presentation environment"><i></i>Demo</span><span class="avatar" title="Demo operator">DB</span>`}
+  <span class="blive" title="Demo fleet connectivity"><i></i><strong>318 / 320</strong> sample readers online</span><span class="demo-source" title="FleetSync presentation environment"><i></i>Demo</span><span class="avatar" title="Demo operator">DB</span>`}
 /* ---------- fleet ---------- */
 function fleetRows(){
  const q=st.query.trim().toLowerCase(),f=st.filter;
@@ -805,12 +806,12 @@ function viewFleet(){
   const rows=fleetRows();
   const tbl=fleetTableRows(rows);
   const mon=FLEET.filter(v=>v.status==='mon'&&v.mon),ords=FLEET.filter(v=>v.status==='ord'&&v.ord),sch=FLEET.filter(v=>v.status==='sched'&&v.sched);
-  const monH=mon.length?mon.map(v=>`<div class="qitem" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.title}</span></b><span class="spill mon">Day ${v.mon.done} of ${v.mon.total}</span><div class="progress"><i style="width:${v.mon.done/v.mon.total*100}%"></i></div><small>Alert ${v.cfg.target.dir>0?'above':'below'} ${v.mon.thv!=null?v.mon.thv:v.cfg.target.alerts[1]}${v.cfg.target.u} · back ${dayFrom(v.mon.total-v.mon.done).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join(''):'<p class="sub">Nothing is being monitored.</p>';
-  const ordH=ords.length?ords.map(v=>`<div class="qitem" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill ord">${v.ord.arrived?'Arrived':'Due '+fdate(v.ord.arrive)}</span><small>${v.ord.wo?v.ord.wo+' · ':''}${esc(v.ord.name)}${v.ord.arrived?' · ready to schedule':''}</small></div>`).join(''):'<p class="sub">No parts on order.</p>';
-  const schH=sch.length?sch.map(v=>`<div class="qitem" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill sched">${v.sched.day}</span><small>${esc(v.sched.what)}</small></div>`).join(''):'<p class="sub">Nothing is scheduled.</p>';
-  return `<div class="ph"><div><div class="eyebrow">Facilities operations / Fleet management</div><h1>Fleet overview</h1><p>About 100 licensed vehicles · 220 golf carts · one garage</p></div><div class="phr"><span class="chip"><i></i>Last sync ${syncLabel(SYNC_TIME)}</span><span class="chip">${fdate(TODAY)}</span></div></div>
-  <div class="kpis-note">Fleet health · 320 units</div><div class="kpis">${tiles}</div>
-  <div class="grid"><div class="c8 card tablecard"><div class="chead"><div><h2>${f==='all'?'Vehicle register':f?STAT_NAME[f]+' vehicles':'Maintenance exceptions'}</h2><div class="sub" id="fleet-row-count">${fleetRowLabel(rows)}</div></div></div><div class="fleet-toolbar"><input id="fleet-search" aria-label="Search vehicles" placeholder="Search unit, model, plate or VIN" value="${esc(st.query)}"><select id="fleet-dept" aria-label="Filter department"><option value="">All departments</option>${[...new Set(FLEET.map(v=>v.dept))].sort().map(d=>`<option value="${esc(d)}" ${st.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn" data-filter="all" aria-pressed="${f==='all'}">${f==='all'?'Show exceptions':'All units'}</button><button class="btn" data-clear-fleet>Reset</button></div><div class="table-scroll"><table class="fleet-register"><thead><tr><th>Vehicle</th><th>Model</th><th>Department</th><th>Status</th><th>Issue</th><th>Last trip</th></tr></thead><tbody id="fleet-rows">${tbl}</tbody></table></div><div class="table-footer">${FLEET.length} detailed asset records available · fleet-wide status shown above</div></div>
+  const monH=mon.length?mon.map(v=>`<div class="qitem" role="button" tabindex="0" aria-label="Open ${v.id}" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.title}</span></b><span class="spill mon">Day ${v.mon.done} of ${v.mon.total}</span><div class="progress"><i style="width:${v.mon.done/v.mon.total*100}%"></i></div><small>Alert ${v.cfg.target.dir>0?'above':'below'} ${v.mon.thv!=null?v.mon.thv:v.cfg.target.alerts[1]}${v.cfg.target.u} · back ${dayFrom(v.mon.total-v.mon.done).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join(''):'<p class="sub">Nothing is being monitored.</p>';
+  const ordH=ords.length?ords.map(v=>`<div class="qitem" role="button" tabindex="0" aria-label="Open ${v.id}" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill ord">${v.ord.arrived?'Arrived':'Due '+fdate(v.ord.arrive)}</span><small>${v.ord.wo?v.ord.wo+' · ':''}${esc(v.ord.name)}${v.ord.arrived?' · ready to schedule':''}</small></div>`).join(''):'<p class="sub">No parts on order.</p>';
+  const schH=sch.length?sch.map(v=>`<div class="qitem" role="button" tabindex="0" aria-label="Open ${v.id}" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill sched">${v.sched.day}</span><small>${esc(v.sched.what)}</small></div>`).join(''):'<p class="sub">Nothing is scheduled.</p>';
+  return `<div class="ph"><div><div class="eyebrow">Facilities operations / Fleet management</div><h1>Fleet overview</h1><p>About 100 licensed vehicles · 220 golf carts · one garage</p></div><div class="phr"><span class="chip"><i></i>Sample update ${syncLabel(SYNC_TIME)}</span><span class="chip">${fdate(TODAY)}</span></div></div>
+  <div class="kpis-note">Sample fleet health · 320 units</div><div class="kpis">${tiles}</div>
+  <div class="grid"><div class="c8 card tablecard"><div class="chead"><div><h2>${f==='all'?'Vehicle register':f?STAT_NAME[f]+' vehicles':'Maintenance exceptions'}</h2><div class="sub" id="fleet-row-count">${fleetRowLabel(rows)}</div></div></div><div class="fleet-toolbar"><input id="fleet-search" aria-label="Search vehicles" placeholder="Search unit, model, plate or VIN" value="${esc(st.query)}"><select id="fleet-dept" aria-label="Filter department"><option value="">All departments</option>${[...new Set(FLEET.map(v=>v.dept))].sort().map(d=>`<option value="${esc(d)}" ${st.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn" data-filter="all" aria-pressed="${f==='all'}">${f==='all'?'Show exceptions':'All units'}</button><button class="btn" data-clear-fleet>Reset</button><button class="btn" data-export-fleet>Export CSV</button></div><div class="table-scroll"><table class="fleet-register"><thead><tr><th>Vehicle</th><th>Model</th><th>Department</th><th>Status</th><th>Issue</th><th>Last trip</th></tr></thead><tbody id="fleet-rows">${tbl}</tbody></table></div><div class="table-footer">${FLEET.length} detailed asset records available · fleet-wide status shown above</div></div>
   <div class="c4" style="display:flex;flex-direction:column;gap:20px"><div class="card" id="c-mon"><div class="chead"><h2 class="queue-head">Active monitoring <span class="queue-count">${mon.length}</span></h2></div>${monH}</div><div class="card" id="c-ord"><div class="chead"><h2 class="queue-head">Parts on order <span class="queue-count">${ords.length}</span></h2></div>${ordH}</div><div class="card"><div class="chead"><h2 class="queue-head">Garage schedule <span class="queue-count">${sch.length}</span></h2></div>${schH}</div></div></div>`}
 /* ---------- vehicle ---------- */
 function stateBox(v){const cfg=v.cfg,s=v.status;
@@ -879,7 +880,7 @@ function svcList(v){if(v._svc)return v._svc;const cart=v.kind==='cart',r=rng(v.s
   }
   v.hist.filter(h=>h[2]==='service').forEach(h=>{const date=new Date('1 '+h[0]),d=Math.round((TODAY-date)/86400000);if(!Number.isNaN(d))add(d,h[1],'Garage','Recorded service visit')});
   out.sort((a,b)=>a.d-b.d||a.what.localeCompare(b.what));v._svc=out;return out}
-function serviceTable(v){return `<div class="table-scroll"><table><thead><tr><th>Date</th><th>Service performed</th><th>${v.kind==='cart'?'Hours':'Odometer'}</th><th>Provider</th><th>Technician</th><th>Inspection / service notes</th></tr></thead><tbody>`+svcList(v).map(e=>`<tr><td style="white-space:nowrap">${dayFrom(-e.d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td><td>${esc(e.what)}</td><td style="white-space:nowrap">${e.m}</td><td>${esc(e.who)}</td><td style="white-space:nowrap">${esc(e.tech)}</td><td style="color:var(--ink2)">${esc(e.note)}</td></tr>`).join('')+'</tbody></table></div>'}
+function serviceTable(v){return `<div class="table-scroll"><table><thead><tr><th>Date</th><th>Service performed</th><th>${v.kind==='cart'?'Hours':'Odometer'}</th><th>Provider</th><th>Technician</th><th>Inspection / service notes</th></tr></thead><tbody>`+(st.showAllService?svcList(v):svcList(v).slice(0,6)).map(e=>`<tr><td style="white-space:nowrap">${dayFrom(-e.d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td><td>${esc(e.what)}</td><td style="white-space:nowrap">${e.m}</td><td>${esc(e.who)}</td><td style="white-space:nowrap">${esc(e.tech)}</td><td style="color:var(--ink2)">${esc(e.note)}</td></tr>`).join('')+'</tbody></table></div>'+(svcList(v).length>6?`<div class="table-footer"><button class="btn" data-service-toggle aria-expanded="${st.showAllService}">${st.showAllService?'Show recent records':'Show all '+svcList(v).length+' records'}</button></div>`:'')}
 function nextDue(v){if(v.kind==='cart'){const l=svcList(v).find(e=>e.what.startsWith('Battery watering')),due=l?30-l.d:30;return 'Battery service · '+(due<=0?'overdue':`in ${due} days`)}const l=svcList(v).find(e=>e.what==='Oil and filter service'),due=l?120-l.d:120;return 'Oil service · '+(due<=0?'overdue':`in ${due} days`)}
 /* ---------- diagnostics ---------- */
 function viewDiag(){
@@ -950,6 +951,8 @@ document.addEventListener('click',e=>{
   if(!q('.menu')&&!q('[data-menu]')&&st.menu){st.menu=false;render()}
   if(el=q('[data-go]')){const g=el.dataset.go;if(g==='fleet'){st.filter=null;st.query='';st.dept=''}go(g,g==='fleet'?null:st.vid);return}
   if(el=q('[data-open]')){go('detail',el.dataset.open);return}
+  if(el=q('[data-service-toggle]')){st.showAllService=!st.showAllService;render();return}
+  if(el=q('[data-export-fleet]')){const rows=fleetRows();if(!rows.length){toast('No vehicles to export.');return}csvCopy('vehicle register',[['Vehicle','Model','Department','Status','Issue','Last trip location','Last trip time'],...rows.map(v=>[v.id,modelOf(v),v.dept,STAT_NAME[v.status],v.status==='ok'?'No open issues':v.title,PL[v.home][2],lastSeen(v)])],'fleet');return}
   if(el=q('[data-clear-fleet]')){st.filter=null;st.query='';st.dept='';render();return}
   if(el=q('[data-filter]')){const f=el.dataset.filter;st.filter=st.filter===f?null:f;render();return}
   if(el=q('[data-sig]')){const k=el.dataset.sig,a=st.d.sel,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);render();return}
@@ -977,7 +980,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.id==='fleet-search'){st.query=e.target.value;refreshFleetRows()}if(e.target.matches('[data-fxother]'))fxState(VBY[st.vid]).other=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='fleet-dept'){st.dept=e.target.value;refreshFleetRows();return}const ts=e.target.closest('[data-tripsel]');if(ts){st.d.trip=+ts.value;render();return}const o=e.target.closest('[data-fxother]');if(o){fxState(VBY[st.vid]).other=o.value;return}const s=e.target.closest('[data-mapsig]');if(s){st.d.mapSig=s.value;render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&st.menu){st.menu=false;render()}});
+document.addEventListener('keydown',e=>{const item=e.target.closest('.qitem[role=button]');if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();item.click();return}if(e.key==='Escape'&&st.menu){st.menu=false;render()}});
 history.replaceState(null,'','#fleet');render(true);
 
 window.__getThree=window.__getThree||function(cb,fail){
