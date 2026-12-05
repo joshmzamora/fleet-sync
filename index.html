@@ -252,29 +252,29 @@ select{font:inherit;font-size:14.5px;border:1px solid #d0d5dd;border-radius:8px;
 .dm-ann{position:fixed;background:#183b52;color:#fff;border:1px solid #518aa8;font-weight:600;font-size:14px;padding:7px 11px;border-radius:4px;box-shadow:0 6px 16px rgba(8,18,28,.24);white-space:nowrap;pointer-events:none;transform:translate(-50%,-50%);display:none}
 @media (prefers-reduced-motion:reduce){.dv-flow,.dv-live{animation:none}}
 /* reader intro */
-#intro{position:fixed;inset:0;z-index:120;background:radial-gradient(ellipse at 50% 46%,#173350 0%,#0b1a24 55%,#050b11 100%);color:#fff;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s;cursor:pointer;overflow:hidden}
+#intro{position:fixed;inset:0;z-index:120;background:#fff;color:#0f2233;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility 0s linear .6s;cursor:pointer;overflow:hidden}
 #intro.on{opacity:1;visibility:visible;transition:opacity .4s ease}
 #intro.instant{transition:none}
 .ri-stand{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;opacity:0;transition:opacity .5s;pointer-events:none}
 #intro.stand .ri-stand{opacity:1}
 .ri-stand svg{width:min(150px,11vw);height:auto;margin-bottom:1vh}
-.ri-stand b{font-size:clamp(48px,6vw,108px);font-weight:600;letter-spacing:-1.5px;line-height:1}
-.ri-stand span{color:#8fa6bb;font-size:clamp(18px,1.6vw,28px)}
+.ri-stand b{font-size:clamp(48px,6vw,108px);font-weight:600;letter-spacing:-2px;line-height:1;color:#0f2233}
+.ri-stand span{color:#5b6b7a;font-size:clamp(18px,1.6vw,28px)}
 #intro.stand .ri-cap{visibility:hidden}
 #ri-c{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
 #intro.gl #ri-c{opacity:1}
 #ri-l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#ri-l polyline{fill:none;stroke:rgba(190,215,240,.55);stroke-width:1.3}
-#ri-l circle{fill:#2a78d6;stroke:#fff;stroke-width:1.6}
-#ri-l circle.pulse{fill:none;stroke:#6aa8ff;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ripulse 1.6s ease-out infinite}
+#ri-l polyline{fill:none;stroke:rgba(15,34,51,.38);stroke-width:1.3}
+#ri-l circle{fill:#e8740c;stroke:#fff;stroke-width:1.6}
+#ri-l circle.pulse{fill:none;stroke:#e8740c;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ripulse 1.6s ease-out infinite}
 @keyframes ripulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(3.4)}}
 .ri-cl{position:absolute;left:0;top:0;width:min(340px,26vw);opacity:0;transition:opacity .5s}
 .ri-cl.on{opacity:1}
-.ri-cl b{display:block;font-size:clamp(18px,1.45vw,28px);font-weight:600;letter-spacing:-.2px}
-.ri-foot{position:absolute;left:6vw;right:6vw;bottom:5vh;display:flex;justify-content:space-between;align-items:center;color:#8fa6bb;font-size:14px}
-.ri-foot b{color:#d3e2ef;font-weight:600}
-.ri-skip{background:none;border:0;color:#8fa6bb;font-size:15px}
-.ri-skip kbd{font:600 12px var(--mono);border:1px solid #46657f;border-radius:5px;padding:1px 7px;margin-left:6px}
+.ri-cl b{display:block;font-size:clamp(18px,1.45vw,28px);font-weight:600;letter-spacing:-.2px;color:#0f2233}
+.ri-foot{position:absolute;left:6vw;right:6vw;bottom:5vh;display:flex;justify-content:space-between;align-items:center;color:#5b6b7a;font-size:14px}
+.ri-foot b{color:#0f2233;font-weight:600}
+.ri-skip{background:none;border:0;color:#5b6b7a;font-size:15px}
+.ri-skip kbd{font:600 12px var(--mono);border:1px solid #c4ccd4;border-radius:5px;padding:1px 7px;margin-left:6px}
 @media (prefers-reduced-motion:reduce){#ri-l circle.pulse{animation:none}}
 
 /* overlays */
@@ -782,7 +782,7 @@ function go(view,vid){st.view=view;if(vid)st.vid=vid;if((view==='diag'||view==='
 /* ---------- app bar ---------- */
 function bar(){const v=st.vid?VBY[st.vid]:null,cr=[`<button data-go="fleet">Fleet</button>`];
   if(st.view!=='fleet'&&v){cr.push('›',st.view==='detail'?`<b>${v.id}</b>`:`<button data-open="${v.id}">${v.id}</button>`);if(st.view==='diag')cr.push('›','<b>Diagnostics</b>');if(st.view==='schedule')cr.push('›','<b>Schedule repair</b>')}
-  return `<div class="brand"><svg width="30" height="30" viewBox="0 0 26 26" fill="none"><rect x="1" y="1" width="24" height="24" rx="7" fill="#1d6ff2"/><path d="M6 15.5l4-4 3 3 6-6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="8.5" r="1.8" fill="#1baf7a"/></svg>FleetSync</div><div class="org">UT Dallas Facilities<small>Fleet garage</small></div><div class="crumbs">${cr.join('')}</div>
+  return `<div class="brand"><svg width="28" height="30" viewBox="-50 -50 100 106" fill="none" aria-hidden="true"><path d="M-26 -48 H26 A22 22 0 0 1 48 -26 V14 A22 22 0 0 1 26 36 H-8 L-30 54 L-26 36 A22 22 0 0 1 -48 14 V-26 A22 22 0 0 1 -26 -48 Z" fill="#ffffff"/><path d="M-32 -2 H-17 L-9 -17 L3 15 L11 -2 H18" fill="none" stroke="#0f2233" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="-2" r="7" fill="#e8740c"/></svg>FleetSync</div><div class="org">UT Dallas Facilities<small>Fleet garage</small></div><div class="crumbs">${cr.join('')}</div>
   <span class="blive" title="Demo fleet connectivity"><i></i><strong>318 / 320</strong> readers online</span><span class="demo-source" title="FleetSync presentation environment"><i></i>Demo</span><span class="avatar" title="Demo operator">DB</span>`}
 /* ---------- fleet ---------- */
 function fleetRows(){
@@ -1072,9 +1072,8 @@ function makeReader(T,renderer){
   const M={chip:new T.MeshStandardMaterial({color:0x17191c,roughness:0.55}),lead:new T.MeshStandardMaterial({color:0xcfd4d8,metalness:0.95,roughness:0.3}),
     can:new T.MeshStandardMaterial({color:0xc2c7cc,metalness:0.92,roughness:0.36}),cer:new T.MeshStandardMaterial({color:0xa98760,roughness:0.65}),res:new T.MeshStandardMaterial({color:0x141518,roughness:0.6}),
     gold:new T.MeshStandardMaterial({color:0xd9b25a,metalness:1,roughness:0.28}),white:new T.MeshStandardMaterial({color:0xe9ece8,roughness:0.5}),plast:new T.MeshStandardMaterial({color:0x101216,roughness:0.7})};
-  const logo=(x,cx,cy,L)=>{x.save();x.translate(cx,cy);x.fillStyle='#2a78d6';const r=L*0.22;x.beginPath();x.moveTo(-L/2+r,-L/2);x.arcTo(L/2,-L/2,L/2,L/2,r);x.arcTo(L/2,L/2,-L/2,L/2,r);x.arcTo(-L/2,L/2,-L/2,-L/2,r);x.arcTo(-L/2,-L/2,L/2,-L/2,r);x.fill();
-    x.strokeStyle='#fff';x.lineWidth=L*0.095;x.lineCap=x.lineJoin='round';x.beginPath();x.moveTo(-L*0.3,L*0.13);x.lineTo(-L*0.1,-L*0.08);x.lineTo(L*0.06,L*0.08);x.lineTo(L*0.3,-L*0.16);x.stroke();
-    x.fillStyle='#1baf7a';x.beginPath();x.arc(L*0.29,-L*0.26,L*0.087,0,7);x.fill();x.restore()};
+  const logo=(x,cx,cy,L)=>{x.save();x.translate(cx,cy);x.scale(L/100,L/100);x.fillStyle='#ffffff';x.fill(new Path2D('M-26 -48 H26 A22 22 0 0 1 48 -26 V14 A22 22 0 0 1 26 36 H-8 L-30 54 L-26 36 A22 22 0 0 1 -48 14 V-26 A22 22 0 0 1 -26 -48 Z'));
+    x.strokeStyle='#0f2233';x.lineWidth=7.5;x.lineCap=x.lineJoin='round';x.stroke(new Path2D('M-32 -2 H-17 L-9 -17 L3 15 L11 -2 H18'));x.fillStyle='#e8740c';x.beginPath();x.arc(30,-2,7,0,7);x.fill();x.restore()};
 
   /* ================= HUB ================= */
   const HW=7.8,HD=5.4;
@@ -1088,7 +1087,7 @@ function makeReader(T,renderer){
     const grd=x.createRadialGradient(W*0.3,H*0.25,40,W/2,H/2,W*0.7);grd.addColorStop(0,'rgba(90,130,170,.16)');grd.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=grd;x.fillRect(0,0,W,H);
     logo(x,W/2,H*0.36,210);
     x.fillStyle='#ffffff';x.font='600 120px "IBM Plex Sans", Arial, sans-serif';x.textAlign='center';x.fillText('FleetSync',W/2,H*0.72);
-    x.fillStyle='#7f93a6';x.font='500 42px "IBM Plex Sans", Arial, sans-serif';x.fillText('T R I P   H U B',W/2,H*0.82);
+    x.fillStyle='#7f93a6';x.font='500 42px "IBM Plex Sans", Arial, sans-serif';x.fillText('Hear it from the truck.',W/2,H*0.82);
     x.fillStyle='#4b5866';x.font='500 26px "IBM Plex Mono", monospace';x.fillText('HUB-1  ·  5 V  ·  Wi-Fi  ·  GNSS',W/2,H*0.93)});
   const pg=new T.ShapeGeometry(rr(PW,PD,0.6),24);pg.rotateX(-Math.PI/2);
   {const uv=pg.attributes.uv,pos=pg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pos.getX(i)/PW+0.5,-pos.getZ(i)/PD+0.5)}
@@ -1225,7 +1224,7 @@ function readerStage(T,renderer,opts){
   const PARTS=[['obd','OBD-II reader','l'],['cab','Power + data cable','l'],['sd','microSD · stores every trip','l'],['pwr','Power: truck 12 V → 5 V','l'],
     ['cpu','Quad-core ARM processor','r'],['mem','1 GB memory','r'],['wifi','Wi-Fi · uploads on campus','r'],['gps','GPS · where it stopped','r']];
   const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','FleetSync');
-  el.innerHTML='<div class="ri-stand"><svg viewBox="-60 -60 120 120" aria-hidden="true"><rect x="-55" y="-55" width="110" height="110" rx="24" fill="#2a78d6"/><path d="M-33 14 -11 -9 7 9 33 -18" fill="none" stroke="#fff" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="-29" r="9.5" fill="#1baf7a"/></svg><b>FleetSync</b><span>The truck tells the garage first.</span></div>'+
+  el.innerHTML='<div class="ri-stand"><svg viewBox="-50 -50 100 106" aria-hidden="true"><path d="M-26 -48 H26 A22 22 0 0 1 48 -26 V14 A22 22 0 0 1 26 36 H-8 L-30 54 L-26 36 A22 22 0 0 1 -48 14 V-26 A22 22 0 0 1 -26 -48 Z" fill="#0f2233"/><path d="M-32 -2 H-17 L-9 -17 L3 15 L11 -2 H18" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="-2" r="7" fill="#e8740c"/></svg><b>FleetSync</b><span>Hear it from the truck.</span></div>'+
     '<canvas id="ri-c" aria-hidden="true"></canvas><svg id="ri-l" aria-hidden="true"></svg>'+PARTS.map(p=>'<div class="ri-cl"><b>'+p[1]+'</b></div>').join('')+
     '<div class="ri-foot"><span class="ri-cap"><b>FleetSync reader + trip hub</b> · concept hardware</span><button class="ri-skip" type="button"><span class="ri-act">Start</span> <kbd>Space</kbd></button></div>';
   document.body.appendChild(el);
@@ -1239,7 +1238,7 @@ function readerStage(T,renderer,opts){
     try{
       const r=new T.WebGLRenderer({canvas:document.getElementById('ri-c'),antialias:true,alpha:true});
       r.setPixelRatio(Math.min(2,window.devicePixelRatio||1));r.outputEncoding=T.sRGBEncoding;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.05;r.setClearColor(0,0);
-      const stg=readerStage(T,r,{shadow:0.7});const cam=new T.PerspectiveCamera(30,1,0.1,200);
+      const stg=readerStage(T,r,{shadow:0.38});const cam=new T.PerspectiveCamera(30,1,0.1,200);
       R={r,st:stg,cam,v:new T.Vector3()};resize();
     }catch(e){failed=true;R=null}
   }
@@ -1250,7 +1249,7 @@ function readerStage(T,renderer,opts){
     kit.rotation.x=1.25*(1-h)+0.1*h+o*0.12;kit.rotation.y=-0.22*h;
     kit.position.set(-HX*(1-h)*0.98-0.45*h,-0.3+Math.sin(Math.min(t,2.2)*1.4)*0.05*(1-h),0);
     u.lid.position.set(0,o*2.6,-o*3.3);u.lid.rotation.x=-o*0.22;
-    const f=Math.max(1,(16/9)/(innerWidth/innerHeight)),D=(15.5+11*z)*(1+(f*1.2-1)*z);R.cam.position.set(0,D*(0.33+0.07*z),D);R.cam.lookAt(0,0.1+o*0.95,0.4*z);
+    const f=Math.max(1,(16/9)/(innerWidth/innerHeight)),D=(15.5+11*z)*(1+(f*1.2-1)*z);R.cam.position.set(0,D*(0.33+0.07*z),D);R.cam.lookAt(0,0.1-0.8*z+o*0.95,0.4*z);
   }
   function frame(now){
     if(mode==='off'||mode==='stand'||!R)return;raf=requestAnimationFrame(frame);
