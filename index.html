@@ -1429,20 +1429,20 @@ function buildRealTruck(T,car,root){
   // ---- hide the hand-built body; keep the cable, highlight rings and the real model
   const keep=new Set([u.cable,u.r1,u.r2,wrap,pivot]);car.children.forEach(c=>{if(!keep.has(c)&&!c.userData.livery)c.visible=false});
   // ---- where things go in this cab (scene units; driver side is -z)
-  const SC=0.1,P=u.P={port:[2.95,2.07,-1.55],hub:[3.02,3.5,-0.42]};
-  const port=new T.Mesh(new T.BoxGeometry(0.3,0.07,0.12),new T.MeshStandardMaterial({color:lin(0x101214),roughness:0.7}));port.position.set(P.port[0],P.port[1]+0.21,P.port[2]);port.userData.livery=true;car.add(port);
-  u.place={hub:{p:P.hub,ry:Math.PI,s:SC},rdr:{p:P.port,rx:-Math.PI/2,ry:0,s:SC}};
-  u.anchors={reader:[P.port[0],P.port[1]-0.1,P.port[2]],hub:[P.hub[0],P.hub[1]+0.15,P.hub[2]]};
-  u.r1.position.set(P.port[0],P.port[1]-0.08,P.port[2]);u.r2.position.set(P.hub[0],P.hub[1]+0.03,P.hub[2]);
-  const path=new T.CatmullRomCurve3([[P.port[0],P.port[1]-0.15,P.port[2]],[P.port[0]+0.05,P.port[1]-0.25,P.port[2]-0.3],[P.port[0]+0.1,P.port[1]-0.05,P.port[2]-0.62],[P.port[0]+0.15,P.port[1]+0.6,P.port[2]-0.7],
-    [P.port[0]+0.2,P.hub[1]-0.55,P.port[2]-0.62],[P.hub[0]+0.2,P.hub[1]-0.32,P.port[2]-0.2],[P.hub[0]+0.35,P.hub[1]-0.25,P.hub[2]-0.55],[P.hub[0]+0.4,P.hub[1]-0.05,P.hub[2]-0.1],[P.hub[0]+0.42,P.hub[1]+0.0,P.hub[2]+0.07]].map(p=>new T.Vector3(...p)));
-  u.cable.geometry.dispose();u.cable.geometry=new T.TubeGeometry(path,110,0.026,8,false);u.cable.geometry.setDrawRange(0,0);u.cableCount=u.cable.geometry.index.count;
-  // ---- the camera: a quick 360 around the truck, the door swings open, then in through the doorway
+  // the OBD socket faces the driver's knees in the lower dash; the reader plugs straight in, label up; the hub sits on the footwell's inner wall beside it
+  const SC=0.1,P=u.P={port:[2.7,2.24,-1.5],hub:[3.0,1.72,-0.8]};
+  const port=new T.Mesh(new T.BoxGeometry(0.16,0.15,0.36),new T.MeshStandardMaterial({color:lin(0x101214),roughness:0.7}));port.position.set(P.port[0]+0.25,P.port[1]-0.03,P.port[2]);port.userData.livery=true;car.add(port);
+  u.place={hub:{p:P.hub,ry:Math.PI/2,s:SC},rdr:{p:P.port,ry:Math.PI/2,s:SC}};
+  u.anchors={reader:[P.port[0]-0.05,P.port[1]+0.04,P.port[2]],hub:[P.hub[0],P.hub[1]+0.1,P.hub[2]]};
+  u.r1.position.set(P.port[0],P.port[1]+0.03,P.port[2]);u.r2.position.set(P.hub[0],P.hub[1]+0.08,P.hub[2]);
+  const path=new T.CatmullRomCurve3([[P.port[0]-0.15,P.port[1]-0.03,P.port[2]],[P.port[0]-0.24,P.port[1]-0.14,P.port[2]+0.03],[P.port[0]-0.16,P.hub[1]+0.12,P.port[2]+0.22],[P.hub[0]-0.32,P.hub[1]+0.07,P.hub[2]-0.18],[P.hub[0]-0.27,P.hub[1]+0.06,P.hub[2]-0.05]].map(p=>new T.Vector3(...p)));
+  u.cable.geometry.dispose();u.cable.geometry=new T.TubeGeometry(path,80,0.022,8,false);u.cable.geometry.setDrawRange(0,0);u.cableCount=u.cable.geometry.index.count;
+  // ---- the camera: a gentle turn around the truck, the door swings open, then in through the doorway to the footwell
   const TL=u.tl={orbit:3.0,door:[3.1,1.1],rd:4.35,cab:[4.5,1.2],hb:5.5,end:7.4};
-  const C0={p:[-1.9,3.0,-8.6],l:[2.9,2.2,-1.45]},C1={p:[-0.6,5.0,-8.0],l:[2.95,3.15,-0.8]},C2={p:[-0.4,5.3,-7.6],l:[3.0,3.3,-0.6]};
+  const C0={p:[-1.2,3.4,-7.8],l:[2.8,2.05,-1.1]},C1={p:[-0.1,3.3,-6.4],l:[2.8,2.05,-1.1]},C2={p:[0.15,3.25,-6.0],l:[2.8,2.05,-1.1]};
   u.cam=(t,f)=>{const e=x=>{x=Math.max(0,Math.min(1,x));return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
     const a0=-Math.PI*0.3,R=21,orb=a=>({p:[R*Math.cos(a)*f,6.2,R*Math.sin(a)*f],l:[0,2.3,0]});
-    if(t<TL.orbit)return orb(a0+2*Math.PI*e(t/TL.orbit));
+    if(t<TL.orbit)return orb(a0+0.75*(1-e(t/TL.orbit)));   // a gentle turn (about 45 degrees) that settles on the driver's side
     const O=orb(a0);
     if(t<TL.rd){const k=e((t-TL.orbit)/(TL.rd-TL.orbit));return{p:V3(O.p,C0.p,k),l:V3(O.l,C0.l,k)}}
     if(t<TL.hb)return{p:V3(C0.p,C1.p,e((t-TL.rd)/(TL.hb-TL.rd))),l:V3(C0.l,C1.l,e((t-TL.rd)/(TL.hb-TL.rd)))};
@@ -1470,10 +1470,10 @@ function readerStage(T,renderer,opts){
 }
 /* ---------- opening: FleetSync logo on standby; Space plays the hardware, Space again opens the dashboard ---------- */
 (function(){
-  let FADE=7.0,FLY=8.8;const TK0=4.4;let TEND=FLY+(11.4-TK0);   // truck scene (real model: 0-3 s 360, door opens, reader + hub; fades from 7.4 s) · parts glide into the close-up · close-up from its 4.4 s mark · holds still at TEND
-  const CARL=[['reader','The reader plugs in here','Under the steering wheel, by the pedals. Every car and truck since 1996 has this port.'],['hub','The trip hub sits on the dashboard','A thin cable runs up the side of the dash. Nothing to rewire.']];
-  const PARTS=[['obd','OBD-II reader','l'],['cab','Power + data cable','l'],['sd','microSD · stores every trip','l'],['pwr','Power: truck 12 V → 5 V','l'],
-    ['cpu','Quad-core ARM processor','r'],['mem','1 GB memory','r'],['wifi','Wi-Fi · uploads on campus','r'],['gps','GPS · where it stopped','r']];
+  let FADE=7.0,FLY=8.8;const TK0=4.4;let TEND=FLY+(11.4-TK0);   // truck scene (real model: 0-3 s gentle turn, door opens, reader + hub; fades from 7.4 s) · parts glide into the close-up · close-up from its 4.4 s mark · holds still at TEND
+  const CARL=[['reader','The reader plugs in here','Under the steering wheel, by the pedals. Every car and truck since 1996 has this port.'],['hub','The trip hub tucks in beside it','Out of sight under the dash, on a short cable. Nothing to rewire.']];
+  const PARTS=[['obd','OBD-II reader','l'],['cab','Power + data cable','l'],['sd','microSD card','l'],['pwr','12 V → 5 V power','l'],
+    ['cpu','Quad-core ARM processor','r'],['mem','1 GB memory','r'],['wifi','Wi-Fi','r'],['gps','GPS','r']];
   const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','FleetSync');
   el.innerHTML='<div class="ri-stand"><svg viewBox="-50 -50 100 106" aria-hidden="true"><path d="M-26 -48 H26 A22 22 0 0 1 48 -26 V14 A22 22 0 0 1 26 36 H-8 L-30 54 L-26 36 A22 22 0 0 1 -48 14 V-26 A22 22 0 0 1 -26 -48 Z" fill="#0f2233"/><path d="M-32 -2 H-17 L-9 -17 L3 15 L11 -2 H18" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="-2" r="7" fill="#e8740c"/></svg><b>FleetSync</b><span>Hear it from the truck.</span></div>'+
     '<canvas id="ri-c" aria-hidden="true"></canvas><svg id="ri-l" aria-hidden="true"></svg>'+PARTS.map(p=>'<div class="ri-cl"><b>'+p[1]+'</b></div>').join('')+
