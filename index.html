@@ -263,7 +263,7 @@ select{font:inherit;font-size:14.5px;border:1px solid #d0d5dd;border-radius:8px;
 .ri-stand span{color:#5b6b7a;font-size:clamp(18px,1.6vw,28px)}
 #intro.stand .ri-cap{visibility:hidden}
 .ri-cl small{display:block;margin-top:6px;color:#5b6b7a;font-size:clamp(14px,1.05vw,19px);font-weight:400;line-height:1.35}
-.ri-car{width:min(400px,29vw);background:rgba(255,255,255,.94);padding:14px 18px 16px;border-radius:12px;box-shadow:0 6px 24px rgba(15,34,51,.14)}
+.ri-car{width:auto;white-space:nowrap;background:rgba(255,255,255,.96);padding:9px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(15,34,51,.18)}.ri-car b{font-size:clamp(16px,1.2vw,23px)!important}
 .ri-fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 #ri-c{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
 #intro.gl #ri-c{opacity:1}
@@ -429,10 +429,65 @@ select{border-radius:8px;border-color:#c9d3db}
 .issue-card h2{font-size:22px;letter-spacing:-.4px}
 .qitem .spill{align-self:start;justify-self:end}
 @media(max-width:1200px){.kpis{gap:10px}.stats{gap:10px}}
+
+/* ---------- App shell: sidebar + light top bar ---------- */
+body{padding-left:248px}
+.side{position:fixed;left:0;top:0;bottom:0;width:248px;background:#0f1e28;color:#c9d5dd;display:flex;flex-direction:column;gap:2px;padding:18px 14px 16px;z-index:40;border-right:1px solid #1b2d39;overflow-y:auto}
+.sbrand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;color:#fff;font-size:19px;font-weight:700;letter-spacing:-.3px}
+.sorg{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #22384a;border-radius:10px;margin-bottom:8px;background:#132834}
+.sorg-i{width:32px;height:32px;border-radius:8px;background:#c75b12;color:#fff;display:grid;place-items:center;font:700 12px var(--font);flex:none}
+.sorg b{display:block;color:#fff;font-size:13.5px;font-weight:600}.sorg small{color:#8ea3b1;font-size:12px}
+.ssec{font:600 11px var(--font);letter-spacing:.11em;text-transform:uppercase;color:#6c8494;padding:16px 10px 6px}
+.snav{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;color:#c3d0d9;padding:9px 10px;border-radius:8px;font-size:14.5px;font-weight:500;text-align:left;transition:background .15s,color .15s}
+.snav svg{width:18px;height:18px;flex:none;opacity:.9}.snav span{flex:1}
+.snav em{font:600 12px var(--font);font-style:normal;background:#1c3443;color:#c3d0d9;border-radius:999px;padding:1px 8px;min-width:24px;text-align:center}
+.snav em.attn{background:#d92d20;color:#fff}
+.snav:hover{background:#163040;color:#fff}
+.snav.on{background:#1d3c4e;color:#fff;box-shadow:inset 3px 0 0 #e8740c}
+.sfoot{margin-top:auto;padding-top:14px;border-top:1px solid #1b2d39;display:flex;flex-direction:column;gap:10px}
+.slive{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9fb2bf;padding:0 10px}.slive i{width:8px;height:8px;border-radius:50%;background:#17b26a;box-shadow:0 0 0 3px rgba(23,178,106,.2)}.slive b{color:#fff}
+.suser{display:flex;gap:10px;align-items:center;padding:6px 10px}.suser .avatar{width:32px;height:32px;border-radius:50%;background:#2e4555}.suser b{display:block;color:#fff;font-size:13.5px;font-weight:600}.suser small{color:#8ea3b1;font-size:12px}
+.appbar{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:none;height:60px;padding:0 30px;gap:14px}
+.appbar .crumbs{border-left:0;padding-left:0;color:var(--muted);font-size:14.5px;gap:6px}.appbar .crumbs i{font-style:normal;color:#b5c1ca}
+.appbar .crumbs button{color:var(--muted);padding:4px 6px}.appbar .crumbs button:hover{color:var(--ink);background:var(--sunken)}.appbar .crumbs b{color:var(--ink);font-weight:600}
+.tsearch{display:flex;align-items:center;gap:8px;height:38px;width:min(360px,28vw);border:1px solid var(--line);border-radius:10px;padding:0 10px 0 12px;background:#f5f7f9;color:var(--muted);cursor:text;transition:border-color .15s,box-shadow .15s,background .15s}
+.tsearch svg{width:16px;height:16px;flex:none}.tsearch input{border:0;background:none;outline:0;font:inherit;font-size:14px;width:100%;color:var(--ink)}
+.tsearch kbd{font:600 11px var(--font);color:#8a9aa6;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:#fff}
+.tsearch:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,93,138,.14);background:#fff}
+.tchip{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff;white-space:nowrap}.tchip i{width:7px;height:7px;border-radius:50%;background:#17b26a}
+.page{max-width:1680px}
+.card,.stile,.tablecard{scroll-margin-top:84px}
+.subnav{top:60px}
+.stile{border-top:1px solid var(--line)}
+.stile .l{display:flex;align-items:center;gap:10px}
+.stile .ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--dot) 12%,#fff);color:var(--dot);flex:none}.stile .ico svg{width:17px;height:17px}
+.stile .n{margin-top:6px}
+.stile[aria-pressed="true"] .ico{background:#fff}
+/* guided demo: the sidebar folds to an icon rail so the demo card has room */
+body.pitch-demo{padding-left:72px}
+body.pitch-demo .side{width:72px;padding:18px 10px}
+body.pitch-demo .side :is(.sbrand b,.sorg div,.ssec,.snav span,.snav em,.slive,.suser div){display:none}
+body.pitch-demo .sbrand{justify-content:center;padding:4px 0 16px}body.pitch-demo .sorg{justify-content:center;border:0;background:none;padding:4px 0 10px}
+body.pitch-demo .snav{justify-content:center;padding:10px 0}body.pitch-demo .suser{justify-content:center;padding:6px 0}
+/* arrival from the intro: sidebar slides in, content rises in sequence */
+@keyframes fsSide{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fsUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+body.arrive .side{animation:fsSide .55s cubic-bezier(.2,.8,.2,1) both}
+body.arrive #bar{animation:fsIn .45s .08s ease both}
+body.arrive #main .ph{animation:fsUp .5s .12s cubic-bezier(.2,.8,.2,1) both}
+body.arrive #main .kpis-note,body.arrive #main .kpis{animation:fsUp .55s .2s cubic-bezier(.2,.8,.2,1) both}
+body.arrive #main .grid{animation:fsUp .6s .3s cubic-bezier(.2,.8,.2,1) both}
+body.flying .side .slogo{visibility:hidden}
+#fs-fly{position:fixed;z-index:200;pointer-events:none;transform-origin:0 0}
+#fs-fly svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 16px rgba(15,34,51,.25))}
+@media (prefers-reduced-motion:reduce){body.arrive .side,body.arrive #bar,body.arrive #main *{animation:none!important}}
+@media(max-width:1500px){#main>.grid>.c8.tablecard{grid-column:span 12}#main>.grid>.c4{grid-column:span 12;flex-direction:row!important;align-items:stretch}#main>.grid>.c4>.card{flex:1;min-width:0}}
+@media(max-width:900px){body,body.pitch-demo{padding-left:0}.side{display:none}.tsearch{display:none}}
 </style>
 </head>
 <body>
 
+<nav class="side" id="side" aria-label="Main"></nav>
 <header class="appbar" id="bar"></header>
 <main class="page" id="main"></main>
 <div id="tip"></div><div class="toast" id="toast" role="status"></div>
@@ -529,7 +584,7 @@ const ISS={
   target:{key:'peak',label:'Peak coolant temperature',u:'°F',thr:215,dir:1,d:0,alerts:[220,225,230]},feats:['stop','amb','spd','load','hp'],
   insight:{stop:'Longer stops, hotter engine. Points to the cooling fan.'},
   hyps:[['Cooling fan not engaging at idle','s','Temperature climbs only while stopped and falls once the truck moves.'],['Low coolant','p','The truck has no coolant level sensor. It would usually run hot at speed too, which we do not see.'],['Stuck thermostat','u','Would run hot at driving speed, not only when stopped.'],['Failing water pump','u','Would run hot under load, not only when stopped.'],['Hot weather','u','It overheated on cool days too. Outside temperature barely moves the result.']],
-  rec:{sigs:['coolant','rpm','load','iat'],dur:1,th:1},part:'Cooling fan clutch',who:'Contractor',pd:1},
+  rec:{sigs:['coolant','rpm','load','iat'],dur:1,th:1},part:'Cooling fan clutch',who:'Garage (in-house)',pd:1},
  misfire:{title:'Misfires on cylinder 3, mostly cold',pattern:'Misfires on cold starts.',cause:'Likely an ignition coil or spark plug on cylinder 3. A technician confirms.',wait:'A week or two, but avoid heavy loads.',ifwait:'Risk of converter damage.',
   target:{key:'mis',label:'Misfires per trip',u:'',thr:5,dir:1,d:0,alerts:[4,6,10]},feats:['cs','load','stop','spd','amb','dur'],
   insight:{cs:'Colder starts, more misfires. Points to a plug or coil.'},
@@ -585,7 +640,7 @@ const JOBSD={
  Athletics:{1:'Field prep',3:'Game setup',5:'Field prep',6:'Field prep',8:'Game setup'}
 };
 const FLEET=[
- {id:'Truck 17',yr:2020,mk:'Chevrolet',md:'Silverado 1500',dept:'Plumbing',kind:'truck',miles:61420,hrs:2214,days:5.2,hpd:3.1,svc:['38 days ago','Oil change'],hist:[['Jul 2026','Coolant hose replaced','problem'],['Oct 2025','Brake pads','problem'],['Sep 2026','Oil change','service']],home:'yard',sites:['field','north','lib'],status:'attn',issue:'overheat',seed:17,backup:'Truck 5'},
+ {id:'Truck 17',yr:2020,mk:'Chevrolet',md:'Silverado 1500',dept:'Plumbing',kind:'truck',miles:61420,hrs:2214,days:5.2,hpd:3.1,svc:['38 days ago','Oil change'],hist:[['Jul 2026','Tire replaced','problem'],['Oct 2025','Brake pads','problem'],['Sep 2026','Oil change','service']],home:'yard',sites:['field','north','lib'],status:'attn',issue:'overheat',seed:17,backup:'Truck 5'},
  {id:'Truck 41',yr:2017,mk:'Chevrolet',md:'Silverado 2500',dept:'Facilities Trades',kind:'truck',miles:88310,hrs:3120,days:4.6,hpd:3.8,svc:['71 days ago','Oil change'],hist:[['Feb 2026','Alternator replaced','problem'],['Jul 2026','Oil change','service']],home:'yard',sites:['south','mail','plaza'],status:'attn',issue:'misfire',seed:41,backup:'Truck 12'},
  {id:'Truck 23',yr:2018,mk:'Ram',md:'1500',dept:'HVAC',kind:'truck',miles:54870,hrs:1960,days:4.8,hpd:3.4,svc:['22 days ago','Oil change'],hist:[['Mar 2026','Tires replaced','service'],['Nov 2025','Battery jump-started','problem']],home:'yard',sites:['plant','lib','res'],status:'watch',issue:'battery',sev:1,seed:23,backup:'Truck 28'},
  {id:'Truck 52',yr:2016,mk:'Chevrolet',md:'Silverado 1500',dept:'Electrical',kind:'truck',miles:97650,hrs:3560,days:4.1,hpd:2.9,svc:['49 days ago','Oil change'],hist:[['May 2026','Wipers and lights','service']],home:'garage',sites:['north','plaza','res'],status:'watch',issue:'battery',sev:.55,seed:52,backup:'Truck 12'},
@@ -595,7 +650,7 @@ const FLEET=[
  {id:'Van 9',yr:2017,mk:'Ford',md:'Transit Connect',dept:'Mail Operations',kind:'van',miles:66940,hrs:2480,days:5.2,hpd:4.4,svc:['33 days ago','Oil change'],hist:[['Jun 2026','Wiper motor','problem']],home:'mail',sites:['res','lib','east'],status:'mon',issue:'lean',seed:9,backup:'Van 11',mon:{on:true,total:5,done:2,sigs:['ltft','stft','maf','load'],th:1}},
  {id:'Van 14',yr:2018,mk:'Ford',md:'Transit 250',dept:'Housing',kind:'van',miles:80060,hrs:3050,days:4.4,hpd:3.0,svc:['4,820 mi ago','Oil change'],hist:[['Mar 2026','Oil change','service']],home:'east',sites:['res','plaza','rec'],status:'sched',issue:'service',seed:14,backup:'Van 3',sched:{day:demoWeekday(3),what:'Oil service, due at 5,000 miles'}},
  {id:'Truck 31',yr:2020,mk:'Chevrolet',md:'Silverado 1500',dept:'Grounds',kind:'truck',miles:42110,hrs:1520,days:4.9,hpd:3.3,svc:['4,690 mi ago','Oil change'],hist:[['Jan 2026','Tires rotated','service']],home:'lot',sites:['field','rec','south'],status:'sched',issue:'service',seed:31,backup:'Truck 35',sched:{day:demoWeekday(4),what:'Oil service, due at 5,000 miles'}},
- {id:'Truck 44',yr:2018,mk:'Ford',md:'F-150',dept:'Grounds',kind:'truck',miles:58640,hrs:2150,days:4.7,hpd:3.6,svc:['26 days ago','Oil change'],hist:[['Jun 2026','Wiper motor','problem']],home:'lot',sites:['field','rec','south'],status:'ord',issue:'battery',sev:.95,seed:44,backup:'Truck 35',ord:{name:'Battery',who:'Garage (in-house)',pd:2,arrive:dayFrom(1),arrived:false,wo:'WO-1162'}},
+ {id:'Truck 44',yr:2018,mk:'Ford',md:'F-150',dept:'Grounds',kind:'truck',miles:58640,hrs:2150,days:4.7,hpd:3.6,svc:['26 days ago','Oil change'],hist:[['Jun 2026','Wiper motor','problem']],home:'lot',sites:['field','rec','south'],status:'ord',issue:'battery',sev:.95,seed:44,backup:'Truck 35',ord:{name:'Battery',who:'Garage (in-house)',pd:2,arrive:dayFrom(0),arrived:true,wo:'WO-1162'}},
  {id:'Truck 5',yr:2015,mk:'Ford',md:'F-150',dept:'Plumbing',kind:'truck',miles:118420,hrs:4210,days:3.9,hpd:2.6,svc:['19 days ago','Oil change'],hist:[['Dec 2025','Starter replaced','problem']],home:'yard',sites:['south','plaza','lib'],status:'ok',issue:'none',seed:5,backup:'Truck 12'},
  {id:'Truck 12',yr:2019,mk:'Ram',md:'2500',dept:'Facilities Trades',kind:'truck',miles:49300,hrs:1760,days:4.2,hpd:3.0,svc:['27 days ago','Oil change'],hist:[],home:'yard',sites:['north','plaza','mail'],status:'ok',issue:'none',seed:12,backup:'Truck 5'},
  {id:'Truck 28',yr:2021,mk:'Ford',md:'F-150',dept:'HVAC',kind:'truck',miles:31200,hrs:1180,days:4.6,hpd:3.5,svc:['35 days ago','Oil change'],hist:[],home:'yard',sites:['plant','lib','res'],status:'ok',issue:'none',seed:28,backup:'Truck 23'},
@@ -610,7 +665,7 @@ const FLEET=[
 const VBY=Object.fromEntries(FLEET.map(v=>[v.id,v]));
 FLEET.forEach(v=>{const r=rng(v.seed+7);v.wk=Array.from({length:7},(_,i)=>i>=5?+(r()*v.hpd*.6).toFixed(1):+(v.hpd*(.7+r()*.6)).toFixed(1));v.cfg=ISS[v.issue]||ISS.none;if(v.kind==='cart'&&v.issue==='none')v.cfg=ISS.cartnone;v.title=(ISS[v.issue]&&ISS[v.issue].title)||'No open issues';v.status0=v.status});
 const FIXES={
- overheat:[['Cooling fan clutch','Contractor',1],['Coolant top-off and pressure test','Garage (in-house)',0],['Thermostat','Garage (in-house)',1],['Water pump','Contractor',2]],
+ overheat:[['Cooling fan clutch','Garage (in-house)',1],['Coolant top-off and pressure test','Garage (in-house)',0],['Thermostat','Garage (in-house)',1],['Water pump','Contractor',2]],
  misfire:[['Ignition coil and spark plug, cylinder 3','Garage (in-house)',0],['Fuel injector, cylinder 3','Contractor',2],['Compression test first','Garage (in-house)',0]],
  battery:[['Battery','Garage (in-house)',0],['Clean terminals and run a drain test','Garage (in-house)',0],['Alternator','Contractor',1]],
  catalyst:[['Catalytic converter','Contractor',5],['Downstream oxygen sensor','Garage (in-house)',1]],
@@ -711,7 +766,7 @@ function tripLabel(tr){const M=tr.M;return M.date+', '+fmtClock(M.start)+' to '+
 const FEATS={stop:['Minutes stopped with engine running','min'],amb:['Intake air temperature at start','°F'],spd:['Average speed','mph'],load:['Average engine load','%'],dur:['Trip length','min'],hp:['Hours parked before the trip','h'],cs:['Coolant temperature at start','°F'],hour:['Time of day (hour)','h'],tn:['Time (trip number, oldest to newest)',''],idlef:['Share of the trip spent idling','%'],soc0:['Charge level at start','%']};
 function featVal(M,k){return k==='idlef'?M.idlef*100:M[k]}
 function worstTrip(v){const t=genTrips(v),T=v.cfg.target;let b=0;t.forEach((x,i)=>{const a=x.M[T.key],c=t[b].M[T.key];if(T.dir>0?a>c:a<c)b=i});return b}
-function corrList(v){const t=genTrips(v),T=v.cfg.target,y=t.map(x=>x.M[T.key]);return v.cfg.feats.map(k=>{const x=t.map(q=>featVal(q.M,k));return{k,r:pearson(x,y),x,y}}).sort((a,b)=>Math.abs(b.r)-Math.abs(a.r))}
+function corrList(v){const t=genTrips(v),T=v.cfg.target,y=t.map(x=>x.M[T.key]),lead=v.cfg.insight?Object.keys(v.cfg.insight)[0]:null;return v.cfg.feats.map(k=>{const x=t.map(q=>featVal(q.M,k));return{k,r:pearson(x,y),x,y}}).sort((a,b)=>(b.k===lead)-(a.k===lead)||Math.abs(b.r)-Math.abs(a.r))}
 
 /* ---------- tooltip + hover engine ---------- */
 const HV={};
@@ -849,10 +904,25 @@ function setHash(){const h=st.view==='fleet'?'#fleet':'#'+st.view+'-'+st.vid.rep
 function go(view,vid){if(vid&&vid!==st.vid)st.showAllService=false;st.view=view;if(vid)st.vid=vid;if((view==='diag'||view==='detail')&&(!st.d||st.d.vid!==st.vid))initDiag(VBY[st.vid]);st.menu=false;render(true)}
 
 /* ---------- app bar ---------- */
+const ICO=(()=>{const P={home:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',truck:'M2 6h12v10H2zM14 9.5h4.2L22 13v3h-8zM6.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  alert:'M12 3.5 2.5 20h19L12 3.5zM12 10v4.5M12 17.2v.3',pulse:'M2 12h4.5l2.5-7 5 14 2.5-7H22',box:'M21 7.5 12 3 3 7.5v9L12 21l9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9',cal:'M4 5.5h16V20H4zM4 10h16M8.5 3v4M15.5 3v4',
+  doc:'M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 13h7M9 17h5',chart:'M4 4v16h16M8 15l3.5-4.5 3 3L20 7',wrench:'M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5 6.5 20.5l5.7-5.7a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.6-.4-.4-2.6z',
+  search:'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-5-5',trend:'M3 17l6-6 4 4 8-8M15 7h6v6',check:'M5 12.5l4.5 4.5L19 7'};
+  const o={};for(const k in P)o[k]=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k]}"/></svg>`;return o})();
+const LOGO=`<svg class="slogo" width="28" height="30" viewBox="-50 -50 100 106" fill="none" aria-hidden="true"><path d="M-26 -48 H26 A22 22 0 0 1 48 -26 V14 A22 22 0 0 1 26 36 H-8 L-30 54 L-26 36 A22 22 0 0 1 -48 14 V-26 A22 22 0 0 1 -26 -48 Z" fill="#ffffff"/><path d="M-32 -2 H-17 L-9 -17 L3 15 L11 -2 H18" fill="none" stroke="#0f2233" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="-2" r="7" fill="#e8740c"/></svg>`;
+/* top bar: where you are, search, data freshness */
 function bar(){const v=st.vid?VBY[st.vid]:null,cr=[`<button data-go="fleet">Fleet</button>`];
-  if(st.view!=='fleet'&&v){cr.push('›',st.view==='detail'?`<b>${v.id}</b>`:`<button data-open="${v.id}">${v.id}</button>`);if(st.view==='diag')cr.push('›','<b>Diagnostics</b>');if(st.view==='schedule')cr.push('›','<b>Schedule repair</b>')}
-  return `<div class="brand"><svg width="28" height="30" viewBox="-50 -50 100 106" fill="none" aria-hidden="true"><path d="M-26 -48 H26 A22 22 0 0 1 48 -26 V14 A22 22 0 0 1 26 36 H-8 L-30 54 L-26 36 A22 22 0 0 1 -48 14 V-26 A22 22 0 0 1 -26 -48 Z" fill="#ffffff"/><path d="M-32 -2 H-17 L-9 -17 L3 15 L11 -2 H18" fill="none" stroke="#0f2233" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="-2" r="7" fill="#e8740c"/></svg>FleetSync</div><div class="org">UT Dallas Facilities<small>Fleet garage</small></div><div class="crumbs">${cr.join('')}</div>
-  <span class="blive" title="Demo fleet connectivity"><i></i><strong>318 / 320</strong> sample readers online</span><span class="demo-source" title="FleetSync presentation environment"><i></i>Demo</span><span class="avatar" title="Demo operator">DB</span>`}
+  if(st.view!=='fleet'&&v){cr.push('<i>/</i>',st.view==='detail'?`<b>${v.id}</b>`:`<button data-open="${v.id}">${v.id}</button>`);if(st.view==='diag')cr.push('<i>/</i>','<b>Diagnostics</b>');if(st.view==='schedule')cr.push('<i>/</i>','<b>Schedule repair</b>')}
+  else cr[0]='<b>Fleet overview</b>';
+  return `<div class="crumbs">${cr.join('')}</div><label class="tsearch">${ICO.search}<input id="top-search" placeholder="Search vehicles, departments, VIN" aria-label="Search vehicles"><kbd>Enter</kbd></label><span class="tchip" title="Sample data, refreshed from the readers"><i></i>Sample data · ${syncLabel(SYNC_TIME)}</span><span class="tchip">${fdate(TODAY)}</span>`}
+/* sidebar: the manager's work, with live counts */
+function side(){const c=stCounts(),v=st.vid?VBY[st.vid]:null,inV=st.view!=='fleet'&&v,F=st.view==='fleet';
+  const it=(ic,label,attrs,count,on,tone)=>`<button class="snav${on?' on':''}" ${attrs}>${ICO[ic]}<span>${label}</span>${count!=null?`<em class="${tone||''}">${count}</em>`:''}</button>`;
+  return `<div class="sbrand">${LOGO}<b>FleetSync</b></div><div class="sorg"><span class="sorg-i">UT</span><div><b>UT Dallas Facilities</b><small>Fleet garage</small></div></div>
+  <div class="ssec">Fleet</div>${it('home','Overview','data-go="fleet"',null,F&&!st.filter)}${it('truck','All vehicles','data-nav="vehicles"',c.attn+c.watch+c.mon+c.ord+c.sched+c.ok,F&&st.filter==='all')}${it('alert','Needs attention','data-nav="attn"',c.attn,F&&st.filter==='attn','attn')}
+  <div class="ssec">Maintenance</div>${it('pulse','Monitoring','data-nav="c-mon"',c.mon)}${it('box','Parts on order','data-nav="c-ord"',c.ord)}${it('cal','Garage schedule','data-nav="c-sch"',c.sched)}
+  ${inV?`<div class="ssec">${v.id}</div>${it('doc','Vehicle record',`data-open="${v.id}"`,null,st.view==='detail')}${it('chart','Diagnostics','data-go="diag"',null,st.view==='diag')}${it('wrench','Schedule repair','data-go="schedule"',null,st.view==='schedule')}`:''}
+  <div class="sfoot"><div class="slive"><i></i><b>318 / 320</b> readers online</div><div class="suser"><span class="avatar">DB</span><div><b>Fleet manager</b><small>Demo · sample data</small></div></div></div>`}
 /* ---------- fleet ---------- */
 function fleetRows(){
  const q=st.query.trim().toLowerCase(),f=st.filter;
@@ -866,17 +936,17 @@ function fleetRowLabel(rows){return rows.length+' vehicle'+(rows.length===1?'':'
 function refreshFleetRows(){const a=$('#fleet-rows'),b=$('#fleet-row-count');if(!a||!b)return;const rows=fleetRows();a.innerHTML=fleetTableRows(rows);b.textContent=fleetRowLabel(rows)}
 function viewFleet(){
   const c=stCounts(),f=st.filter;
-  const tiles=[['attn','Needs attention','Act today'],['watch','Watch','Trending the wrong way'],['mon','Monitoring','Collecting more data'],['ord','Part on order','Waiting on the part'],['sched','Scheduled','In the garage queue'],['ok','Healthy','Nothing to do']].map(([k,l,s])=>`<button class="stile ${k}" data-filter="${k}" aria-pressed="${f===k}"><span class="l">${l}</span><span class="n">${c[k]}</span><span class="s">${s}</span></button>`).join('');
+  const tiles=[['attn','Needs attention','Act today'],['watch','Watch','Trending the wrong way'],['mon','Monitoring','Collecting more data'],['ord','Part on order','Waiting on the part'],['sched','Scheduled','In the garage queue'],['ok','Healthy','Nothing to do']].map(([k,l,s])=>`<button class="stile ${k}" data-filter="${k}" aria-pressed="${f===k}"><span class="l"><span class="ico">${ICO[{attn:'alert',watch:'trend',mon:'pulse',ord:'box',sched:'cal',ok:'check'}[k]]}</span>${l}</span><span class="n">${c[k]}</span><span class="s">${s}</span></button>`).join('');
   const rows=fleetRows();
   const tbl=fleetTableRows(rows);
   const mon=FLEET.filter(v=>v.status==='mon'&&v.mon),ords=FLEET.filter(v=>v.status==='ord'&&v.ord),sch=FLEET.filter(v=>v.status==='sched'&&v.sched);
   const monH=mon.length?mon.map(v=>`<div class="qitem" role="button" tabindex="0" aria-label="Open ${v.id}" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.title}</span></b><span class="spill mon">Day ${v.mon.done} of ${v.mon.total}</span><div class="progress"><i style="width:${v.mon.done/v.mon.total*100}%"></i></div><small>Alert ${v.cfg.target.dir>0?'above':'below'} ${v.mon.thv!=null?v.mon.thv:v.cfg.target.alerts[1]}${v.cfg.target.u} · back ${dayFrom(v.mon.total-v.mon.done).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join(''):'<p class="sub">Nothing is being monitored.</p>';
   const ordH=ords.length?ords.map(v=>`<div class="qitem" role="button" tabindex="0" aria-label="Open ${v.id}" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill ord">${v.ord.arrived?'Arrived':'Due '+fdate(v.ord.arrive)}</span><small>${v.ord.wo?v.ord.wo+' · ':''}${esc(v.ord.name)}${v.ord.arrived?' · ready to schedule':''}</small></div>`).join(''):'<p class="sub">No parts on order.</p>';
   const schH=sch.length?sch.map(v=>`<div class="qitem" role="button" tabindex="0" aria-label="Open ${v.id}" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill sched">${v.sched.day}</span><small>${esc(v.sched.what)}</small></div>`).join(''):'<p class="sub">Nothing is scheduled.</p>';
-  return `<div class="ph"><div><div class="eyebrow">Facilities operations / Fleet management</div><h1>Fleet overview</h1><p>About 100 licensed vehicles · 220 golf carts · one garage</p></div><div class="phr"><span class="chip"><i></i>Sample update ${syncLabel(SYNC_TIME)}</span><span class="chip">${fdate(TODAY)}</span></div></div>
+  return `<div class="ph"><div><div class="eyebrow">Facilities operations / Fleet management</div><h1>Fleet overview</h1><p>About 100 licensed vehicles · 220 golf carts · one garage</p></div></div>
   <div class="kpis-note">Sample fleet health · 320 units</div><div class="kpis">${tiles}</div>
   <div class="grid"><div class="c8 card tablecard"><div class="chead"><div><h2>${f==='all'?'Vehicle register':f?STAT_NAME[f]+' vehicles':'Maintenance exceptions'}</h2><div class="sub" id="fleet-row-count">${fleetRowLabel(rows)}</div></div></div><div class="fleet-toolbar"><input id="fleet-search" aria-label="Search vehicles" placeholder="Search unit, model, plate or VIN" value="${esc(st.query)}"><select id="fleet-dept" aria-label="Filter department"><option value="">All departments</option>${[...new Set(FLEET.map(v=>v.dept))].sort().map(d=>`<option value="${esc(d)}" ${st.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn" data-filter="all" aria-pressed="${f==='all'}">${f==='all'?'Show exceptions':'All units'}</button><button class="btn" data-clear-fleet>Reset</button><button class="btn" data-export-fleet>Export CSV</button></div><div class="table-scroll"><table class="fleet-register"><thead><tr><th>Vehicle</th><th>Model</th><th>Department</th><th>Status</th><th>Issue</th><th>Last trip</th></tr></thead><tbody id="fleet-rows">${tbl}</tbody></table></div><div class="table-footer">${FLEET.length} detailed asset records available · fleet-wide status shown above</div></div>
-  <div class="c4" style="display:flex;flex-direction:column;gap:20px"><div class="card" id="c-mon"><div class="chead"><h2 class="queue-head">Active monitoring <span class="queue-count">${mon.length}</span></h2></div>${monH}</div><div class="card" id="c-ord"><div class="chead"><h2 class="queue-head">Parts on order <span class="queue-count">${ords.length}</span></h2></div>${ordH}</div><div class="card"><div class="chead"><h2 class="queue-head">Garage schedule <span class="queue-count">${sch.length}</span></h2></div>${schH}</div></div></div>`}
+  <div class="c4" style="display:flex;flex-direction:column;gap:20px"><div class="card" id="c-mon"><div class="chead"><h2 class="queue-head">Active monitoring <span class="queue-count">${mon.length}</span></h2></div>${monH}</div><div class="card" id="c-ord"><div class="chead"><h2 class="queue-head">Parts on order <span class="queue-count">${ords.length}</span></h2></div>${ordH}</div><div class="card" id="c-sch"><div class="chead"><h2 class="queue-head">Garage schedule <span class="queue-count">${sch.length}</span></h2></div>${schH}</div></div></div>`}
 /* ---------- vehicle ---------- */
 function stateBox(v){const cfg=v.cfg,s=v.status;
   if(s==='mon'&&v.mon)return `<div class="state mon"><b>Monitoring: day ${v.mon.done} of ${v.mon.total}</b><span>Alert ${cfg.target.dir>0?'above':'below'} ${v.mon.thv!=null?v.mon.thv:cfg.target.alerts[1]}${cfg.target.u}</span></div>`;
@@ -889,7 +959,7 @@ function viewDetail(){
   const tt=genTrips(v),TG=v.cfg.target,bad=tt.filter(x=>TG.dir>0?x.M[TG.key]>TG.thr:x.M[TG.key]<TG.thr);
   const facts=bad.length&&v.issue!=='service'?`${bad.length} of ${tt.length} trips past the alert level (${f1(TG.thr,TG.d)}${TG.u}) in the last 14 days · most recent ${bad[bad.length-1].M.date}`:esc(v.cfg.pattern||'');
   const issue=v.status==='ok'?'':`<div class="card issue-card" data-status="${v.status}"><div><div class="lbl">Open issue</div><h2>${esc(v.title)}</h2><p>${facts}</p>${stateBox(v)}</div>${spill(v.status)}</div>`;
-  return `<div class="vh"><div class="vhl"><div><div class="vid">UNIT ${v.id.replace(/\D/g,'')} · ${v.kind==='cart'?'NO PLATE':'EXEMPT PLATE '+(1000+v.seed*733%9000)+'-'+(100+v.seed*271%900)} · VIN …${(v.seed*48271%900000+100000)}</div><div class="vmodel">${v.id} <span style="font-weight:400;color:var(--muted);font-size:23px">/ ${modelOf(v)}</span></div><div class="tags"><span class="tag">${v.dept}</span>${spill(v.status)}</div></div></div><div class="acts"><button class="btn primary" data-go="diag">View diagnostics</button><button class="btn" data-go="schedule">Schedule repair</button></div></div>
+  return `<div class="vh"><div class="vhl"><div><div class="vid">UNIT ${v.id.replace(/\D/g,'')} · ${v.kind==='cart'?'NO PLATE':'EXEMPT PLATE '+(1000+v.seed*733%9000)+'-'+(100+v.seed*271%900)} · VIN …${(v.seed*48271%900000+100000)}</div><div class="vmodel">${v.id} <span style="font-weight:400;color:var(--muted);font-size:23px">/ ${modelOf(v)}</span></div><div class="tags"><span class="tag">${v.dept}</span>${spill(v.status)}</div></div></div><div class="acts"><button class="btn primary" data-go="diag">Open diagnostics</button><button class="btn" data-go="schedule">Schedule repair</button></div></div>
   <div class="stats">${stats.map(s=>`<div class="stat"><div class="lbl">${s[0]}</div><b>${s[1]}</b><span>${s[2]}</span></div>`).join('')}</div>
   ${issue}
   <div class="grid"><div class="c8 card" id="c-trend"><div class="chead"><div><h2>Trip condition history</h2><div class="sub">Last 14 days · red points exceed alert threshold</div></div></div>${trendChart('t-'+v.id,v)}</div>
@@ -915,7 +985,7 @@ function repairRecords(v){if(v._rep)return v._rep;const pool=ADDITIONAL_REPAIRS[
   for(let i=0;i<2;i++){const e=pool[(v.seed+i*3)%pool.length],d=190+(v.seed*13%51)+i*(230+v.seed%19),dt=dayFrom(-d),date=dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});items.push({title:e[0],date,source:e[1],downtime:e[2],provider:e[3],fix:e[4],when:dt.getTime()})}
   items.sort((a,b)=>b.when-a.when);v._rep=items;return items}
 function repairList(v){return '<ul class="rep">'+repairRecords(v).map(h=>`<li><div class="rh"><b>${esc(h.title)}</b><span>${esc(h.date)}</span></div><div class="rd"><span>${esc(h.source)}</span><span>${esc(h.downtime)} downtime</span><span>${esc(h.provider)}</span></div><div class="repair-note">${esc(h.fix)}</div></li>`).join('')+'</ul>'}
-function svcList(v){if(v._svc)return v._svc;const cart=v.kind==='cart',r=rng(v.seed*97+3),out=[],TECH=['R. Molina','J. Tran','D. Bowers','A. Lee','K. Patel'];
+function svcList(v){if(v._svc)return v._svc;const cart=v.kind==='cart',r=rng(v.seed*97+3),out=[],TECH=['R. Molina','J. Tran','M. Ortiz','A. Lee','K. Patel'];
   const elapsed=/days ago/.test(v.svc[0])?parseInt(v.svc[0],10):Math.round(parseInt(v.svc[0].replace(/,/g,''),10)/Math.max(12,v.days*v.hpd*11/7));
   const perDay=cart?Math.max(.7,v.hpd*v.days/7*.45):v.days*v.hpd*11/7;
   const meter=d=>cart?Math.max(0,Math.round(v.hrs-d*perDay)).toLocaleString()+' h':Math.max(0,Math.round(v.miles-d*perDay)).toLocaleString()+' mi';
@@ -971,7 +1041,7 @@ function viewDiag(){
   const cl=corrList(v),c=cl[d.feat]||cl[0],ar=Math.abs(c.r);
   const ins=ar>=.75?(cfg.insight&&cfg.insight[c.k]||`Strong link: when ${FEATS[c.k][0].toLowerCase()} goes up, ${T.label.toLowerCase()} goes ${c.r>0?'up':'down'}.`):ar>=.5?`Moderate link between ${FEATS[c.k][0].toLowerCase()} and ${T.label.toLowerCase()}. Worth watching, not conclusive.`:'No strong pattern, which is what a healthy vehicle looks like.';
   const corr=cl.slice(0,3).map((q,i)=>{const a=Math.abs(q.r);return`<button class="feat" data-feat="${i}" aria-pressed="${i===d.feat}"><span>${FEATS[q.k][0]}</span><span class="bar"><i style="width:${a*100}%"></i></span><b>${a>=.75?'Strong':a>=.5?'Moderate':'Weak'}</b></button>`}).join('');
-  const why=`<div class="grid" id="sec-why" style="margin-top:20px"><div class="c4 card"><div class="chead"><h2>Candidate faults</h2></div>${hy}</div><div class="c8 card"><div class="chead"><h2>Diagnostic evidence</h2></div><div class="grid" style="gap:16px"><div class="c5">${corr}<div class="callout ${ar>=.75?'yes':'no'}"><b>${ar>=.75?'Strong match':ar>=.5?'Moderate match':'No strong pattern'}</b>${ins}</div></div><div class="c7">${scatterChart(v,c)}</div></div></div></div>`;
+  const why=`<div class="grid" id="sec-why" style="margin-top:20px"><div class="c4 card"><div class="chead"><h2>What it points to</h2></div>${hy}</div><div class="c8 card"><div class="chead"><h2>Diagnostic evidence</h2></div><div class="grid" style="gap:16px"><div class="c5">${corr}<div class="callout ${ar>=.75?'yes':'no'}"><b>${ar>=.75?'Strong match':ar>=.5?'Moderate match':'No strong pattern'}</b>${ins}</div></div><div class="c7">${scatterChart(v,c)}</div></div></div></div>`;
   let mon='';const sg=SIGLIST(v);
   if(v.status==='mon'&&v.mon){const m=v.mon,end=dayFrom(m.total-m.done).toLocaleDateString('en-US',{month:'short',day:'numeric'});
     mon=`<div class="card" id="sec-mon" style="margin-top:20px"><div class="chead"><div><h2>Monitoring is on</h2><div class="sub">Back ${end}</div></div><span class="spill mon">Day ${m.done} of ${m.total}</span></div><div class="progress" style="height:10px;margin-bottom:14px"><i style="width:${m.done/m.total*100}%"></i></div><div class="kv" style="flex-direction:row;margin-bottom:14px"><div style="flex:1"><span>Signals being watched</span><b style="font-size:15px">${m.sigs.map(k=>SIGS[k].n).join(', ')}</b></div><div style="flex:1"><span>Alert if</span><b style="font-size:15px">${T.label} goes ${T.dir>0?'above':'below'} ${m.thv!=null?m.thv:T.alerts[1]}${T.u}</b></div></div><div class="acts"><button class="btn primary" data-go="schedule">I have what I need: schedule the fix</button><button class="btn" data-stopmon>Stop monitoring</button></div></div>`}
@@ -986,9 +1056,9 @@ function viewDiag(){
     <div class="c5 opt b"><h2>Create work order</h2><div class="mrow"><label>Repair / inspection task</label><div class="tgs">${FIXES[v.issue].map((f,n)=>`<button class="tg2" style="--c:#1d6ff2" data-fx="${n}" aria-pressed="${fx.idx===n}"><i></i>${f[0]}${n===0?' <em>· suggested</em>':''}</button>`).join('')}<button class="tg2" style="--c:#1d6ff2" data-fx="other" aria-pressed="${fx.idx==='other'}"><i></i>Something else</button></div>${fx.idx==='other'?`<input data-fxother value="${esc(fx.other)}" placeholder="Describe the work" style="margin-top:8px;width:100%;font:inherit;padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px">`:''}</div>
     <div class="mrow"><label>Assigned provider</label><div class="seg">${['Garage (in-house)','Contractor'].map(w=>`<button data-fxwho="${w}" aria-pressed="${fx.who===w}">${w}</button>`).join('')}</div></div>
     <div class="mrow"><label>Part availability</label><div class="seg"><button data-fxpd="0" aria-pressed="${fx.pd===0}">In stock</button><button data-fxpd="order" aria-pressed="${fx.pd>0}">Needs to be ordered</button></div></div>
-    <button class="btn primary" ${fx.pd>0?'data-order':'data-go="schedule"'}>${fx.pd>0?'Create work order':'Create work order & schedule'}</button></div></div></div>`}
+    <button class="btn primary" ${fx.pd>0?'data-order':'data-go="schedule"'}>${fx.pd>0?'Create work order &amp; order part':'Create work order &amp; schedule'}</button>${ISS[v.issue]&&ISS[v.issue].wait?`<p class="sub" style="margin-top:10px"><b style="color:var(--ink2)">Safe to keep running:</b> ${esc(ISS[v.issue].wait)}</p>`:''}</div></div></div>`}
   return `<div class="ph"><div><div class="eyebrow">Vehicle register / Condition monitoring</div><h1>Diagnostics · ${v.id}</h1><p>${modelOf(v)} · ${v.dept} · ${esc(v.title)}</p></div><div class="acts" style="position:relative"><button class="btn" data-open="${v.id}">Back to vehicle</button><button class="btn" data-menu>Export as CSV ▾</button>${csvm}</div></div>
-  <div class="subnav"><button data-jump="sec-signals" class="is-active">01 &nbsp; Telemetry</button><button data-jump="sec-map">02 &nbsp; Trip map</button><button data-jump="sec-why">03 &nbsp; Fault analysis</button><button data-jump="sec-mon">04 &nbsp; Maintenance</button></div>
+  <div class="subnav"><button data-jump="sec-signals" class="is-active">01 &nbsp; Telemetry</button><button data-jump="sec-map">02 &nbsp; Trip map</button><button data-jump="sec-why">03 &nbsp; What it points to</button><button data-jump="sec-mon">04 &nbsp; Maintenance</button></div>
   <div class="card" id="sec-signals"><div class="chead"><div><h2>Trip telemetry</h2><div class="sub">${stopsum}</div></div>${tsel}</div><div class="diag-readings"><div><span class="lbl">${esc(T.label)}</span><b class="${T.dir>0?M[T.key]>T.thr?'critical':'':M[T.key]<T.thr?'critical':''}">${f1(M[T.key],T.d)}${T.u}</b><small>Alert ${T.dir>0?'above':'below'} ${f1(T.thr,T.d)}${T.u}</small></div><div><span class="lbl">Engine-on stop</span><b>${f1(M.s,0)} min</b><small>${esc(PL[tr.site][2])}</small></div><div><span class="lbl">Trip duration</span><b>${f1(M.dur,0)} min</b><small>${f1(M.dist,1)} mi travelled</small></div><div><span class="lbl">Trip record</span><b>${M.tn} / ${trips.length}</b><small>${M.date} · ${fmtClock(M.start)}</small></div></div><div id="d-pick" style="margin-bottom:16px"><div class="tgs">${pickSel}<button class="btn" data-pickopen>${d.pickOpen?'Done':'+ Add signal'}</button></div>${d.pickOpen?'<div style="margin-top:16px">'+pick+'</div>':''}</div>${chart}</div>
   <div style="height:20px"></div>${map}${why}${mon}`}
 /* ---------- schedule ---------- */
@@ -1008,11 +1078,13 @@ function viewSchedule(){
 /* ---------- render + events ---------- */
 function updateSectionNav(){if(st.view!=='diag')return;const tabs=[...document.querySelectorAll('.subnav [data-jump]')];let active=tabs[0];for(const t of tabs){const node=document.getElementById(t.dataset.jump);if(node&&node.getBoundingClientRect().top<=160)active=t}tabs.forEach(t=>{t.classList.toggle('is-active',t===active);if(t===active)t.setAttribute('aria-current','location');else t.removeAttribute('aria-current')})}
 addEventListener('scroll',updateSectionNav,{passive:true});
-function render(reset){const y=reset?0:scrollY,active=document.activeElement,attrs=active?[...active.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]):[];const nextBar=bar();if($('#bar').innerHTML!==nextBar)$('#bar').innerHTML=nextBar;$('#main').innerHTML=st.view==='fleet'?viewFleet():st.view==='detail'?viewDetail():st.view==='diag'?viewDiag():viewSchedule();if(reset){const m=$('#main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}setHash();scrollTo(0,y);mapInit();if(!reset&&attrs.length){const target=[...$('#main').querySelectorAll('button,select,input')].find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v));if(target)target.focus({preventScroll:true})}updateSectionNav()}
+function render(reset){const y=reset?0:scrollY,active=document.activeElement,attrs=active?[...active.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]):[];const nextBar=bar();if($('#bar').dataset.k!==nextBar){$('#bar').innerHTML=nextBar;$('#bar').dataset.k=nextBar}$('#side').innerHTML=side();$('#main').innerHTML=st.view==='fleet'?viewFleet():st.view==='detail'?viewDetail():st.view==='diag'?viewDiag():viewSchedule();if(reset){const m=$('#main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}setHash();scrollTo(0,y);mapInit();if(!reset&&attrs.length){const target=[...$('#main').querySelectorAll('button,select,input')].find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v));if(target)target.focus({preventScroll:true})}updateSectionNav()}
 document.addEventListener('click',e=>{
   if(DEMO.on&&!e.target.closest('#demo')&&!(DEMO.i===3&&e.target.closest('.opt.b [data-order]')))return;
   const q=s=>e.target.closest(s);let el;
   if(!q('.menu')&&!q('[data-menu]')&&st.menu){st.menu=false;render()}
+  if(el=q('[data-nav]')){const n=el.dataset.nav;st.query='';st.dept='';st.filter=n==='vehicles'?'all':n==='attn'?'attn':null;if(st.view!=='fleet'){st.view='fleet';render(true)}else render();
+    const tg=n==='vehicles'||n==='attn'?document.querySelector('.tablecard'):document.getElementById(n);if(tg)tg.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(el=q('[data-go]')){const g=el.dataset.go;if(g==='fleet'){st.filter=null;st.query='';st.dept=''}go(g,g==='fleet'?null:st.vid);return}
   if(el=q('[data-open]')){go('detail',el.dataset.open);return}
   if(el=q('[data-service-toggle]')){st.showAllService=!st.showAllService;render();return}
@@ -1042,6 +1114,7 @@ document.addEventListener('click',e=>{
   if(el=q('[data-win]')){st.sw=+el.dataset.win;render();return}
   if(el=q('[data-confirm]')){const v=VBY[st.vid],i=+el.dataset.confirm;const repair=v.ord?{name:v.ord.name,who:v.ord.who,wo:v.ord.wo}:fixOf(v);v.status='sched';v.mon=null;v.ord=null;v.sched={day:wdn(i)+' '+wdd(i),what:(v.issue==='service'?'Oil service':'Repair')+': '+repair.name,wo:repair.wo||'WO-'+(1180+v.seed%17),who:repair.who};toast('Repair scheduled for '+wdl(i)+'. Garage queue updated.');render();scrollTo({top:0,behavior:'smooth'});return}
 });
+document.addEventListener('keydown',e=>{if(e.target.id==='top-search'&&e.key==='Enter'){st.query=e.target.value.trim();st.filter=null;st.dept='';if(st.view!=='fleet')st.view='fleet';render(true);const t=document.querySelector('.tablecard');if(t)t.scrollIntoView({block:'start'})}});
 document.addEventListener('input',e=>{if(e.target.id==='fleet-search'){st.query=e.target.value;refreshFleetRows()}if(e.target.matches('[data-fxother]'))fxState(VBY[st.vid]).other=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='fleet-dept'){st.dept=e.target.value;refreshFleetRows();return}const ts=e.target.closest('[data-tripsel]');if(ts){st.d.trip=+ts.value;render();return}const o=e.target.closest('[data-fxother]');if(o){fxState(VBY[st.vid]).other=o.value;return}const s=e.target.closest('[data-mapsig]');if(s){st.d.mapSig=s.value;render()}});
 document.addEventListener('keydown',e=>{const item=e.target.closest('.qitem[role=button]');if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();item.click();return}if(e.key==='Escape'&&st.menu){st.menu=false;render()}});
@@ -1087,8 +1160,8 @@ const DSTEPS=[
  {view:()=>go('detail','Truck 17'),t:['#c-trend','.grid .c4.card'],anchor:0,pos:['above','below','right','left'],vis:'legend',title:'Review the vehicle record',text:'Each dot is a trip. Red dots cross the 215°F alert threshold. The repair history gives the technician context before choosing a fix.',
   ann:[{rings:'#c-trend circle[fill="#d92d20"]'}]},
  {view:()=>go('diag','Truck 17'),t:['#sec-signals'],vis:'numbers',title:'Read the diagnostic evidence',text:'Coolant rises while Truck 17 is idling, then drops once it starts moving. That points to reduced cooling at idle; a technician checks the cause.',after:dmTip17},
- {view:()=>go('diag','Truck 17'),t:['.opt.b'],vis:'decide',title:'Choose the next action',text:'FleetSync suggests inspecting the cooling fan clutch. The technician selects the task and provider, then creates the work order.',
-  ann:[{sel:'.opt.b [data-fx="0"]',text:'Suggested repair',dx:0,dy:-46},{sel:'.opt.b [data-order]',text:'Create work order',dx:130,dy:-12,at:'right'}]},
+ {view:()=>go('diag','Truck 17'),t:['.opt.b'],vis:'decide',title:'Choose the next action',text:'FleetSync suggests the cooling fan clutch. The technician confirms the task and that the garage does it, then creates the work order and orders the part in one click.',
+  ann:[{sel:'.opt.b [data-fx="0"]',text:'Suggested repair',dx:0,dy:-46},{sel:'.opt.b [data-order]',text:'One click',dx:130,dy:-12,at:'right'}]},
  {view:()=>go('fleet'),t:['#c-ord'],anchor:0,pos:['left','below'],vis:'journey',title:'Track the work order',text:'The work order now appears in the fleet queue with the expected part arrival date. Everyone can see what is waiting and what happens next.'}
 ];
 const DEMO={on:false,i:0,actionDone:false};
@@ -1534,13 +1607,13 @@ function readerStage(T,renderer,opts){
 (function(){
   let FADE=7.0,FLY=8.8;const TK0=4.4,KEND=8.9,LBL=0.4;let TEND=FLY+(KEND-TK0);
   function timing(){const tl=R&&R.car.userData.tl;FADE=tl?tl.fade:7.0;FLY=tl?tl.fly:8.8;TEND=FLY+(KEND-TK0)}   // truck scene (real model: 0-3 s gentle turn, door opens, reader + hub; fades from 7.4 s) · parts glide into the close-up · close-up from its 4.4 s mark · holds still at TEND
-  const CARL=[['reader','The reader plugs in here','Under the dash, below the steering wheel. Every car and truck since 1996 has this port.'],['hub','The trip hub tucks up beside it','Out of sight under the dash, on a short cable. Nothing to rewire.']];
+  const CARL=[['reader','FleetSync reader'],['hub','Trip hub']];
   const PARTS=[['obd','OBD-II reader','l'],['cab','Power + data cable','l'],['sd','microSD card','l'],['pwr','12 V → 5 V power','l'],
     ['cpu','Quad-core ARM processor','r'],['mem','1 GB memory','r'],['wifi','Wi-Fi','r'],['gps','GPS','r']];
   const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','FleetSync');
   el.innerHTML='<div class="ri-stand"><svg viewBox="-50 -50 100 106" aria-hidden="true"><path d="M-26 -48 H26 A22 22 0 0 1 48 -26 V14 A22 22 0 0 1 26 36 H-8 L-30 54 L-26 36 A22 22 0 0 1 -48 14 V-26 A22 22 0 0 1 -26 -48 Z" fill="#0f2233"/><path d="M-32 -2 H-17 L-9 -17 L3 15 L11 -2 H18" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="-2" r="7" fill="#e8740c"/></svg><b>FleetSync</b><span>Hear it from the truck.</span></div>'+
     '<canvas id="ri-c" aria-hidden="true"></canvas><svg id="ri-l" aria-hidden="true"></svg>'+PARTS.map(p=>'<div class="ri-cl"><b>'+p[1]+'</b></div>').join('')+
-    CARL.map(c=>'<div class="ri-cl ri-car"><b>'+c[1]+'</b><small>'+c[2]+'</small></div>').join('')+'<div class="ri-fade"></div>'+'<div class="ri-foot"><span class="ri-cap"><b>FleetSync reader + trip hub</b> · concept hardware</span><button class="ri-skip" type="button"><span class="ri-act">Start</span> <kbd>Space</kbd></button></div>';
+    CARL.map(c=>'<div class="ri-cl ri-car"><b>'+c[1]+'</b></div>').join('')+'<div class="ri-fade"></div>'+'<div class="ri-foot"><span class="ri-cap"><b>FleetSync reader + trip hub</b> · concept hardware</span><button class="ri-skip" type="button"><span class="ri-act">Start</span> <kbd>Space</kbd></button></div>';
   document.body.appendChild(el);
   const cls=[...el.querySelectorAll('.ri-cl:not(.ri-car)')],ccl=[...el.querySelectorAll('.ri-car')],fade=el.querySelector('.ri-fade'),svg=el.querySelector('#ri-l'),act=el.querySelector('.ri-act');
   let mode='off',R=null,raf=0,t0=0,failed=false,ready=false,waiting=false;
@@ -1669,11 +1742,11 @@ function readerStage(T,renderer,opts){
     car.updateMatrixWorld();let lines='';
     CARL.forEach((cl,j)=>{const on=(j===0?t>TL.rd:t>TL.hb)&&t<TL.end,d=ccl[j];d.classList.toggle('on',on);if(!on)return;
       const a=u.anchors[cl[0]];R.v.set(a[0],a[1],a[2]);car.localToWorld(R.v);R.v.project(R.cam);const ax=(R.v.x+1)/2*W,ay=(1-R.v.y)/2*H;
-      const dw=d.offsetWidth,dh=d.offsetHeight;let lx,ly;
-      if(j===0){lx=Math.max(W*0.04,ax-dw-W*0.1);ly=Math.min(H*0.86-dh,ay+H*0.08)}else{lx=Math.min(W*0.96-dw,ax+W*0.08);ly=Math.max(H*0.08,ay-dh-H*0.1)}
-      d.style.transform='translate('+lx+'px,'+ly+'px)';
-      const ex=j===0?lx+dw+12:lx-12,ey=ly+18;
-      lines+='<polyline points="'+ax+','+ay+' '+ex+','+ey+'"/><circle cx="'+ax+'" cy="'+ay+'" r="6"/><circle class="pulse" cx="'+ax+'" cy="'+ay+'" r="6"/>'});
+      // a compact tag beside each part on a short level leader: reader to the left, hub to the right, lifted a little so they never collide
+      const dw=d.offsetWidth,dh=d.offsetHeight,gap=Math.max(46,W*0.045),L=j===0,ty=Math.max(H*0.08,Math.min(H*0.86-dh,ay-dh/2-(L?H*0.05:-H*0.05)));
+      const lx=L?Math.max(W*0.03,ax-gap-dw):Math.min(W*0.97-dw,ax+gap);d.style.transform='translate('+lx+'px,'+ty+'px)';
+      const ex=L?lx+dw:lx,ey=ty+dh/2,kx=L?ax-14:ax+14;
+      lines+='<polyline points="'+ax+','+ay+' '+kx+','+ey+' '+ex+','+ey+'"/><circle cx="'+ax+'" cy="'+ay+'" r="6"/><circle class="pulse" cx="'+ax+'" cy="'+ay+'" r="6"/>'});
     svg.innerHTML=lines;
   }
   let first=true;
@@ -1697,39 +1770,46 @@ function readerStage(T,renderer,opts){
     if(mode==='off')return;mode='off';el.classList.remove('on');
     setTimeout(()=>{if(mode==='off'){cancelAnimationFrame(raf);el.classList.remove('stand','gl');window.__introOn=false}},700);
   }
-  /* hand-off to the software: labels clear, the hub's lid closes, a Wi-Fi pulse leaves the hub, and the dashboard opens out of
-     the hub as a growing window that settles into place (about 1.6 s) */
-  let oT0=0,oRect=null;const app=()=>[document.getElementById('bar'),document.getElementById('main')].filter(Boolean);
+  /* hand-off to the software (about 1.8 s): labels clear and the hub's lid closes; the camera eases toward the hub while the
+     scene goes white; the FleetSync mark lifts off the hub's lid and flies to its place in the sidebar; the dashboard rises in
+     behind it (sidebar slides in, header and cards follow in sequence) */
+  let oT0=0,oA=null;const app=()=>[document.getElementById('side'),document.getElementById('bar'),document.getElementById('main')].filter(Boolean);
   function outro(){
     if(mode!=='done'||!R){closeIntro();return}
     mode='out';cancelAnimationFrame(raf);oT0=performance.now();cls.forEach(c=>c.classList.remove('on'));svg.innerHTML='';act.textContent='';
     pose(KEND);const kit=R.st.reader,HX=kit.userData.hubX;kit.updateMatrixWorld();
     const pr=(x,y,z)=>{R.v.set(x,y,z);kit.localToWorld(R.v);R.v.project(R.cam);return[(R.v.x+1)/2*innerWidth,(1-R.v.y)/2*innerHeight]};
-    const c=pr(HX,0.9,0),a=pr(HX-3.9,0.9,0),b=pr(HX+3.9,0.9,0),w=Math.hypot(b[0]-a[0],b[1]-a[1])*0.78;oRect={cx:c[0],cy:c[1],w,h:w*0.6};
-    app().forEach(e=>{const r=e.getBoundingClientRect();e.style.transformOrigin=(oRect.cx-r.left)+'px '+(oRect.cy-r.top)+'px';e.style.willChange='transform'});
-    raf=requestAnimationFrame(outFrame);
+    const c=pr(HX,1.05,-0.3),l=pr(HX-3.9,1.05,0),r=pr(HX+3.9,1.05,0),w=Math.hypot(r[0]-l[0],r[1]-l[1]);
+    const tgt=document.querySelector('#side .slogo'),tb=tgt?tgt.getBoundingClientRect():{left:24,top:22,width:28,height:30};
+    const f=document.createElement('div');f.id='fs-fly';f.innerHTML=LOGO;f.style.opacity='0';document.body.appendChild(f);
+    oA={c,w,cp:R.cam.position.clone(),hub:new window.THREE.Vector3(HX,0.6,0).applyMatrix4(kit.matrixWorld),tb,f,arrived:false};
+    el.style.transition='none';document.body.classList.add('flying');raf=requestAnimationFrame(outFrame);
   }
   function outFrame(now){
     if(mode!=='out')return;raf=requestAnimationFrame(outFrame);
-    const s2=window.__outHold!=null?window.__outHold:(now-oT0)/1000,W=innerWidth,H=innerHeight,ku=R.st.reader.userData,O=oRect;
-    pose(KEND);const lc=ease(s2/0.55);ku.lid.position.multiplyScalar(1-lc);ku.lid.rotation.x*=(1-lc);
-    R.r.render(R.st.scene,R.cam);
-    // Wi-Fi pulse: two rings off the hub
-    let g='';[0.35,0.55].forEach(d=>{const q=(s2-d)/0.6;if(q>0&&q<1)g+='<circle cx="'+O.cx+'" cy="'+O.cy+'" r="'+(O.w*0.35+q*O.w*0.9)+'" style="fill:none;stroke:#e8740c;stroke-width:'+(2.4*(1-q)+0.4)+'px;opacity:'+(0.85*(1-q))+'"/>'});
-    // the dashboard window grows from the hub to the full screen
-    const k=Math.max(0,Math.min(1,(s2-0.55)/0.95)),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,pad=24;
-    if(k>0){const x=O.cx-O.w/2+(-pad-(O.cx-O.w/2))*e,y=O.cy-O.h/2+(-pad-(O.cy-O.h/2))*e,w=O.w+(W+2*pad-O.w)*e,h=O.h+(H+2*pad-O.h)*e,r=Math.max(0,16*(1-e)),
-        rr='M'+(x+r)+' '+y+'H'+(x+w-r)+'A'+r+' '+r+' 0 0 1 '+(x+w)+' '+(y+r)+'V'+(y+h-r)+'A'+r+' '+r+' 0 0 1 '+(x+w-r)+' '+(y+h)+'H'+(x+r)+'A'+r+' '+r+' 0 0 1 '+x+' '+(y+h-r)+'V'+(y+r)+'A'+r+' '+r+' 0 0 1 '+(x+r)+' '+y+'Z';
-      el.style.clipPath='path(evenodd, "M0 0H'+W+'V'+H+'H0Z '+rr+'")';
-      g+='<path d="'+rr+'" fill="none" stroke="rgba(15,34,51,'+(0.22*(1-e))+')" stroke-width="1.5"/>';
-      const sc=0.9+0.1*e;app().forEach(el2=>el2.style.transform='scale('+sc+')')}
-    svg.innerHTML=g;
-    if(s2>=1.55)endOutro();
+    const s2=window.__outHold!=null?window.__outHold:(now-oT0)/1000,ku=R.st.reader.userData,A=oA,cl=x=>Math.max(0,Math.min(1,x)),io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},out3=x=>1-Math.pow(1-cl(x),3);
+    // 3D: lid closes, camera eases a little toward the hub, then the whole scene whites out
+    pose(KEND);const lc=io(s2/0.5);ku.lid.position.multiplyScalar(1-lc);ku.lid.rotation.x*=(1-lc);
+    R.cam.position.copy(A.cp).lerp(A.hub,0.18*io((s2-0.2)/0.7));R.cam.lookAt(A.hub);
+    const r=R.r;r.render(R.st.scene,R.cam);const veil=io((s2-0.4)/0.35);if(veil>0){r.autoClear=false;R.ov.m.opacity=veil;r.render(R.ov.s,R.ov.c);r.autoClear=true}
+    // the mark: appears on the hub's lid, then flies to the sidebar
+    // where the logo printed on the lid is right now (follows the lid and the camera until the mark lifts off)
+    if(s2<0.62||!A.lift){const T=window.THREE,bb=new T.Box3().setFromObject(ku.lid),cx=(bb.min.x+bb.max.x)/2,cz=bb.min.z+(bb.max.z-bb.min.z)*0.38,pa=new T.Vector3(cx,bb.max.y,cz).project(R.cam),
+        pl=new T.Vector3(bb.min.x,bb.max.y,cz).project(R.cam),prr=new T.Vector3(bb.max.x,bb.max.y,cz).project(R.cam),W2=innerWidth,H2=innerHeight,lw=Math.abs(prr.x-pl.x)/2*W2;
+      A.lp={x:(pa.x+1)/2*W2,y:(1-pa.y)/2*H2,s:lw*0.11};if(s2>=0.62)A.lift=true}
+    const size0=A.lp.s,x0=A.lp.x-size0/2,y0=A.lp.y-size0*0.53,k=io((s2-0.62)/0.8),x=x0+(A.tb.left-x0)*k,y=y0+(A.tb.top-y0)*k,wd=size0+(A.tb.width-size0)*k;
+    A.f.style.opacity=String(cl((s2-0.4)/0.18));A.f.style.left=x+'px';A.f.style.top=y+'px';A.f.style.width=wd+'px';A.f.style.height=wd*1.06+'px';
+    // the dashboard rises in behind it
+    if(s2>=0.68&&!A.arrived){A.arrived=true;document.body.classList.add('arrive')}
+    el.style.opacity=String(1-io((s2-0.68)/0.5));
+    if(s2>=1.5)endOutro();
   }
   function endOutro(){
-    cancelAnimationFrame(raf);app().forEach(e=>{e.style.transform='';e.style.transformOrigin='';e.style.willChange=''});
-    el.classList.add('instant');mode='done';closeIntro();svg.innerHTML='';
-    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('instant');el.style.clipPath=''}));
+    cancelAnimationFrame(raf);if(oA&&oA.f)oA.f.remove();document.body.classList.remove('flying');
+    el.classList.add('instant');mode='done';closeIntro();svg.innerHTML='';el.style.opacity='';
+    if(!document.body.classList.contains('arrive'))document.body.classList.add('arrive');
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.classList.remove('instant');el.style.transition='';el.style.clipPath=''}));
+    setTimeout(()=>document.body.classList.remove('arrive'),900);
   }
   function advance(){if(mode==='stand')play();else if(mode==='play')finish();else if(mode==='done')outro();else if(mode==='out')endOutro()}
   window.__openIntro=standby;window.__closeIntro=closeIntro;
