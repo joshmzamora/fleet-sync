@@ -424,65 +424,155 @@ select{border-radius:8px;border-color:#c9d3db}
 .dm-b{border-radius:8px;transition:background .15s}.dm-ring{border-radius:10px}.dm-vis{border-radius:10px}.dm-ann{border-radius:8px}
 /* a quiet fade when the view changes */
 @keyframes fsIn{from{opacity:0}to{opacity:1}}
-#main.enter>*{animation:fsIn .28s ease both}
+#main.enter>*{animation:fsPage .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes fsPage{from{opacity:.35;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#main.enter>*{animation:none}.stile,.btn{transition:none}}
 .issue-card h2{font-size:22px;letter-spacing:-.4px}
 .qitem .spill{align-self:start;justify-self:end}
 @media(max-width:1200px){.kpis{gap:10px}.stats{gap:10px}}
 
-/* ---------- App shell: sidebar + light top bar ---------- */
-body{padding-left:248px}
-.side{position:fixed;left:0;top:0;bottom:0;width:248px;background:#0f1e28;color:#c9d5dd;display:flex;flex-direction:column;gap:2px;padding:18px 14px 16px;z-index:40;border-right:1px solid #1b2d39;overflow-y:auto}
-.sbrand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;color:#fff;font-size:19px;font-weight:700;letter-spacing:-.3px}
-.sorg{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #22384a;border-radius:10px;margin-bottom:8px;background:#132834}
-.sorg-i{width:32px;height:32px;border-radius:8px;background:#c75b12;color:#fff;display:grid;place-items:center;font:700 12px var(--font);flex:none}
-.sorg b{display:block;color:#fff;font-size:13.5px;font-weight:600}.sorg small{color:#8ea3b1;font-size:12px}
-.ssec{font:600 11px var(--font);letter-spacing:.11em;text-transform:uppercase;color:#6c8494;padding:16px 10px 6px}
-.snav{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;color:#c3d0d9;padding:9px 10px;border-radius:8px;font-size:14.5px;font-weight:500;text-align:left;transition:background .15s,color .15s}
-.snav svg{width:18px;height:18px;flex:none;opacity:.9}.snav span{flex:1}
-.snav em{font:600 12px var(--font);font-style:normal;background:#1c3443;color:#c3d0d9;border-radius:999px;padding:1px 8px;min-width:24px;text-align:center}
-.snav em.attn{background:#d92d20;color:#fff}
-.snav:hover{background:#163040;color:#fff}
-.snav.on{background:#1d3c4e;color:#fff;box-shadow:inset 3px 0 0 #e8740c}
-.sfoot{margin-top:auto;padding-top:14px;border-top:1px solid #1b2d39;display:flex;flex-direction:column;gap:10px}
-.slive{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#9fb2bf;padding:0 10px}.slive i{width:8px;height:8px;border-radius:50%;background:#17b26a;box-shadow:0 0 0 3px rgba(23,178,106,.2)}.slive b{color:#fff}
-.suser{display:flex;gap:10px;align-items:center;padding:6px 10px}.suser .avatar{width:32px;height:32px;border-radius:50%;background:#2e4555}.suser b{display:block;color:#fff;font-size:13.5px;font-weight:600}.suser small{color:#8ea3b1;font-size:12px}
-.appbar{background:rgba(255,255,255,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:var(--ink);border-bottom:1px solid var(--line);box-shadow:none;height:60px;padding:0 30px;gap:14px}
-.appbar .crumbs{border-left:0;padding-left:0;color:var(--muted);font-size:14.5px;gap:6px}.appbar .crumbs i{font-style:normal;color:#b5c1ca}
-.appbar .crumbs button{color:var(--muted);padding:4px 6px}.appbar .crumbs button:hover{color:var(--ink);background:var(--sunken)}.appbar .crumbs b{color:var(--ink);font-weight:600}
-.tsearch{display:flex;align-items:center;gap:8px;height:38px;width:min(360px,28vw);border:1px solid var(--line);border-radius:10px;padding:0 10px 0 12px;background:#f5f7f9;color:var(--muted);cursor:text;transition:border-color .15s,box-shadow .15s,background .15s}
-.tsearch svg{width:16px;height:16px;flex:none}.tsearch input{border:0;background:none;outline:0;font:inherit;font-size:14px;width:100%;color:var(--ink)}
-.tsearch kbd{font:600 11px var(--font);color:#8a9aa6;border:1px solid var(--line);border-radius:5px;padding:1px 6px;background:#fff}
-.tsearch:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(20,93,138,.14);background:#fff}
-.tchip{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:#fff;white-space:nowrap}.tchip i{width:7px;height:7px;border-radius:50%;background:#17b26a}
+/* ---------- App shell: full-width dark top bar + light sidebar (the MyGeotab / Fleetio pattern) ---------- */
+:root{--topH:58px;--sideW:244px;--sideWc:68px}
+body{padding-left:var(--sideW);padding-top:var(--topH);transition:padding-left .22s cubic-bezier(.2,.8,.2,1)}
+/* top bar */
+.appbar{position:fixed;top:0;left:0;right:0;z-index:45;height:var(--topH);display:flex;align-items:center;gap:12px;padding:0 16px 0 10px;background:#10202b;color:#fff;border:0;box-shadow:inset 0 -2px 0 #e8740c,0 2px 8px rgba(8,18,28,.18);backdrop-filter:none;-webkit-backdrop-filter:none}
+.tb-ib{width:38px;height:38px;flex:none;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:#b8c7d1;position:relative;transition:background .15s,color .15s}
+.tb-ib:hover{background:rgba(255,255,255,.09);color:#fff}.tb-ib svg{width:20px;height:20px}
+.tb-ib b{position:absolute;top:4px;right:3px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#e5484d;color:#fff;font:700 10.5px/17px var(--font);box-shadow:0 0 0 2px #10202b}
+.tb-brand{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700;letter-spacing:-.3px;white-space:nowrap;border:0;background:none;color:#fff;padding:4px 6px;border-radius:8px}
+.tb-brand:hover{background:rgba(255,255,255,.06)}
+.tb-div{width:1px;height:26px;background:rgba(255,255,255,.14);flex:none}
+.tb-org{display:flex;align-items:center;gap:10px;white-space:nowrap;line-height:1.2}
+.tb-org .sorg-i{width:28px;height:28px;border-radius:7px;background:#c75b12;color:#fff;display:grid;place-items:center;font:700 11px var(--font);flex:none}
+.tb-org b{display:block;font-size:13.5px;font-weight:600}.tb-org small{display:block;font-size:11.5px;color:#93a6b3}
+.tsearch{display:flex;align-items:center;gap:9px;height:38px;flex:0 1 440px;margin:0 auto;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:0 8px 0 12px;background:rgba(255,255,255,.07);color:#9fb2bf;cursor:text;transition:background .15s,border-color .15s,box-shadow .15s}
+.tsearch:hover{background:rgba(255,255,255,.1)}
+.tsearch svg{width:16px;height:16px;flex:none}.tsearch input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:14px;color:#fff}
+.tsearch input::placeholder{color:#93a6b3}
+.tsearch kbd{font:600 11px var(--mono);color:#93a6b3;border:1px solid rgba(255,255,255,.2);border-radius:5px;padding:0 6px;line-height:18px}
+.tsearch:focus-within{background:#fff;border-color:#fff;box-shadow:0 0 0 3px rgba(232,116,12,.35);color:var(--muted)}
+.tsearch:focus-within input{color:var(--ink)}.tsearch:focus-within input::placeholder{color:#8a9aa6}.tsearch:focus-within kbd{color:#8a9aa6;border-color:var(--line)}
+.tb-r{display:flex;align-items:center;gap:6px;flex:none}
+.tb-live{display:flex;align-items:center;gap:8px;font-size:13px;color:#c3d0d9;white-space:nowrap;padding:0 10px 0 4px;line-height:1.2}
+.tb-live i{width:8px;height:8px;border-radius:50%;background:#2fcf8a;box-shadow:0 0 0 3px rgba(47,207,138,.2);flex:none}
+.tb-live b{color:#fff;font-weight:600}.tb-live small{display:block;font-size:11.5px;color:#93a6b3}
+.tb-demo{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:500;white-space:nowrap;color:#d6e0e6;border:1px solid #4a5f6c;padding:3px 10px;border-radius:999px;margin-right:4px}.tb-demo i{width:7px;height:7px;background:#e0a956;border-radius:50%}
+.appbar .avatar{width:34px;height:34px;border-radius:50%;background:#2e4555;color:#fff;display:grid;place-items:center;font:600 12.5px var(--font);box-shadow:0 0 0 2px rgba(255,255,255,.1);margin-left:4px}
+/* sidebar */
+.side{position:fixed;left:0;top:var(--topH);bottom:0;width:var(--sideW);background:#fff;color:var(--ink2);display:flex;flex-direction:column;gap:2px;padding:12px 12px 12px;z-index:40;border-right:1px solid var(--line);overflow-y:auto;overflow-x:hidden;transition:width .22s cubic-bezier(.2,.8,.2,1)}
+.ssec{font:600 11px var(--font);letter-spacing:.09em;text-transform:uppercase;color:#7b8b97;padding:14px 10px 6px;white-space:nowrap;height:37px}
+.ssec:first-child{padding-top:4px;height:27px}
+.snav{display:flex;align-items:center;gap:11px;width:100%;min-height:38px;border:0;background:none;color:#344955;padding:8px 10px;border-radius:8px;font-size:14px;font-weight:500;text-align:left;white-space:nowrap;position:relative;transition:background .12s,color .12s}
+.snav svg{width:18px;height:18px;flex:none;color:#64768a}.snav span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.snav em{font:600 11.5px var(--font);font-style:normal;background:#eef2f5;color:#4a5d6a;border-radius:999px;padding:1px 8px;min-width:24px;text-align:center}
+.snav em.attn{background:#fde8e6;color:#b42318}
+.snav:hover{background:#f1f4f7;color:var(--ink)}.snav:hover svg{color:var(--ink2)}
+.snav.on{background:#e7f0f6;color:#0f4c73;font-weight:600}.snav.on svg{color:#145d8a}.snav.on em{background:#fff}
+.snav.on::before{content:"";position:absolute;left:-12px;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:#145d8a}
+.sfoot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line2);display:flex;flex-direction:column;gap:2px}
+.snote{font-size:11.5px;line-height:1.4;color:#7b8b97;padding:6px 10px 4px;white-space:normal}
+/* folded sidebar: icon rail (button in the top bar; always folded during the guided demo) */
+body.nav-c,body.pitch-demo{padding-left:var(--sideWc)}
+body.nav-c .side,body.pitch-demo .side{width:var(--sideWc);padding:12px 10px}
+body:is(.nav-c,.pitch-demo) .side :is(.snav span,.snav em,.snote){display:none}
+body:is(.nav-c,.pitch-demo) .ssec{font-size:0;height:17px;padding:8px 6px}
+body:is(.nav-c,.pitch-demo) .ssec::after{content:"";display:block;height:1px;background:var(--line2)}
+body:is(.nav-c,.pitch-demo) .ssec:first-child{height:4px;padding:0}body:is(.nav-c,.pitch-demo) .ssec:first-child::after{display:none}
+body:is(.nav-c,.pitch-demo) .snav{justify-content:center;padding:9px 0}
+body:is(.nav-c,.pitch-demo) .snav.on::before{left:-10px}
+body:is(.nav-c,.pitch-demo) .snav[data-badge]::after{content:attr(data-badge);position:absolute;top:2px;right:3px;min-width:16px;height:16px;border-radius:999px;background:#d92d20;color:#fff;font:700 10px/16px var(--font);text-align:center;padding:0 4px}
+/* page header breadcrumbs */
+.pcrumbs{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--muted);margin-bottom:6px;line-height:1.4}
+.pcrumbs button{border:0;background:none;padding:1px 5px;margin:0 -5px;border-radius:5px;color:var(--muted);font:inherit;transition:background .12s,color .12s}
+.pcrumbs button:hover{color:var(--blue-d);background:#e3ecf2}
+.pcrumbs i{font-style:normal;color:#a9b6bf}.pcrumbs b{font-weight:500;color:var(--ink2)}
 .page{max-width:1680px}
 .card,.stile,.tablecard{scroll-margin-top:84px}
-.subnav{top:60px}
+.subnav{top:var(--topH)}
 .stile{border-top:1px solid var(--line)}
 .stile .l{display:flex;align-items:center;gap:10px}
 .stile .ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--dot) 12%,#fff);color:var(--dot);flex:none}.stile .ico svg{width:17px;height:17px}
 .stile .n{margin-top:6px}
 .stile[aria-pressed="true"] .ico{background:#fff}
-/* guided demo: the sidebar folds to an icon rail so the demo card has room */
-body.pitch-demo{padding-left:72px}
-body.pitch-demo .side{width:72px;padding:18px 10px}
-body.pitch-demo .side :is(.sbrand b,.sorg div,.ssec,.snav span,.snav em,.slive,.suser div){display:none}
-body.pitch-demo .sbrand{justify-content:center;padding:4px 0 16px}body.pitch-demo .sorg{justify-content:center;border:0;background:none;padding:4px 0 10px}
-body.pitch-demo .snav{justify-content:center;padding:10px 0}body.pitch-demo .suser{justify-content:center;padding:6px 0}
+/* maintenance action */
+#sec-mon{margin-top:24px}
+.mon-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px}
+.mon-h h2{font-size:21px;font-weight:600;letter-spacing:-.4px}.mon-h p{color:var(--muted);font-size:14px;margin-top:2px}
+.opt{display:flex;flex-direction:column}
+.opt h2{display:flex;align-items:center;gap:10px}
+.opt .oi{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none;background:#edf2f6;color:#526c8a}.opt .oi svg{width:17px;height:17px}
+.opt.b .oi{background:#e7f0f6;color:var(--blue)}
+.opt .ofoot{margin-top:auto;padding-top:6px}
+.opt .ofoot .acts{align-items:center}
+.opt .rec{margin-left:auto;font:600 11px var(--font);letter-spacing:.04em;text-transform:uppercase;color:var(--blue-d);background:var(--blue-t);border:1px solid #c5d9e7;border-radius:999px;padding:2px 9px}
+.btn.busy{color:transparent!important;pointer-events:none;position:relative}
+.btn.busy::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:fsSpin .7s linear infinite}
+.btn:not(.primary).busy::after{border-color:rgba(20,93,138,.25);border-top-color:var(--blue)}
+@keyframes fsSpin{to{transform:rotate(360deg)}}
+@keyframes fsRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.mon-in>*{animation:fsRise .42s cubic-bezier(.2,.8,.2,1) both}.mon-in>*:nth-child(2){animation-delay:.05s}.mon-in>*:nth-child(3){animation-delay:.1s}.mon-in>*:nth-child(4){animation-delay:.15s}
+/* work order card */
+.wo-h{display:flex;align-items:flex-start;gap:14px;justify-content:space-between;flex-wrap:wrap}
+.wo-t{display:flex;align-items:flex-start;gap:12px}
+.wo-ok{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--ok-t);color:var(--ok-i);border:1px solid var(--ok-b)}.wo-ok svg{width:19px;height:19px}
+.wo-ok.mon{background:var(--mon-t);color:var(--mon-i);border-color:var(--mon-b)}.wo-ok.sched{background:var(--sched-t);color:var(--sched-i);border-color:var(--sched-b)}
+.wo-t{flex:1;min-width:0}.wo-t h2{font-size:18px}.wo-t .sub{margin-top:1px}
+.wo-id{font:600 12.5px var(--mono);color:var(--ink2);background:var(--sunken);border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin-right:6px}
+.wo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;margin:16px 0;background:var(--sunken)}
+.wo-grid>div{padding:11px 14px;border-right:1px solid var(--line);min-width:0}.wo-grid>div:last-child{border-right:0}
+.wo-grid span{display:block;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}.wo-grid b{display:block;font-size:15px;font-weight:600;margin-top:3px}
+.wtrack{list-style:none;margin:4px 0 18px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.wtrack li{position:relative;text-align:center;font-size:12.5px;color:var(--muted);padding:0 4px;line-height:1.35}
+.wtrack li::before{content:"";position:absolute;top:10px;left:-50%;right:50%;height:2px;background:var(--line)}
+.wtrack li:first-child::before{display:none}
+.wtrack li.done::before,.wtrack li.next::before{background:var(--ok)}
+.wtrack i{position:relative;z-index:1;display:grid;place-items:center;width:22px;height:22px;margin:0 auto 7px;border-radius:50%;background:#fff;border:2px solid var(--line)}
+.wtrack li.done i{background:var(--ok);border-color:var(--ok)}.wtrack li.done i::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.wtrack li.next i{border-color:var(--blue);box-shadow:0 0 0 4px rgba(20,93,138,.12)}.wtrack li.next i::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.wtrack b{display:block;font-size:13px;font-weight:600;color:var(--ink)}.wtrack li:not(.done):not(.next) b{color:var(--muted);font-weight:500}
+/* script alignment: Dave, technician hand-off, key context, in-service, moves on the overview */
+.tb-user{display:flex;align-items:center;gap:9px;margin-left:4px;line-height:1.2;white-space:nowrap}.tb-user .avatar{margin-left:0}
+.tb-un b{display:block;font-size:13.5px;font-weight:600}.tb-un small{display:block;font-size:11.5px;color:#93a6b3}
+.handoff{display:flex;align-items:center;gap:12px;margin-top:14px;padding:11px 14px;border:1px solid #c5d9e7;background:#f2f7fb;border-radius:8px;max-width:620px}
+.handoff .ho-i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#fff;color:var(--blue);border:1px solid #c5d9e7;flex:none}.handoff .ho-i svg{width:16px;height:16px}
+.handoff b{display:block;font-size:14.5px;font-weight:600;color:var(--ink)}.handoff span{display:block;font-size:13px;color:var(--muted)}
+.sec-lbl{font:600 12px var(--font);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.dtags{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dtag{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+.dtag svg{width:14px;height:14px;color:var(--blue)}.dtag.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(22,163,74,.16)}
+.stile{position:relative}
+.stile .delta{position:absolute;top:-9px;right:12px;z-index:1;font:700 12px/18px var(--font);border-radius:999px;padding:0 8px;box-shadow:0 0 0 2px var(--bg,#f3f5f7);animation:fsDelta 3.2s ease both}
+.stile .delta.up{background:var(--blue);color:#fff}.stile .delta.dn{background:var(--line2);color:var(--muted)}
+@keyframes fsDelta{0%{opacity:0;transform:translateY(6px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
+.stile.bump{animation:fsBump 1.6s ease both}
+@keyframes fsBump{0%{box-shadow:0 0 0 0 rgba(20,93,138,.5)}35%{box-shadow:0 0 0 7px rgba(20,93,138,.16)}100%{box-shadow:0 0 0 0 rgba(20,93,138,0)}}
+tr.vrow.moved td{animation:fsRow 3s ease both}
+@keyframes fsRow{0%,30%{background:#e3eef6}100%{background:transparent}}
+@media(max-width:1280px){.tb-un{display:none}}
+@media (prefers-reduced-motion:reduce){.stile.bump,tr.vrow.moved td,.stile .delta{animation:none}}
+/* toast: slides up bottom-right */
+.toast{display:flex;align-items:center;gap:10px;left:auto;right:24px;bottom:24px;transform:translateY(14px);opacity:0;visibility:hidden;pointer-events:none;background:#10202b;color:#fff;border-radius:10px;padding:11px 16px 11px 12px;font-size:14.5px;line-height:1.4;max-width:min(460px,calc(100vw - 48px));box-shadow:0 14px 34px rgba(8,18,28,.28);transition:opacity .2s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s linear .32s}
+.toast.show{display:flex;opacity:1;transform:none;visibility:visible;transition:opacity .2s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+.toast .ti{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;background:#17b26a;color:#fff}.toast .ti svg{width:14px;height:14px}
+.toast .ti.info{background:#e8740c}
 /* arrival from the intro: sidebar slides in, content rises in sequence */
 @keyframes fsSide{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fsUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 body.arrive .side{animation:fsSide .55s cubic-bezier(.2,.8,.2,1) both}
-body.arrive #bar{animation:fsIn .45s .08s ease both}
+body.arrive #bar>:not(.tb-brand){animation:fsIn .45s .08s ease both}
 body.arrive #main .ph{animation:fsUp .5s .12s cubic-bezier(.2,.8,.2,1) both}
 body.arrive #main .kpis-note,body.arrive #main .kpis{animation:fsUp .55s .2s cubic-bezier(.2,.8,.2,1) both}
 body.arrive #main .grid{animation:fsUp .6s .3s cubic-bezier(.2,.8,.2,1) both}
-body.flying .side .slogo{visibility:hidden}
+body.flying #bar .slogo{visibility:hidden}
 #fs-fly{position:fixed;z-index:200;pointer-events:none;transform-origin:0 0}
 #fs-fly svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 16px rgba(15,34,51,.25))}
-@media (prefers-reduced-motion:reduce){body.arrive .side,body.arrive #bar,body.arrive #main *{animation:none!important}}
-@media(max-width:1500px){#main>.grid>.c8.tablecard{grid-column:span 12}#main>.grid>.c4{grid-column:span 12;flex-direction:row!important;align-items:stretch}#main>.grid>.c4>.card{flex:1;min-width:0}}
-@media(max-width:900px){body,body.pitch-demo{padding-left:0}.side{display:none}.tsearch{display:none}}
+@media (prefers-reduced-motion:reduce){body.arrive .side,body.arrive #bar>*,body.arrive #main *,.mon-in>*{animation:none!important}body,.side,.toast{transition:none}}
+/* the overview's side queues drop under the register on narrower screens (overview only) */
+@media(max-width:1500px){.fleet-grid>.c8.tablecard{grid-column:span 12}.fleet-grid>.c4{grid-column:span 12;flex-direction:row!important;align-items:stretch}.fleet-grid>.c4>.card{flex:1;min-width:0}}
+@media(max-width:1280px){.tb-org small,.tb-live small{display:none}.wo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wo-grid>div:nth-child(2){border-right:0}.wo-grid>div:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@media(max-width:1100px){.tb-org,.tb-org+.tb-div,.tb-demo{display:none}}
+@media(max-width:900px){body,body.nav-c,body.pitch-demo{padding-left:0}.side,[data-navtoggle]{display:none}.tb-live{display:none}.fleet-grid>.c4{flex-direction:column!important}.wtrack{grid-template-columns:1fr;gap:8px;text-align:left}.wtrack li{display:flex;align-items:center;gap:10px;text-align:left}.wtrack li::before{display:none}.wtrack i{margin:0}}
+@media(max-width:640px){.tsearch{display:none}.tb-r{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -496,7 +586,7 @@ body.flying .side .slogo{visibility:hidden}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
+function toast(t,kind){const e=$('#toast'),info=kind==='info'||/^(Click|No |Nothing)/.test(t);e.innerHTML=`<span class="ti${info?' info':''}">${info?ICO.info:ICO.check}</span><span>${esc(t)}</span>`;e.classList.remove('show');void e.offsetWidth;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3600)}
 function rng(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
 function gauss(r){let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(6.283185307*r())}
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
@@ -627,7 +717,7 @@ const shortDate=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const fullDate=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const lastSeen=v=>{const d=new Date(SYNC_TIME.getTime()-(v.seed%37)*60000),p=centralParts(d);return (p.day!==cp.day||p.month!==cp.month||p.year!==cp.year?'Yesterday · ':'')+syncLabel(d)};
 const TRIP_END=dayFrom(cp.hour>=17?0:-1);
-const WD=(()=>{const a=[],d=dayFrom((8-TODAY.getDay())%7||7);while(a.length<10){if(d.getDay()%6)a.push(new Date(d));d.setDate(d.getDate()+1)}return a})();
+const WD=(()=>{const a=[],d=dayFrom(1);/* next ten working days, starting tomorrow (or Monday on a weekend) */while(a.length<10){if(d.getDay()%6)a.push(new Date(d));d.setDate(d.getDate()+1)}return a})();
 const demoWeekday=i=>WD[i].toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
 const JOBSD={
  Plumbing:{0:'Pipe repair, north',1:'Water heater, south',3:'Boiler room',4:'Leak call',5:'Backflow test',6:'Install, library',8:'Leak call'},
@@ -907,22 +997,27 @@ function go(view,vid){if(vid&&vid!==st.vid)st.showAllService=false;st.view=view;
 const ICO=(()=>{const P={home:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',truck:'M2 6h12v10H2zM14 9.5h4.2L22 13v3h-8zM6.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.5 19.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   alert:'M12 3.5 2.5 20h19L12 3.5zM12 10v4.5M12 17.2v.3',pulse:'M2 12h4.5l2.5-7 5 14 2.5-7H22',box:'M21 7.5 12 3 3 7.5v9L12 21l9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9',cal:'M4 5.5h16V20H4zM4 10h16M8.5 3v4M15.5 3v4',
   doc:'M6 3h8.5L19 7.5V21H6zM14 3v5h5M9 13h7M9 17h5',chart:'M4 4v16h16M8 15l3.5-4.5 3 3L20 7',wrench:'M14.5 6.5a4 4 0 0 0-5.3 5.3L3.5 17.5 6.5 20.5l5.7-5.7a4 4 0 0 0 5.3-5.3l-2.5 2.5-2.6-.4-.4-2.6z',
-  search:'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-5-5',trend:'M3 17l6-6 4 4 8-8M15 7h6v6',check:'M5 12.5l4.5 4.5L19 7'};
+  search:'M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20.5 20.5l-5-5',trend:'M3 17l6-6 4 4 8-8M15 7h6v6',check:'M5 12.5l4.5 4.5L19 7',bell:'M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2H4.5zM10 21h4',menu:'M4 6.5h16M4 12h16M4 17.5h16',info:'M12 8v.5M12 11.5V17'};
   const o={};for(const k in P)o[k]=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[k]}"/></svg>`;return o})();
 const LOGO=`<svg class="slogo" width="28" height="30" viewBox="-50 -50 100 106" fill="none" aria-hidden="true"><path d="M-26 -48 H26 A22 22 0 0 1 48 -26 V14 A22 22 0 0 1 26 36 H-8 L-30 54 L-26 36 A22 22 0 0 1 -48 14 V-26 A22 22 0 0 1 -26 -48 Z" fill="#ffffff"/><path d="M-32 -2 H-17 L-9 -17 L3 15 L11 -2 H18" fill="none" stroke="#0f2233" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="-2" r="7" fill="#e8740c"/></svg>`;
-/* top bar: where you are, search, data freshness */
-function bar(){const v=st.vid?VBY[st.vid]:null,cr=[`<button data-go="fleet">Fleet</button>`];
-  if(st.view!=='fleet'&&v){cr.push('<i>/</i>',st.view==='detail'?`<b>${v.id}</b>`:`<button data-open="${v.id}">${v.id}</button>`);if(st.view==='diag')cr.push('<i>/</i>','<b>Diagnostics</b>');if(st.view==='schedule')cr.push('<i>/</i>','<b>Schedule repair</b>')}
-  else cr[0]='<b>Fleet overview</b>';
-  return `<div class="crumbs">${cr.join('')}</div><label class="tsearch">${ICO.search}<input id="top-search" placeholder="Search vehicles, departments, VIN" aria-label="Search vehicles"><kbd>Enter</kbd></label><span class="tchip" title="Sample data, refreshed from the readers"><i></i>Sample data · ${syncLabel(SYNC_TIME)}</span><span class="tchip">${fdate(TODAY)}</span>`}
+/* top bar: brand, organisation, global search, reader status, alerts, user (always visible) */
+function bar(){const c=stCounts();
+  return `<button class="tb-ib" data-navtoggle aria-label="Collapse or expand the menu" title="Menu">${ICO.menu}</button><button class="tb-brand" data-go="fleet" aria-label="FleetSync home">${LOGO}<span>FleetSync</span></button><span class="tb-div"></span><div class="tb-org"><span class="sorg-i">UT</span><div><b>UT Dallas Facilities</b><small>Fleet garage</small></div></div>
+  <label class="tsearch">${ICO.search}<input id="top-search" placeholder="Search vehicles, departments, VIN" aria-label="Search vehicles" autocomplete="off"><kbd>/</kbd></label>
+  <div class="tb-r"><span class="tb-live" title="Readers that reported in the last 24 hours"><i></i><span><b>318 / 320</b> readers online<small>Last sync ${syncLabel(SYNC_TIME)}</small></span></span><span class="tb-demo" title="All vehicle and trip data is sample data"><i></i>Sample data</span><button class="tb-ib" data-nav="attn" aria-label="${c.attn} vehicles need attention" title="${c.attn} vehicle${c.attn===1?'':'s'} need${c.attn===1?'s':''} attention">${ICO.bell}${c.attn?`<b>${c.attn}</b>`:''}</button><span class="tb-user" title="Signed in as Dave B., fleet manager (demo)"><span class="avatar">DB</span><span class="tb-un"><b>Dave B.</b><small>Fleet manager</small></span></span></div>`}
+/* page breadcrumbs (in the page header, like Fleetio and Samsara) */
+function crumbs(){const v=st.vid?VBY[st.vid]:null,c=['<button data-go="fleet">Fleet</button>'];
+  if(st.view==='fleet')return `<nav class="pcrumbs" aria-label="Breadcrumb"><span>UT Dallas Facilities</span><i>›</i><b>Fleet overview</b></nav>`;
+  c.push('<i>›</i>',st.view==='detail'?`<b>${v.id}</b>`:`<button data-open="${v.id}">${v.id}</button>`);
+  if(st.view==='diag')c.push('<i>›</i><b>Diagnostics</b>');if(st.view==='schedule')c.push('<i>›</i><b>Schedule repair</b>');
+  return `<nav class="pcrumbs" aria-label="Breadcrumb">${c.join('')}</nav>`}
 /* sidebar: the manager's work, with live counts */
 function side(){const c=stCounts(),v=st.vid?VBY[st.vid]:null,inV=st.view!=='fleet'&&v,F=st.view==='fleet';
-  const it=(ic,label,attrs,count,on,tone)=>`<button class="snav${on?' on':''}" ${attrs}>${ICO[ic]}<span>${label}</span>${count!=null?`<em class="${tone||''}">${count}</em>`:''}</button>`;
-  return `<div class="sbrand">${LOGO}<b>FleetSync</b></div><div class="sorg"><span class="sorg-i">UT</span><div><b>UT Dallas Facilities</b><small>Fleet garage</small></div></div>
-  <div class="ssec">Fleet</div>${it('home','Overview','data-go="fleet"',null,F&&!st.filter)}${it('truck','All vehicles','data-nav="vehicles"',c.attn+c.watch+c.mon+c.ord+c.sched+c.ok,F&&st.filter==='all')}${it('alert','Needs attention','data-nav="attn"',c.attn,F&&st.filter==='attn','attn')}
+  const it=(ic,label,attrs,count,on,tone)=>`<button class="snav${on?' on':''}" ${attrs} title="${label}"${tone&&count?` data-badge="${count}"`:''}${on?' aria-current="page"':''}>${ICO[ic]}<span>${label}</span>${count!=null?`<em class="${tone&&count?tone:''}">${count}</em>`:''}</button>`;
+  return `<div class="ssec">Fleet</div>${it('home','Overview','data-go="fleet"',null,F&&!st.filter)}${it('truck','All vehicles','data-nav="vehicles"',c.attn+c.watch+c.mon+c.ord+c.sched+c.ok,F&&st.filter==='all')}${it('alert','Needs attention','data-nav="attn"',c.attn,F&&st.filter==='attn','attn')}
   <div class="ssec">Maintenance</div>${it('pulse','Monitoring','data-nav="c-mon"',c.mon)}${it('box','Parts on order','data-nav="c-ord"',c.ord)}${it('cal','Garage schedule','data-nav="c-sch"',c.sched)}
   ${inV?`<div class="ssec">${v.id}</div>${it('doc','Vehicle record',`data-open="${v.id}"`,null,st.view==='detail')}${it('chart','Diagnostics','data-go="diag"',null,st.view==='diag')}${it('wrench','Schedule repair','data-go="schedule"',null,st.view==='schedule')}`:''}
-  <div class="sfoot"><div class="slive"><i></i><b>318 / 320</b> readers online</div><div class="suser"><span class="avatar">DB</span><div><b>Fleet manager</b><small>Demo · sample data</small></div></div></div>`}
+  <div class="sfoot"><p class="snote">Prototype with sample data. Not connected to UT Dallas systems.</p></div>`}
 /* ---------- fleet ---------- */
 function fleetRows(){
  const q=st.query.trim().toLowerCase(),f=st.filter;
@@ -931,27 +1026,29 @@ function fleetRows(){
  return matchStatus&&(!st.dept||v.dept===st.dept)&&(!q||[v.id,modelOf(v),v.dept,v.title,plate,vin].join(' ').toLowerCase().includes(q))
  }).sort((a,b)=>STAT_ORDER[a.status]-STAT_ORDER[b.status]||a.id.localeCompare(b.id,undefined,{numeric:true}))
 }
-function fleetTableRows(rows){return rows.map(v=>`<tr class="vrow" data-open="${v.id}"><td><button class="unit-link" data-open="${v.id}" aria-label="Open ${v.id}">${v.id}</button></td><td>${modelOf(v)}</td><td>${v.dept}</td><td>${spill(v.status)}</td><td class="issue">${v.status==='ok'?'No open issues':esc(v.title)}</td><td class="seen">${PL[v.home][2]}<small>${lastSeen(v)}</small></td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--muted);padding:26px 14px">No matching vehicles.</td></tr>'}
+function fleetTableRows(rows){const mv=moved();return rows.map(v=>`<tr class="vrow${mv&&mv.vid===v.id?' moved':''}" data-open="${v.id}"><td><button class="unit-link" data-open="${v.id}" aria-label="Open ${v.id}">${v.id}</button></td><td>${modelOf(v)}</td><td>${v.dept}</td><td>${spill(v.status)}</td><td class="issue">${v.status==='ok'?'No open issues':esc(v.title)}</td><td class="seen">${PL[v.home][2]}<small>${lastSeen(v)}</small></td></tr>`).join('')||'<tr><td colspan="6" style="color:var(--muted);padding:26px 14px">No matching vehicles.</td></tr>'}
 function fleetRowLabel(rows){return rows.length+' vehicle'+(rows.length===1?'':'s')+' shown · sorted by urgency'}
 function refreshFleetRows(){const a=$('#fleet-rows'),b=$('#fleet-row-count');if(!a||!b)return;const rows=fleetRows();a.innerHTML=fleetTableRows(rows);b.textContent=fleetRowLabel(rows)}
+function moved(){const m=st.moved;return m&&Date.now()-m.t<9000?m:null}
 function viewFleet(){
-  const c=stCounts(),f=st.filter;
-  const tiles=[['attn','Needs attention','Act today'],['watch','Watch','Trending the wrong way'],['mon','Monitoring','Collecting more data'],['ord','Part on order','Waiting on the part'],['sched','Scheduled','In the garage queue'],['ok','Healthy','Nothing to do']].map(([k,l,s])=>`<button class="stile ${k}" data-filter="${k}" aria-pressed="${f===k}"><span class="l"><span class="ico">${ICO[{attn:'alert',watch:'trend',mon:'pulse',ord:'box',sched:'cal',ok:'check'}[k]]}</span>${l}</span><span class="n">${c[k]}</span><span class="s">${s}</span></button>`).join('');
+  const c=stCounts(),f=st.filter,mv=moved();
+  const tiles=[['attn','Needs attention','Act today'],['watch','Watch','Trending the wrong way'],['mon','Monitoring','Collecting more data'],['ord','Part on order','Waiting on the part'],['sched','Scheduled','In the garage queue'],['ok','Healthy','Nothing to do']].map(([k,l,s])=>`<button class="stile ${k}${mv&&mv.to===k?' bump':''}" data-filter="${k}" aria-pressed="${f===k}">${mv&&(mv.to===k||mv.from===k)?`<span class="delta ${mv.to===k?'up':'dn'}">${mv.to===k?'+1':'−1'}</span>`:''}<span class="l"><span class="ico">${ICO[{attn:'alert',watch:'trend',mon:'pulse',ord:'box',sched:'cal',ok:'check'}[k]]}</span>${l}</span><span class="n">${c[k]}</span><span class="s">${s}</span></button>`).join('');
   const rows=fleetRows();
   const tbl=fleetTableRows(rows);
   const mon=FLEET.filter(v=>v.status==='mon'&&v.mon),ords=FLEET.filter(v=>v.status==='ord'&&v.ord),sch=FLEET.filter(v=>v.status==='sched'&&v.sched);
   const monH=mon.length?mon.map(v=>`<div class="qitem" role="button" tabindex="0" aria-label="Open ${v.id}" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.title}</span></b><span class="spill mon">Day ${v.mon.done} of ${v.mon.total}</span><div class="progress"><i style="width:${v.mon.done/v.mon.total*100}%"></i></div><small>Alert ${v.cfg.target.dir>0?'above':'below'} ${v.mon.thv!=null?v.mon.thv:v.cfg.target.alerts[1]}${v.cfg.target.u} · back ${dayFrom(v.mon.total-v.mon.done).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</small></div>`).join(''):'<p class="sub">Nothing is being monitored.</p>';
   const ordH=ords.length?ords.map(v=>`<div class="qitem" role="button" tabindex="0" aria-label="Open ${v.id}" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill ord">${v.ord.arrived?'Arrived':'Due '+fdate(v.ord.arrive)}</span><small>${v.ord.wo?v.ord.wo+' · ':''}${esc(v.ord.name)}${v.ord.arrived?' · ready to schedule':''}</small></div>`).join(''):'<p class="sub">No parts on order.</p>';
   const schH=sch.length?sch.map(v=>`<div class="qitem" role="button" tabindex="0" aria-label="Open ${v.id}" data-open="${v.id}"><b><span class="unit">${v.id}</span> <span style="font-weight:400;color:var(--muted)">· ${v.dept}</span></b><span class="spill sched">${v.sched.day}</span><small>${esc(v.sched.what)}</small></div>`).join(''):'<p class="sub">Nothing is scheduled.</p>';
-  return `<div class="ph"><div><div class="eyebrow">Facilities operations / Fleet management</div><h1>Fleet overview</h1><p>About 100 licensed vehicles · 220 golf carts · one garage</p></div></div>
+  return `<div class="ph"><div>${crumbs()}<h1>Fleet overview</h1><p>About 100 licensed vehicles · 220 golf carts · one garage</p></div><div class="phr"><span class="chip"><i></i>Updated ${syncLabel(SYNC_TIME)}</span><span class="chip">${fdate(TODAY)}</span></div></div>
   <div class="kpis-note">Sample fleet health · 320 units</div><div class="kpis">${tiles}</div>
-  <div class="grid"><div class="c8 card tablecard"><div class="chead"><div><h2>${f==='all'?'Vehicle register':f?STAT_NAME[f]+' vehicles':'Maintenance exceptions'}</h2><div class="sub" id="fleet-row-count">${fleetRowLabel(rows)}</div></div></div><div class="fleet-toolbar"><input id="fleet-search" aria-label="Search vehicles" placeholder="Search unit, model, plate or VIN" value="${esc(st.query)}"><select id="fleet-dept" aria-label="Filter department"><option value="">All departments</option>${[...new Set(FLEET.map(v=>v.dept))].sort().map(d=>`<option value="${esc(d)}" ${st.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn" data-filter="all" aria-pressed="${f==='all'}">${f==='all'?'Show exceptions':'All units'}</button><button class="btn" data-clear-fleet>Reset</button><button class="btn" data-export-fleet>Export CSV</button></div><div class="table-scroll"><table class="fleet-register"><thead><tr><th>Vehicle</th><th>Model</th><th>Department</th><th>Status</th><th>Issue</th><th>Last trip</th></tr></thead><tbody id="fleet-rows">${tbl}</tbody></table></div><div class="table-footer">${FLEET.length} detailed asset records available · fleet-wide status shown above</div></div>
+  <div class="grid fleet-grid"><div class="c8 card tablecard"><div class="chead"><div><h2>${f==='all'?'Vehicle register':f?STAT_NAME[f]+' vehicles':'Maintenance exceptions'}</h2><div class="sub" id="fleet-row-count">${fleetRowLabel(rows)}</div></div></div><div class="fleet-toolbar"><input id="fleet-search" aria-label="Search vehicles" placeholder="Search unit, model, plate or VIN" value="${esc(st.query)}"><select id="fleet-dept" aria-label="Filter department"><option value="">All departments</option>${[...new Set(FLEET.map(v=>v.dept))].sort().map(d=>`<option value="${esc(d)}" ${st.dept===d?'selected':''}>${esc(d)}</option>`).join('')}</select><button class="btn" data-filter="all" aria-pressed="${f==='all'}">${f==='all'?'Show exceptions':'All units'}</button><button class="btn" data-clear-fleet>Reset</button><button class="btn" data-export-fleet>Export CSV</button></div><div class="table-scroll"><table class="fleet-register"><thead><tr><th>Vehicle</th><th>Model</th><th>Department</th><th>Status</th><th>Issue</th><th>Last trip</th></tr></thead><tbody id="fleet-rows">${tbl}</tbody></table></div><div class="table-footer">${FLEET.length} detailed asset records available · fleet-wide status shown above</div></div>
   <div class="c4" style="display:flex;flex-direction:column;gap:20px"><div class="card" id="c-mon"><div class="chead"><h2 class="queue-head">Active monitoring <span class="queue-count">${mon.length}</span></h2></div>${monH}</div><div class="card" id="c-ord"><div class="chead"><h2 class="queue-head">Parts on order <span class="queue-count">${ords.length}</span></h2></div>${ordH}</div><div class="card" id="c-sch"><div class="chead"><h2 class="queue-head">Garage schedule <span class="queue-count">${sch.length}</span></h2></div>${schH}</div></div></div>`}
 /* ---------- vehicle ---------- */
 function stateBox(v){const cfg=v.cfg,s=v.status;
   if(s==='mon'&&v.mon)return `<div class="state mon"><b>Monitoring: day ${v.mon.done} of ${v.mon.total}</b><span>Alert ${cfg.target.dir>0?'above':'below'} ${v.mon.thv!=null?v.mon.thv:cfg.target.alerts[1]}${cfg.target.u}</span></div>`;
   if(s==='ord'&&v.ord)return `<div class="state ord"><b>${v.ord.arrived?'Part received':'Part on order, due '+fdate(v.ord.arrive)}</b><span>${esc(v.ord.name)} · ${v.ord.who}</span></div>`;
-  if(s==='sched'&&v.sched)return `<div class="state sched"><b>Repair scheduled for ${v.sched.day}</b><span>${esc(v.sched.what)}</span></div>`;return ''}
+  if(s==='sched'&&v.sched)return `<div class="state sched"><b>Repair scheduled for ${v.sched.day}</b><span>${esc(v.sched.what)}</span></div>`;
+  if(s==='attn')return `<div class="handoff"><span class="ho-i">${ICO.wrench}</span><div><b>Assigned to garage technician</b><span>Assigned by Dave B. · ${syncLabel(SYNC_TIME)}</span></div></div>`;return ''}
 function viewDetail(){
   const v=VBY[st.vid],cart=v.kind==='cart',probs=repairRecords(v),service=svcList(v),latest=service[0];
   const stats=[[cart?'GPS distance':'Odometer',v.miles.toLocaleString()+' mi',''],['Usage',v.days.toFixed(1)+' days a week',`${v.hpd.toFixed(1)} hours a day`],['Last service',latest?latest.d+' days ago':'Not recorded',latest?latest.what:''],['Past problems',probs.length?probs.length+' on record':'None',probs.length?probs[0].title+', '+probs[0].date:'']];
@@ -959,7 +1056,7 @@ function viewDetail(){
   const tt=genTrips(v),TG=v.cfg.target,bad=tt.filter(x=>TG.dir>0?x.M[TG.key]>TG.thr:x.M[TG.key]<TG.thr);
   const facts=bad.length&&v.issue!=='service'?`${bad.length} of ${tt.length} trips past the alert level (${f1(TG.thr,TG.d)}${TG.u}) in the last 14 days · most recent ${bad[bad.length-1].M.date}`:esc(v.cfg.pattern||'');
   const issue=v.status==='ok'?'':`<div class="card issue-card" data-status="${v.status}"><div><div class="lbl">Open issue</div><h2>${esc(v.title)}</h2><p>${facts}</p>${stateBox(v)}</div>${spill(v.status)}</div>`;
-  return `<div class="vh"><div class="vhl"><div><div class="vid">UNIT ${v.id.replace(/\D/g,'')} · ${v.kind==='cart'?'NO PLATE':'EXEMPT PLATE '+(1000+v.seed*733%9000)+'-'+(100+v.seed*271%900)} · VIN …${(v.seed*48271%900000+100000)}</div><div class="vmodel">${v.id} <span style="font-weight:400;color:var(--muted);font-size:23px">/ ${modelOf(v)}</span></div><div class="tags"><span class="tag">${v.dept}</span>${spill(v.status)}</div></div></div><div class="acts"><button class="btn primary" data-go="diag">Open diagnostics</button><button class="btn" data-go="schedule">Schedule repair</button></div></div>
+  return `${crumbs()}<div class="vh"><div class="vhl"><div><div class="vid">UNIT ${v.id.replace(/\D/g,'')} · ${v.kind==='cart'?'NO PLATE':'EXEMPT PLATE '+(1000+v.seed*733%9000)+'-'+(100+v.seed*271%900)} · VIN …${(v.seed*48271%900000+100000)}</div><div class="vmodel">${v.id} <span style="font-weight:400;color:var(--muted);font-size:23px">/ ${modelOf(v)}</span></div><div class="tags"><span class="tag">${v.dept}</span>${spill(v.status)}</div></div></div><div class="acts"><button class="btn primary" data-go="diag">Open diagnostics</button><button class="btn" data-go="schedule">Schedule repair</button></div></div>
   <div class="stats">${stats.map(s=>`<div class="stat"><div class="lbl">${s[0]}</div><b>${s[1]}</b><span>${s[2]}</span></div>`).join('')}</div>
   ${issue}
   <div class="grid"><div class="c8 card" id="c-trend"><div class="chead"><div><h2>Trip condition history</h2><div class="sub">Last 14 days · red points exceed alert threshold</div></div></div>${trendChart('t-'+v.id,v)}</div>
@@ -1017,6 +1114,28 @@ function svcList(v){if(v._svc)return v._svc;const cart=v.kind==='cart',r=rng(v.s
 function serviceTable(v){return `<div class="table-scroll"><table><thead><tr><th>Date</th><th>Service performed</th><th>${v.kind==='cart'?'Hours':'Odometer'}</th><th>Provider</th><th>Technician</th><th>Inspection / service notes</th></tr></thead><tbody>`+(st.showAllService?svcList(v):svcList(v).slice(0,6)).map(e=>`<tr><td style="white-space:nowrap">${dayFrom(-e.d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}</td><td>${esc(e.what)}</td><td style="white-space:nowrap">${e.m}</td><td>${esc(e.who)}</td><td style="white-space:nowrap">${esc(e.tech)}</td><td style="color:var(--ink2)">${esc(e.note)}</td></tr>`).join('')+'</tbody></table></div>'+(svcList(v).length>6?`<div class="table-footer"><button class="btn" data-service-toggle aria-expanded="${st.showAllService}">${st.showAllService?'Show recent records':'Show all '+svcList(v).length+' records'}</button></div>`:'')}
 function nextDue(v){if(v.kind==='cart'){const l=svcList(v).find(e=>e.what.startsWith('Battery watering')),due=l?30-l.d:30;return 'Battery service · '+(due<=0?'overdue':`in ${due} days`)}const l=svcList(v).find(e=>e.what==='Oil and filter service'),due=l?120-l.d:120;return 'Oil service · '+(due<=0?'overdue':`in ${due} days`)}
 /* ---------- diagnostics ---------- */
+/* ---------- maintenance action (rendered on its own so choices update in place) ---------- */
+function woTrack(v){const o=v.ord,s=v.status==='sched'?v.sched:null,steps=[['Work order created',o&&o.wo||s&&s.wo||''],['Part requested',o?esc(o.name):s?(s.hadPart?esc(s.partName||''):'Not needed'):''],['Part received',o?(o.arrived?'In the garage':'Due '+fdate(o.arrive)):s?(s.hadPart?'In the garage':'In stock'):''],['Repair scheduled',s?s.day:'Pick a day'],['Back in service',s?'After drop-off':'']];
+  const at=s?4:o?(o.arrived?3:2):1;return `<ol class="wtrack">${steps.map((x,i)=>`<li class="${i<at?'done':i===at?'next':''}"><i></i><b>${x[0]}</b>${x[1]?`<span>${x[1]}</span>`:''}</li>`).join('')}</ol>`}
+function monBlock(v){const cfg=v.cfg,T=cfg.target,sg=SIGLIST(v);
+  if(v.status==='mon'&&v.mon){const m=v.mon,end=dayFrom(m.total-m.done).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    return `<div class="card" id="sec-mon"><div class="wo-h"><div class="wo-t"><span class="wo-ok mon">${ICO.pulse}</span><div><h2>Monitoring is on</h2><div class="sub">FleetSync checks every trip and alerts the garage if it crosses the limit · back ${end}</div></div></div><span class="spill mon">Day ${m.done} of ${m.total}</span></div><div class="progress" style="height:8px;margin:16px 0 14px"><i style="width:${m.done/m.total*100}%"></i></div><div class="wo-grid" style="grid-template-columns:1.5fr 1.3fr 1fr;margin-top:0"><div><span>Signals being watched</span><b>${m.sigs.map(k=>SIGS[k].n).join(', ')}</b></div><div><span>Alert if</span><b>${esc(T.label)} ${T.dir>0?'above':'below'} ${m.thv!=null?m.thv:T.alerts[1]}${T.u}</b></div><div><span>Report due</span><b>${end}</b></div></div><div class="acts"><button class="btn primary" data-go="schedule">I have what I need: schedule the fix</button><button class="btn" data-stopmon>Stop monitoring</button></div></div>`}
+  if((v.status==='ord'&&v.ord)||(v.status==='sched'&&v.sched)){const o=v.ord,sc=v.status==='sched'&&v.sched,wo=o?o.wo:sc.wo,name=o?o.name:sc.what.replace(/^[^:]*:\s*/,''),who=o?o.who:sc.who||'Garage (in-house)';
+    const title=sc?'Repair scheduled for '+sc.day:o.arrived?'Part received · ready to schedule':'Work order created · part on order';
+    const sub=sc?'The garage queue and the department calendar are updated.':o.arrived?'The part is in the garage. Pick the repair day.':'The part request is logged. The truck can keep running on short jobs until it arrives.';
+    const acts=sc?'<button class="btn" data-go="schedule">Change the day</button><button class="btn" data-go="fleet">Back to fleet overview</button>':o.arrived?'<button class="btn primary" data-go="schedule">Pick the repair day</button><button class="btn" data-go="fleet">Back to fleet overview</button>':'<button class="btn primary" data-arrived>Mark part received and schedule</button><button class="btn" data-go="fleet">Back to fleet overview</button>';
+    return `<div class="card" id="sec-mon"><div class="wo-h"><div class="wo-t"><span class="wo-ok${sc?' sched':''}">${ICO.check}</span><div><h2>${title}</h2><div class="sub"><span class="wo-id">${wo||'WO'}</span>${sub}</div></div></div>${spill(v.status)}</div>
+    <div class="wo-grid"><div><span>Task</span><b>${esc(name)}</b></div><div><span>Provider</span><b>${esc(who)}</b></div><div><span>Part</span><b>${o?(o.arrived?'Received':'Due '+fdate(o.arrive)):'Ready'}</b></div><div><span>Repair day</span><b>${sc?sc.day:'Not set'}</b></div></div>${woTrack(v)}<div class="acts">${acts}</div></div>`}
+  const m=st.m,fx=fxState(v);
+  return `<div id="sec-mon"><div class="mon-h"><div><h2>Maintenance action</h2><p>Keep watching it with a monitoring plan, or fix it now with a work order.</p></div></div><div class="grid"><div class="c7 opt a"><h2><span class="oi">${ICO.pulse}</span>Configure monitoring</h2>
+    <div class="mrow"><label>Signals to watch</label><div class="tgs">${(m.more?sg:sg.filter(k=>cfg.rec.sigs.includes(k)||m.sigs.has(k))).map(k=>`<button class="tg2" style="--c:${SIGS[k].c}" data-msig="${k}" aria-pressed="${m.sigs.has(k)}"><i></i>${SIGS[k].n}</button>`).join('')}<button class="tg2" style="--c:#98a2b3" data-mmore>${m.more?'Fewer':'More signals'}</button></div></div>
+    <div class="mrow"><label>For how long</label><div class="seg">${[3,7,14].map(n=>`<button data-mdur="${n}" aria-pressed="${m.dur===n}">${n} days</button>`).join('')}</div></div>
+    <div class="mrow"><label>Alert if ${T.label.toLowerCase()} goes ${T.dir>0?'above':'below'}</label><div class="seg">${T.alerts.map((a,i)=>`<button data-mth="${i}" aria-pressed="${m.th===i}">${f1(a,T.d)}${T.u}</button>`).join('')}</div></div>
+    <div class="ofoot"><div class="acts"><button class="btn primary" data-startmon ${m.sigs.size?'':'disabled'}>Start monitoring</button><span class="sub">Report back ${dayFrom(m.dur).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div></div></div>
+    <div class="c5 opt b"><h2><span class="oi">${ICO.wrench}</span>Create work order${v.status==='attn'?'<span class="rec">Recommended</span>':''}</h2><div class="mrow"><label>Repair / inspection task</label><div class="tgs">${FIXES[v.issue].map((f,n)=>`<button class="tg2" style="--c:#1d6ff2" data-fx="${n}" aria-pressed="${fx.idx===n}"><i></i>${f[0]}${n===0?' <em>· suggested</em>':''}</button>`).join('')}<button class="tg2" style="--c:#1d6ff2" data-fx="other" aria-pressed="${fx.idx==='other'}"><i></i>Something else</button></div>${fx.idx==='other'?`<input data-fxother value="${esc(fx.other)}" placeholder="Describe the work" style="margin-top:8px;width:100%;font:inherit;padding:9px 11px;border:1px solid #c9d3db;border-radius:8px">`:''}</div>
+    <div class="mrow"><label>Assigned provider</label><div class="seg">${['Garage (in-house)','Contractor'].map(w=>`<button data-fxwho="${w}" aria-pressed="${fx.who===w}">${w}</button>`).join('')}</div></div>
+    <div class="mrow"><label>Part availability</label><div class="seg"><button data-fxpd="0" aria-pressed="${fx.pd===0}">In stock</button><button data-fxpd="order" aria-pressed="${fx.pd>0}">Needs to be ordered</button></div></div>
+    <div class="ofoot"><button class="btn primary" ${fx.pd>0?'data-order':'data-go="schedule"'}>${fx.pd>0?'Create work order &amp; order part':'Create work order &amp; schedule'}</button>${ISS[v.issue]&&ISS[v.issue].wait?`<p class="sub" style="margin-top:10px"><b style="color:var(--ink2)">Safe to keep running:</b> ${esc(ISS[v.issue].wait)}</p>`:''}</div></div></div></div>`}
 function viewDiag(){
   const v=VBY[st.vid],cart=v.kind==='cart',cfg=v.cfg,T=cfg.target,d=st.d,trips=genTrips(v),tr=trips[d.trip];
   const keys=SIGLIST(v),groups={};keys.forEach(k=>(groups[SIGS[k].g]=groups[SIGS[k].g]||[]).push(k));
@@ -1042,22 +1161,8 @@ function viewDiag(){
   const ins=ar>=.75?(cfg.insight&&cfg.insight[c.k]||`Strong link: when ${FEATS[c.k][0].toLowerCase()} goes up, ${T.label.toLowerCase()} goes ${c.r>0?'up':'down'}.`):ar>=.5?`Moderate link between ${FEATS[c.k][0].toLowerCase()} and ${T.label.toLowerCase()}. Worth watching, not conclusive.`:'No strong pattern, which is what a healthy vehicle looks like.';
   const corr=cl.slice(0,3).map((q,i)=>{const a=Math.abs(q.r);return`<button class="feat" data-feat="${i}" aria-pressed="${i===d.feat}"><span>${FEATS[q.k][0]}</span><span class="bar"><i style="width:${a*100}%"></i></span><b>${a>=.75?'Strong':a>=.5?'Moderate':'Weak'}</b></button>`}).join('');
   const why=`<div class="grid" id="sec-why" style="margin-top:20px"><div class="c4 card"><div class="chead"><h2>What it points to</h2></div>${hy}</div><div class="c8 card"><div class="chead"><h2>Diagnostic evidence</h2></div><div class="grid" style="gap:16px"><div class="c5">${corr}<div class="callout ${ar>=.75?'yes':'no'}"><b>${ar>=.75?'Strong match':ar>=.5?'Moderate match':'No strong pattern'}</b>${ins}</div></div><div class="c7">${scatterChart(v,c)}</div></div></div></div>`;
-  let mon='';const sg=SIGLIST(v);
-  if(v.status==='mon'&&v.mon){const m=v.mon,end=dayFrom(m.total-m.done).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-    mon=`<div class="card" id="sec-mon" style="margin-top:20px"><div class="chead"><div><h2>Monitoring is on</h2><div class="sub">Back ${end}</div></div><span class="spill mon">Day ${m.done} of ${m.total}</span></div><div class="progress" style="height:10px;margin-bottom:14px"><i style="width:${m.done/m.total*100}%"></i></div><div class="kv" style="flex-direction:row;margin-bottom:14px"><div style="flex:1"><span>Signals being watched</span><b style="font-size:15px">${m.sigs.map(k=>SIGS[k].n).join(', ')}</b></div><div style="flex:1"><span>Alert if</span><b style="font-size:15px">${T.label} goes ${T.dir>0?'above':'below'} ${m.thv!=null?m.thv:T.alerts[1]}${T.u}</b></div></div><div class="acts"><button class="btn primary" data-go="schedule">I have what I need: schedule the fix</button><button class="btn" data-stopmon>Stop monitoring</button></div></div>`}
-  else if(v.status==='ord'&&v.ord){const o=v.ord;mon=`<div class="card" id="sec-mon" style="margin-top:20px"><div class="chead"><div><h2>${o.arrived?'Part received':'Part on order'}</h2><div class="sub">${o.wo?o.wo+' · ':''}${esc(o.name)} · ${o.who} · ${o.arrived?'ready to schedule':'due '+fdate(o.arrive)}</div></div><span class="spill ord">${o.arrived?'Received':'On order'}</span></div><div class="acts">${o.arrived?'<button class="btn primary" data-go="schedule">Pick the repair day</button>':'<button class="btn primary" data-arrived>Mark part received and schedule</button>'}<button class="btn" data-go="fleet">Back to fleet overview</button></div></div>`}
-  else if(v.status==='sched'&&v.sched){mon=`<div class="card" id="sec-mon" style="margin-top:20px"><div class="chead"><div><h2>Repair scheduled for ${v.sched.day}</h2><div class="sub">${esc(v.sched.what)}</div></div><span class="spill sched">Scheduled</span></div><div class="acts"><button class="btn" data-go="schedule">Change the day</button><button class="btn" data-go="fleet">Back to fleet overview</button></div></div>`}
-  else{const m=st.m,fx=fxState(v);
-    mon=`<div id="sec-mon" style="margin-top:28px"><div class="ph" style="margin-bottom:14px"><div><h1 style="font-size:22px">Maintenance action</h1><p>Select a monitoring plan or create a repair work order.</p></div></div><div class="grid"><div class="c7 opt a"><h2>Configure monitoring</h2>
-    <div class="mrow"><label>Signals to watch</label><div class="tgs">${(m.more?sg:sg.filter(k=>cfg.rec.sigs.includes(k)||m.sigs.has(k))).map(k=>`<button class="tg2" style="--c:${SIGS[k].c}" data-msig="${k}" aria-pressed="${m.sigs.has(k)}"><i></i>${SIGS[k].n}</button>`).join('')}<button class="tg2" style="--c:#98a2b3" data-mmore>${m.more?'Fewer':'More signals'}</button></div></div>
-    <div class="mrow"><label>For how long</label><div class="seg">${[3,7,14].map(n=>`<button data-mdur="${n}" aria-pressed="${m.dur===n}">${n} days</button>`).join('')}</div></div>
-    <div class="mrow"><label>Alert if ${T.label.toLowerCase()} goes ${T.dir>0?'above':'below'}</label><div class="seg">${T.alerts.map((a,i)=>`<button data-mth="${i}" aria-pressed="${m.th===i}">${f1(a,T.d)}${T.u}</button>`).join('')}</div></div>
-    <div class="acts" style="align-items:center"><button class="btn primary" data-startmon ${m.sigs.size?'':'disabled'}>Start monitoring</button><span class="sub">Back ${dayFrom(m.dur).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></div></div>
-    <div class="c5 opt b"><h2>Create work order</h2><div class="mrow"><label>Repair / inspection task</label><div class="tgs">${FIXES[v.issue].map((f,n)=>`<button class="tg2" style="--c:#1d6ff2" data-fx="${n}" aria-pressed="${fx.idx===n}"><i></i>${f[0]}${n===0?' <em>· suggested</em>':''}</button>`).join('')}<button class="tg2" style="--c:#1d6ff2" data-fx="other" aria-pressed="${fx.idx==='other'}"><i></i>Something else</button></div>${fx.idx==='other'?`<input data-fxother value="${esc(fx.other)}" placeholder="Describe the work" style="margin-top:8px;width:100%;font:inherit;padding:9px 11px;border:1px solid #d0d5dd;border-radius:8px">`:''}</div>
-    <div class="mrow"><label>Assigned provider</label><div class="seg">${['Garage (in-house)','Contractor'].map(w=>`<button data-fxwho="${w}" aria-pressed="${fx.who===w}">${w}</button>`).join('')}</div></div>
-    <div class="mrow"><label>Part availability</label><div class="seg"><button data-fxpd="0" aria-pressed="${fx.pd===0}">In stock</button><button data-fxpd="order" aria-pressed="${fx.pd>0}">Needs to be ordered</button></div></div>
-    <button class="btn primary" ${fx.pd>0?'data-order':'data-go="schedule"'}>${fx.pd>0?'Create work order &amp; order part':'Create work order &amp; schedule'}</button>${ISS[v.issue]&&ISS[v.issue].wait?`<p class="sub" style="margin-top:10px"><b style="color:var(--ink2)">Safe to keep running:</b> ${esc(ISS[v.issue].wait)}</p>`:''}</div></div></div>`}
-  return `<div class="ph"><div><div class="eyebrow">Vehicle register / Condition monitoring</div><h1>Diagnostics · ${v.id}</h1><p>${modelOf(v)} · ${v.dept} · ${esc(v.title)}</p></div><div class="acts" style="position:relative"><button class="btn" data-open="${v.id}">Back to vehicle</button><button class="btn" data-menu>Export as CSV ▾</button>${csvm}</div></div>
+  const mon=monBlock(v);
+  return `<div class="ph"><div>${crumbs()}<h1>Diagnostics · ${v.id}</h1><p>${modelOf(v)} · ${v.dept} · ${esc(v.title)}</p><div class="dtags"><span class="dtag live"><i></i>In service · last report ${lastSeen(v)} · ${esc(PL[v.home][2])}</span></div></div><div class="acts" style="position:relative"><button class="btn" data-open="${v.id}">Back to vehicle</button><button class="btn" data-menu>Export as CSV ▾</button>${csvm}</div></div>
   <div class="subnav"><button data-jump="sec-signals" class="is-active">01 &nbsp; Telemetry</button><button data-jump="sec-map">02 &nbsp; Trip map</button><button data-jump="sec-why">03 &nbsp; What it points to</button><button data-jump="sec-mon">04 &nbsp; Maintenance</button></div>
   <div class="card" id="sec-signals"><div class="chead"><div><h2>Trip telemetry</h2><div class="sub">${stopsum}</div></div>${tsel}</div><div class="diag-readings"><div><span class="lbl">${esc(T.label)}</span><b class="${T.dir>0?M[T.key]>T.thr?'critical':'':M[T.key]<T.thr?'critical':''}">${f1(M[T.key],T.d)}${T.u}</b><small>Alert ${T.dir>0?'above':'below'} ${f1(T.thr,T.d)}${T.u}</small></div><div><span class="lbl">Engine-on stop</span><b>${f1(M.s,0)} min</b><small>${esc(PL[tr.site][2])}</small></div><div><span class="lbl">Trip duration</span><b>${f1(M.dur,0)} min</b><small>${f1(M.dist,1)} mi travelled</small></div><div><span class="lbl">Trip record</span><b>${M.tn} / ${trips.length}</b><small>${M.date} · ${fmtClock(M.start)}</small></div></div><div id="d-pick" style="margin-bottom:16px"><div class="tgs">${pickSel}<button class="btn" data-pickopen>${d.pickOpen?'Done':'+ Add signal'}</button></div>${d.pickOpen?'<div style="margin-top:16px">'+pick+'</div>':''}</div>${chart}</div>
   <div style="height:20px"></div>${map}${why}${mon}`}
@@ -1065,24 +1170,48 @@ function viewDiag(){
 function schedPlan(v){const jobs=JOBSD[v.dept]||{},free=[],busy=[];for(let i=0;i<10;i++)(jobs[i]?busy:free).push(i);const best=free[0],early=busy[0],late=free.find(i=>i>=best+4)??free[free.length-1];return{jobs,best,early,late}}
 function viewSchedule(){
   const v=VBY[st.vid],p=schedPlan(v),fx=v.ord?{name:v.ord.name,who:v.ord.who,pd:v.ord.pd}:fixOf(v),arrived=!!(v.ord&&v.ord.arrived),gated=fx.pd>0&&!arrived;
-  const head=`<div class="ph"><div><div class="eyebrow">Maintenance / Work planning</div><h1>Schedule repair · ${v.id}</h1><p>${modelOf(v)} · ${v.dept}</p></div><button class="btn" data-open="${v.id}">Back to vehicle</button></div>`;
+  const head=`<div class="ph"><div>${crumbs()}<h1>Schedule repair · ${v.id}</h1><p>${modelOf(v)} · ${v.dept}</p></div><button class="btn" data-open="${v.id}">Back to vehicle</button></div>`;
   if(gated){const ordered=v.status==='ord'&&v.ord,ad=fdate(v.ord?v.ord.arrive:dayFrom(fx.pd));
     return head+`<div class="grid"><div class="c8 card">${ordered?`<h2 style="font-size:19px">Confirm parts receipt</h2><p class="sub" style="margin:6px 0 16px">${esc(fx.name)} · due ${ad}</p><div class="acts"><button class="btn primary" data-arrived>Mark part received and schedule</button><button class="btn" data-open="${v.id}">Not yet</button></div>`:`<h2 style="font-size:19px">Parts required before scheduling</h2><div class="kv" style="flex-direction:row;margin:14px 0"><div style="flex:1"><span>Work</span><b>${esc(fx.name)}</b></div><div style="flex:1"><span>Who does it</span><b>${fx.who}</b></div></div><div class="acts"><button class="btn primary" data-order>Record part request, due ${ad}</button><button class="btn" data-open="${v.id}">Not yet</button></div>`}</div><div class="c4 card"><div class="chead"><h2>Work order details</h2></div><div class="kv"><div><span>Part lead time</span><b>${fx.pd?'Needs ordering, about '+fx.pd+' day'+(fx.pd>1?'s':''):'In stock'}</b></div><div><span>Backup vehicle</span><b>${v.backup}</b></div></div></div></div>`}
-  if(st.sw==null||st.swv!==v.id){st.sw=p.best;st.swv=v.id}
+  return head+`<div class="grid">${schedBlock(v)}${wodBlock(v)}</div>`}
+function schedBlock(v){const p=schedPlan(v);if(st.sw==null||st.swv!==v.id){st.sw=p.best;st.swv=v.id}
+  const done=v.status==='sched'&&v.sched;
+  if(done&&!st.resched){const sc=v.sched;
+    return `<div class="c8 card" id="sec-sched"><div class="wo-h"><div class="wo-t"><span class="wo-ok sched">${ICO.check}</span><div><h2>Repair scheduled for ${sc.day}</h2><div class="sub"><span class="wo-id">${sc.wo}</span>Drop-off work order sent to ${esc(v.dept)}. The garage queue is updated.</div></div></div>${spill('sched')}</div>
+    <div class="wo-grid"><div><span>Task</span><b>${esc(sc.what.replace(/^[^:]*:\s*/,''))}</b></div><div><span>Provider</span><b>${esc(sc.who||'Garage (in-house)')}</b></div><div><span>Drop-off</span><b>${sc.day}</b></div><div><span>Backup vehicle</span><b>${v.backup}</b></div></div>${woTrack(v)}
+    <div class="acts"><button class="btn primary" data-go="fleet">Back to fleet overview</button><button class="btn" data-resched>Change the day</button></div></div>`}
   const grid=`<div class="days">${WD.map((_,i)=>{const j=p.jobs[i];return`<button class="day ${j?'busy':'free'} ${i===st.sw?'on':''}" data-win="${i}" aria-pressed="${i===st.sw}"><small>${wdn(i)}</small><b>${wdd(i)}</b><span>${j?esc(j):'Available'}</span></button>`}).join('')}</div>`;
   const win=(i,label,cls,why)=>i==null?'':`<button class="win" data-win="${i}" aria-pressed="${st.sw===i}"><span class="spill ${cls}" style="align-self:flex-start">${label}</span><b style="font-size:17px">${wdl(i)}</b><ul>${why.map(w=>`<li>${w}</li>`).join('')}</ul></button>`;
-  const done=v.status==='sched'&&v.sched;
-  return head+(done?`<div class="state sched" style="margin:0 0 20px"><b>Repair scheduled for ${v.sched.day}</b><span>${esc(v.sched.what)}. The garage queue is updated.</span></div>`:'')+
-  `<div class="grid"><div class="c8 card"><div class="chead"><div><h2>${v.dept} jobs, next two weeks</h2><div class="sub">Select any working day. Available dates have no department job booked.</div></div></div>${grid}<div class="wins">${win(p.best,'Best fit','ok',['No department job',`Backup ${v.backup} is free`])}${win(p.early,'Conflict','watch',[`${esc(p.jobs[p.early]||'')} booked`,'Department short a vehicle'])}${win(p.late,'Too late','attn',['Days later than the best fit'])}</div><div class="acts" style="margin-top:18px;align-items:center"><button class="btn primary" data-confirm="${st.sw}">Schedule ${wdl(st.sw)}</button><span class="sub">Backup: ${v.backup}</span></div></div>
-  <div class="c4 card"><div class="chead"><h2>Work order details</h2></div><div class="kv"><div><span>Work</span><b>${v.issue==='service'?'Oil service':'Repair'}: ${esc(fx.name)}</b><span>${fx.who}</span></div><div><span>Part</span><b>${arrived?'Arrived':fx.pd?'Arrives '+fdate(dayFrom(fx.pd)):'In stock'}</b><span>${arrived?'In the garage, ready':fx.pd?'About '+fx.pd+' day'+(fx.pd>1?'s':'')+' to get':'Ready now'}</span></div></div></div></div>`}
+  return `<div class="c8 card" id="sec-sched"><div class="chead"><div><h2>${v.dept} jobs, next two weeks</h2><div class="sub">Department bookings for ${v.id}. Available days have no job booked.</div></div><span class="chip"><i></i>Synced with ${v.dept} work orders</span></div>${grid}<div class="wins">${win(p.best,'Best fit','ok',['No department job',`Backup ${v.backup} is free`])}${win(p.early,'Conflict','watch',[`${esc(p.jobs[p.early]||'')} booked`,'Department short a vehicle'])}${win(p.late,'Too late','attn',['Days later than the best fit'])}</div><div class="acts" style="margin-top:18px;align-items:center"><button class="btn primary" data-confirm="${st.sw}">${done?'Move to':'Schedule'} ${wdl(st.sw)}</button>${done?'<button class="btn" data-resched="0">Keep '+v.sched.day+'</button>':''}<span class="sub">Backup: ${v.backup}</span></div></div>`}
+function wodBlock(v){const fx=v.ord?{name:v.ord.name,who:v.ord.who,pd:v.ord.pd}:fixOf(v),arrived=!!(v.ord&&v.ord.arrived),sc=v.status==='sched'&&v.sched;
+  const work=sc?sc.what:(v.issue==='service'?'Oil service':'Repair')+': '+fx.name,who=sc?(sc.who||'Garage (in-house)'):fx.who;
+  const part=sc?(sc.hadPart?'Received':'In stock'):arrived?'Arrived':fx.pd?'Arrives '+fdate(dayFrom(fx.pd)):'In stock',partSub=sc?'Ready in the garage':arrived?'In the garage, ready':fx.pd?'About '+fx.pd+' day'+(fx.pd>1?'s':'')+' to get':'Ready now';
+  return `<div class="c4 card" id="sec-wod"><div class="chead"><h2>Work order details</h2>${sc?spill('sched'):''}</div><div class="kv"><div><span>Work</span><b>${esc(work)}</b><span>${esc(who)}</span></div><div><span>Part</span><b>${part}</b><span>${partSub}</span></div>${sc?`<div><span>Drop-off</span><b>${sc.day}</b><span>Backup: ${v.backup}</span></div>`:''}</div></div>`}
 /* ---------- render + events ---------- */
-function updateSectionNav(){if(st.view!=='diag')return;const tabs=[...document.querySelectorAll('.subnav [data-jump]')];let active=tabs[0];for(const t of tabs){const node=document.getElementById(t.dataset.jump);if(node&&node.getBoundingClientRect().top<=160)active=t}tabs.forEach(t=>{t.classList.toggle('is-active',t===active);if(t===active)t.setAttribute('aria-current','location');else t.removeAttribute('aria-current')})}
+function chrome(){const nextBar=bar(),b=$('#bar');if(b.dataset.k!==nextBar){const q=$('#top-search'),qv=q?q.value:'',qf=document.activeElement===q;b.innerHTML=nextBar;b.dataset.k=nextBar;const n=$('#top-search');if(n){n.value=qv;if(qf)n.focus()}}const sd=side(),sb=$('#side');if(sb.dataset.k!==sd){sb.innerHTML=sd;sb.dataset.k=sd}}
+/* maintenance: redraw only that section, so the page never jumps while choices change */
+function patchMon(){return patchSec('#sec-mon',()=>monBlock(VBY[st.vid]),'diag')}
+function patchSec(sel,mk,view){const old=$(sel);if(!old||st.view!==view){render();return null}const a=document.activeElement,attrs=a&&old.contains(a)?[...a.attributes].filter(x=>x.name.startsWith('data-')).map(x=>[x.name,x.value]):[];
+  const t=document.createElement('div');t.innerHTML=mk();const nu=t.firstElementChild;old.replaceWith(nu);chrome();
+  if(attrs.length){const f=[...nu.querySelectorAll('button,input')].find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v));if(f)f.focus({preventScroll:true})}return{old,nu}}
+/* a committed action: the form eases into its result in place */
+function swapMon(){swapSec('#sec-mon',()=>monBlock(VBY[st.vid]),'diag')}
+function swapSec(sel,mk,view,noScroll){const old=$(sel);if(!old){render();return}const h0=old.offsetHeight,r=patchSec(sel,mk,view);if(!r)return;const nu=r.nu;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const h1=nu.offsetHeight;nu.classList.add('mon-in');Object.assign(nu.style,{height:h0+'px',overflow:'hidden'});void nu.offsetHeight;
+  nu.style.transition='height .45s cubic-bezier(.2,.8,.2,1)';nu.style.height=h1+'px';
+  const done=()=>{Object.assign(nu.style,{height:'',overflow:'',transition:''});setTimeout(()=>nu.classList.remove('mon-in'),400)};nu.addEventListener('transitionend',done,{once:true});setTimeout(done,700);
+  if(noScroll)return;const top=nu.getBoundingClientRect().top+scrollY-(document.querySelector('.subnav')?.offsetHeight||0)-parseInt(getComputedStyle(document.body).paddingTop)-20;scrollTo({top:Math.max(0,top),behavior:'smooth'})}
+/* a short saving state on the button before the result appears */
+function busy(el,fn){if(!el||el.classList.contains('busy'))return;el.classList.add('busy');el.setAttribute('aria-busy','true');setTimeout(fn,matchMedia('(prefers-reduced-motion: reduce)').matches?0:520)}
+function updateSectionNav(){if(st.view!=='diag')return;const tabs=[...document.querySelectorAll('.subnav [data-jump]')];let active=tabs[0];for(const t of tabs){const node=document.getElementById(t.dataset.jump);if(node&&node.getBoundingClientRect().top<=160)active=t}if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)active=tabs[tabs.length-1];tabs.forEach(t=>{t.classList.toggle('is-active',t===active);if(t===active)t.setAttribute('aria-current','location');else t.removeAttribute('aria-current')})}
 addEventListener('scroll',updateSectionNav,{passive:true});
-function render(reset){const y=reset?0:scrollY,active=document.activeElement,attrs=active?[...active.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]):[];const nextBar=bar();if($('#bar').dataset.k!==nextBar){$('#bar').innerHTML=nextBar;$('#bar').dataset.k=nextBar}$('#side').innerHTML=side();$('#main').innerHTML=st.view==='fleet'?viewFleet():st.view==='detail'?viewDetail():st.view==='diag'?viewDiag():viewSchedule();if(reset){const m=$('#main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}setHash();scrollTo(0,y);mapInit();if(!reset&&attrs.length){const target=[...$('#main').querySelectorAll('button,select,input')].find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v));if(target)target.focus({preventScroll:true})}updateSectionNav()}
+function render(reset){if(reset){const t=$('#toast');if(t&&t.classList.contains('show')){clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),700)}}const y=reset?0:scrollY,active=document.activeElement,attrs=active?[...active.attributes].filter(a=>a.name.startsWith('data-')).map(a=>[a.name,a.value]):[];chrome();$('#main').innerHTML=st.view==='fleet'?viewFleet():st.view==='detail'?viewDetail():st.view==='diag'?viewDiag():viewSchedule();if(reset){const m=$('#main');m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}setHash();scrollTo(0,y);mapInit();if(!reset&&attrs.length){const target=[...$('#main').querySelectorAll('button,select,input')].find(el=>attrs.every(([k,v])=>el.getAttribute(k)===v));if(target)target.focus({preventScroll:true})}updateSectionNav()}
 document.addEventListener('click',e=>{
   if(DEMO.on&&!e.target.closest('#demo')&&!(DEMO.i===3&&e.target.closest('.opt.b [data-order]')))return;
   const q=s=>e.target.closest(s);let el;
   if(!q('.menu')&&!q('[data-menu]')&&st.menu){st.menu=false;render()}
+  if(el=q('[data-navtoggle]')){const c=document.body.classList.toggle('nav-c');try{localStorage.setItem('fs-nav-c',c?'1':'')}catch(_){}setTimeout(()=>{if(document.querySelector('#sec-map svg.campus'))mapInit()},260);return}
   if(el=q('[data-nav]')){const n=el.dataset.nav;st.query='';st.dept='';st.filter=n==='vehicles'?'all':n==='attn'?'attn':null;if(st.view!=='fleet'){st.view='fleet';render(true)}else render();
     const tg=n==='vehicles'||n==='attn'?document.querySelector('.tablecard'):document.getElementById(n);if(tg)tg.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(el=q('[data-go]')){const g=el.dataset.go;if(g==='fleet'){st.filter=null;st.query='';st.dept=''}go(g,g==='fleet'?null:st.vid);return}
@@ -1093,7 +1222,7 @@ document.addEventListener('click',e=>{
   if(el=q('[data-filter]')){const f=el.dataset.filter;st.filter=st.filter===f?null:f;render();return}
   if(el=q('[data-sig]')){const k=el.dataset.sig,a=st.d.sel,i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);render();return}
   if(el=q('[data-pickopen]')){st.d.pickOpen=!st.d.pickOpen;render();return}
-  if(el=q('[data-mmore]')){st.m.more=!st.m.more;render();return}
+  if(el=q('[data-mmore]')){st.m.more=!st.m.more;patchMon();return}
   if(el=q('[data-tripstep]')){const n=genTrips(VBY[st.vid]).length;st.d.trip=clamp(st.d.trip+(+el.dataset.tripstep),0,n-1);render();return}
   if(el=q('[data-feat]')){st.d.feat=+el.dataset.feat;render();return}
   if(el=q('[data-replay]')){mapReplay();return}
@@ -1101,23 +1230,26 @@ document.addEventListener('click',e=>{
   if(el=q('[data-menu]')){st.menu=!st.menu;render();return}
   if(el=q('[data-csv]')){const v=VBY[st.vid],k=el.dataset.csv;st.menu=false;if(k==='summary')csvCopy('the trip summary',csvSummary(v));else if(k==='trip')csvCopy('this trip',csvTrip(v,st.d.trip,false));else csvCopy('all trips',csvTrip(v,0,true));render();return}
   if(el=q('[data-jump]')){const t=document.getElementById(el.dataset.jump);if(t)scrollTo({top:t.getBoundingClientRect().top+scrollY-120,behavior:'smooth'});return}
-  if(el=q('[data-msig]')){const k=el.dataset.msig;st.m.sigs.has(k)?st.m.sigs.delete(k):st.m.sigs.add(k);render();return}
-  if(el=q('[data-mdur]')){st.m.dur=+el.dataset.mdur;render();return}
-  if(el=q('[data-mth]')){st.m.th=+el.dataset.mth;render();return}
-  if(el=q('[data-startmon]')){const v=VBY[st.vid],T=v.cfg.target;v.status='mon';v.mon={on:true,total:st.m.dur,done:1,sigs:[...st.m.sigs],th:st.m.th,thv:T.alerts[st.m.th]};toast('Monitoring started for '+v.id+'.');render();return}
-  if(el=q('[data-stopmon]')){const v=VBY[st.vid];v.status=v.status0==='mon'?'attn':v.status0;v.mon=null;toast('Monitoring stopped.');render();return}
-  if(el=q('[data-fx]')){const v=VBY[st.vid],f=fxState(v),n=el.dataset.fx;if(n==='other')f.idx='other';else{f.idx=+n;f.who=FIXES[v.issue][f.idx][1];f.pd=FIXES[v.issue][f.idx][2]}render();return}
-  if(el=q('[data-fxwho]')){fxState(VBY[st.vid]).who=el.dataset.fxwho;render();return}
-  if(el=q('[data-fxpd]')){const v=VBY[st.vid],f=fxState(v);if(el.dataset.fxpd==='order'){const d0=f.idx==='other'?0:FIXES[v.issue][f.idx][2];f.pd=d0>0?d0:2}else f.pd=0;render();return}
-  if(el=q('[data-order]')){const v=VBY[st.vid],f=fixOf(v),ar=dayFrom(f.pd);v.status='ord';v.mon=null;v.ord={name:f.name,who:f.who,pd:f.pd,arrive:ar,arrived:false,wo:'WO-'+(1180+v.seed%17)};toast('Work order '+v.ord.wo+' created. Part request due '+fdate(ar)+'.');if(DEMO.on&&DEMO.i===3){DEMO.actionDone=true;dmShow(4,true)}else render();return}
+  if(el=q('[data-msig]')){const k=el.dataset.msig;st.m.sigs.has(k)?st.m.sigs.delete(k):st.m.sigs.add(k);patchMon();return}
+  if(el=q('[data-mdur]')){st.m.dur=+el.dataset.mdur;patchMon();return}
+  if(el=q('[data-mth]')){st.m.th=+el.dataset.mth;patchMon();return}
+  if(el=q('[data-startmon]')){busy(el,()=>{const v=VBY[st.vid],T=v.cfg.target;st.moved={vid:v.id,from:v.status,to:'mon',t:Date.now()};v.status='mon';v.mon={on:true,total:st.m.dur,done:1,sigs:[...st.m.sigs],th:st.m.th,thv:T.alerts[st.m.th]};swapMon();toast('Monitoring started for '+v.id+'.')});return}
+  if(el=q('[data-stopmon]')){busy(el,()=>{const v=VBY[st.vid];v.status=v.status0==='mon'?'attn':v.status0;v.mon=null;swapMon();toast('Monitoring stopped.')});return}
+  if(el=q('[data-fx]')){const v=VBY[st.vid],f=fxState(v),n=el.dataset.fx;if(n==='other')f.idx='other';else{f.idx=+n;f.who=FIXES[v.issue][f.idx][1];f.pd=FIXES[v.issue][f.idx][2]}patchMon();if(n==='other'){const i=$('[data-fxother]');if(i)i.focus({preventScroll:true})}return}
+  if(el=q('[data-fxwho]')){fxState(VBY[st.vid]).who=el.dataset.fxwho;patchMon();return}
+  if(el=q('[data-fxpd]')){const v=VBY[st.vid],f=fxState(v);if(el.dataset.fxpd==='order'){const d0=f.idx==='other'?0:FIXES[v.issue][f.idx][2];f.pd=d0>0?d0:2}else f.pd=0;patchMon();return}
+  if(el=q('[data-order]')){busy(el,()=>{const v=VBY[st.vid],f=fixOf(v),ar=dayFrom(f.pd);st.moved={vid:v.id,from:v.status,to:'ord',t:Date.now()};v.status='ord';v.mon=null;v.ord={name:f.name,who:f.who,pd:f.pd,arrive:ar,arrived:false,wo:'WO-'+(1180+v.seed%17)};toast('Work order '+v.ord.wo+' created. Part request due '+fdate(ar)+'.');if(DEMO.on&&DEMO.i===3){DEMO.actionDone=true;dmShow(4,true)}else swapMon()});return}
   if(el=q('[data-arrived]')){const v=VBY[st.vid];v.ord.arrived=true;toast('Part marked received. Now pick the repair day.');go('schedule');return}
-  if(el=q('[data-win]')){st.sw=+el.dataset.win;render();return}
-  if(el=q('[data-confirm]')){const v=VBY[st.vid],i=+el.dataset.confirm;const repair=v.ord?{name:v.ord.name,who:v.ord.who,wo:v.ord.wo}:fixOf(v);v.status='sched';v.mon=null;v.ord=null;v.sched={day:wdn(i)+' '+wdd(i),what:(v.issue==='service'?'Oil service':'Repair')+': '+repair.name,wo:repair.wo||'WO-'+(1180+v.seed%17),who:repair.who};toast('Repair scheduled for '+wdl(i)+'. Garage queue updated.');render();scrollTo({top:0,behavior:'smooth'});return}
+  if(el=q('[data-win]')){st.sw=+el.dataset.win;patchSec('#sec-sched',()=>schedBlock(VBY[st.vid]),'schedule');return}
+  if(el=q('[data-confirm]')){busy(el,()=>{const v=VBY[st.vid],i=+el.dataset.confirm,prev=v.status==='sched'&&v.sched;const repair=v.ord?{name:v.ord.name,who:v.ord.who,wo:v.ord.wo}:prev?{name:prev.what.replace(/^[^:]*:\s*/,''),who:prev.who,wo:prev.wo}:fixOf(v);const hadPart=prev?prev.hadPart:!!v.ord;if(!prev)st.moved={vid:v.id,from:v.status,to:'sched',t:Date.now()};v.status='sched';v.mon=null;v.ord=null;st.resched=false;v.sched={day:wdn(i)+' '+wdd(i),what:(v.issue==='service'?'Oil service':'Repair')+': '+repair.name,wo:repair.wo||'WO-'+(1180+v.seed%17),who:repair.who,hadPart,partName:prev?prev.partName:repair.name};
+    swapSec('#sec-sched',()=>schedBlock(v),'schedule',true);patchSec('#sec-wod',()=>wodBlock(v),'schedule');toast((prev?'Moved to ':'Repair scheduled for ')+wdl(i)+'. Drop-off work order sent to '+v.dept+'.')});return}
+  if(el=q('[data-resched]')){const v=VBY[st.vid];st.resched=el.dataset.resched!=='0';swapSec('#sec-sched',()=>schedBlock(v),'schedule',true);return}
 });
-document.addEventListener('keydown',e=>{if(e.target.id==='top-search'&&e.key==='Enter'){st.query=e.target.value.trim();st.filter=null;st.dept='';if(st.view!=='fleet')st.view='fleet';render(true);const t=document.querySelector('.tablecard');if(t)t.scrollIntoView({block:'start'})}});
+document.addEventListener('keydown',e=>{if(e.key==='/'&&!DEMO.on&&!/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)&&!document.querySelector('#intro.on')){const t=$('#top-search');if(t){e.preventDefault();t.focus()}return}if(e.target.id==='top-search'&&e.key==='Escape'){e.target.blur();return}if(e.target.id==='top-search'&&e.key==='Enter'){st.query=e.target.value.trim();st.filter=null;st.dept='';if(st.view!=='fleet')st.view='fleet';render(true);const t=document.querySelector('.tablecard');if(t)t.scrollIntoView({block:'start'})}});
 document.addEventListener('input',e=>{if(e.target.id==='fleet-search'){st.query=e.target.value;refreshFleetRows()}if(e.target.matches('[data-fxother]'))fxState(VBY[st.vid]).other=e.target.value});
 document.addEventListener('change',e=>{if(e.target.id==='fleet-dept'){st.dept=e.target.value;refreshFleetRows();return}const ts=e.target.closest('[data-tripsel]');if(ts){st.d.trip=+ts.value;render();return}const o=e.target.closest('[data-fxother]');if(o){fxState(VBY[st.vid]).other=o.value;return}const s=e.target.closest('[data-mapsig]');if(s){st.d.mapSig=s.value;render()}});
 document.addEventListener('keydown',e=>{const item=e.target.closest('.qitem[role=button]');if(item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();item.click();return}if(e.key==='Escape'&&st.menu){st.menu=false;render()}});
+try{if(localStorage.getItem('fs-nav-c'))document.body.classList.add('nav-c')}catch(_){}
 history.replaceState(null,'','#fleet');render(true);
 
 window.__getThree=window.__getThree||function(cb,fail){
@@ -1780,7 +1912,7 @@ function readerStage(T,renderer,opts){
     pose(KEND);const kit=R.st.reader,HX=kit.userData.hubX;kit.updateMatrixWorld();
     const pr=(x,y,z)=>{R.v.set(x,y,z);kit.localToWorld(R.v);R.v.project(R.cam);return[(R.v.x+1)/2*innerWidth,(1-R.v.y)/2*innerHeight]};
     const c=pr(HX,1.05,-0.3),l=pr(HX-3.9,1.05,0),r=pr(HX+3.9,1.05,0),w=Math.hypot(r[0]-l[0],r[1]-l[1]);
-    const tgt=document.querySelector('#side .slogo'),tb=tgt?tgt.getBoundingClientRect():{left:24,top:22,width:28,height:30};
+    const tgt=document.querySelector('#bar .slogo'),tb=tgt?tgt.getBoundingClientRect():{left:24,top:22,width:28,height:30};
     const f=document.createElement('div');f.id='fs-fly';f.innerHTML=LOGO;f.style.opacity='0';document.body.appendChild(f);
     oA={c,w,cp:R.cam.position.clone(),hub:new window.THREE.Vector3(HX,0.6,0).applyMatrix4(kit.matrixWorld),tb,f,arrived:false};
     el.style.transition='none';document.body.classList.add('flying');raf=requestAnimationFrame(outFrame);
